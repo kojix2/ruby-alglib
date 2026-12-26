@@ -73,7 +73,8 @@ module AlglibUpstreamFixes
     end
 
     corrected = File.expand_path("alglib_#{filename}")
-    File.binwrite(corrected, prefix + source)
+    patched = prefix + source
+    File.binwrite(corrected, patched) unless File.file?(corrected) && File.binread(corrected) == patched
     sources[sources.index(original)] = corrected
   end
 

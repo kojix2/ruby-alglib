@@ -24,9 +24,27 @@ $VPATH.concat(sources.map { |source| relative.call(File.dirname(source)) }.uniq)
 $INCFLAGS += [bindings, upstream].map { |path| " -I#{Shellwords.escape(relative.call(path))}" }.join
 $CXXFLAGS += ' -MMD -MP'
 
-# A reconfiguration can relocate sources while keeping their object basenames.
-FileUtils.rm_f($srcs.map { |source| File.basename(source, '.cpp') + '.d' })
+source_list = '.alglib-native-sources'
+previous_paths = if File.file?(source_list)
+                   File.readlines(source_list, chomp: true).to_h { |path| [File.basename(path, '.cpp'), path] }
+                 else
+                   {}
+                 end
+
+# VPATH can resolve an unchanged basename to a different source file.
+sources.each do |source|
+  basename = File.basename(source, '.cpp')
+  FileUtils.rm_f(["#{basename}.o", "#{basename}.d"]) unless previous_paths[basename] == source
+end
+File.write(source_list, sources.join("\n") + "\n")
+
 create_makefile('alglib/native')
+
+# Adding a binding changes the link inputs without changing compiler settings.
+configuration = '.alglib-native-configuration'
+compiler_settings = File.readlines('Makefile').reject { |line| line.match?(/\A(?:VPATH|ORIG_SRCS|SRCS|OBJS)\s*=/) }.join
+File.write(configuration, compiler_settings) unless File.file?(configuration) && File.read(configuration) == compiler_settings
+
 File.open('Makefile', 'a') do |file|
-  file.puts '', '$(OBJS): Makefile', '-include $(OBJS:.o=.d)'
+  file.puts '', "$(OBJS): #{configuration}", '-include $(OBJS:.o=.d)'
 end
