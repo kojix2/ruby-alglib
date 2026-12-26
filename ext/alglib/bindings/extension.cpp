@@ -26,6 +26,8 @@ void bind_k_nearest_neighbors(Rice::Module raw);
 void bind_decision_forest(Rice::Module raw);
 void bind_decision_forest_builder(Rice::Module raw);
 void bind_lbfgs(Rice::Module raw);
+void bind_multiobjective(Rice::Module raw);
+void bind_nonsmooth(Rice::Module raw);
 void bind_active_set(Rice::Module raw);
 void bind_linear_constraints(Rice::Module raw);
 void bind_bound_constrained(Rice::Module raw);
@@ -132,6 +134,8 @@ extern "C" void Init_native()
     bind_kd_tree(raw);
     bind_optimization_guard(raw);
     bind_lbfgs(raw);
+    bind_multiobjective(raw);
+    bind_nonsmooth(raw);
     bind_active_set(raw);
     bind_linear_constraints(raw);
     bind_bound_constrained(raw);
