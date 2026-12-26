@@ -3,28 +3,32 @@
 module Alglib
   # Return [point, report]. With diff_step, the block returns a value.
   # Otherwise the block returns [value, gradient].
-  def self.minimize_lbfgs(initial, memory: nil, diff_step: nil, epsg: 1e-6, epsf: 0.0, epsx: 0.0,
+  def self.minimize_lbfgs(initial, memory: nil, diff_step: nil,
+                          gradient_tolerance: 1e-6, function_tolerance: 0.0, step_tolerance: 0.0,
                           max_iterations: 0, progress: nil, &objective)
-    check_minimization!(initial, diff_step, epsg, epsf, epsx, max_iterations, progress, objective)
+    check_minimization!(initial, diff_step, gradient_tolerance, function_tolerance, step_tolerance,
+                        max_iterations, progress, objective)
     memory = [initial.size, 5].min if memory.nil?
     Arguments.integer!(memory, 'memory', min: 1)
     raise ArgumentError, 'memory cannot exceed the number of variables' if memory > initial.size
 
     state = diff_step.nil? ? Raw.minlbfgscreate(memory, initial) : Raw.minlbfgscreatef(memory, initial, diff_step)
-    Raw.minlbfgssetcond(state, epsg, epsf, epsx, max_iterations)
+    Raw.minlbfgssetcond(state, gradient_tolerance, function_tolerance, step_tolerance, max_iterations)
     Raw.minlbfgssetxrep(state, true) if progress
     Raw.minlbfgsoptimize(state, objective, progress)
     Arguments.solver_result(*Raw.minlbfgsresults(state))
   end
 
   # Minimize an objective subject to coordinate bounds. A nil bound is open.
-  def self.minimize_bounded(initial, lower: nil, upper: nil, diff_step: nil, epsg: 1e-6, epsf: 0.0, epsx: 0.0,
+  def self.minimize_bounded(initial, lower: nil, upper: nil, diff_step: nil,
+                            gradient_tolerance: 1e-6, function_tolerance: 0.0, step_tolerance: 0.0,
                             max_iterations: 0, progress: nil, &objective)
-    check_minimization!(initial, diff_step, epsg, epsf, epsx, max_iterations, progress, objective)
+    check_minimization!(initial, diff_step, gradient_tolerance, function_tolerance, step_tolerance,
+                        max_iterations, progress, objective)
     bounds = Arguments.bounds!(lower, upper, initial.size)
     state = diff_step.nil? ? Raw.minbccreate(initial) : Raw.minbccreatef(initial, diff_step)
     Raw.minbcsetbc(state, *bounds)
-    Raw.minbcsetcond(state, epsg, epsf, epsx, max_iterations)
+    Raw.minbcsetcond(state, gradient_tolerance, function_tolerance, step_tolerance, max_iterations)
     Raw.minbcsetxrep(state, true) if progress
     Raw.minbcoptimize(state, objective, progress)
     Arguments.solver_result(*Raw.minbcresults(state))
@@ -64,15 +68,16 @@ module Alglib
     Arguments.solver_result(*Raw.minqpresults(state))
   end
 
-  def self.check_minimization!(initial, diff_step, epsg, epsf, epsx, max_iterations, progress, objective)
+  def self.check_minimization!(initial, diff_step, gradient_tolerance, function_tolerance, step_tolerance,
+                               max_iterations, progress, objective)
     raise ArgumentError, 'an objective block is required' unless objective
     raise ArgumentError, 'progress must be callable' unless progress.nil? || progress.respond_to?(:call)
 
     Arguments.vector!(initial, 'initial point')
     Arguments.positive!(diff_step, 'diff_step') unless diff_step.nil?
-    { epsg: epsg, epsf: epsf, epsx: epsx }.each do |name, tolerance|
-      Arguments.in_range!(tolerance, 0..Float::INFINITY, name)
-    end
+    Arguments.nonnegative!(gradient_tolerance, 'gradient_tolerance')
+    Arguments.nonnegative!(function_tolerance, 'function_tolerance')
+    Arguments.nonnegative!(step_tolerance, 'step_tolerance')
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
   end
   private_class_method :check_minimization!

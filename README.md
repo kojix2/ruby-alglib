@@ -32,7 +32,7 @@ rake install
 
 `Alglib` provides entry points for common numerical tasks. Vectors are Ruby arrays and dense matrices are rectangular arrays of rows. The Ruby methods that take whole vectors or matrices validate their dimensions. Matrix solutions keep right-hand sides in columns. The public `Alglib::Raw` module exposes upstream ALGLIB operations, including explicit lengths, reusable buffers, and solver state.
 
-Numerical solvers that return a report use `[result, report]` and return `[nil, report]` when no usable result is available. Incorrect input shapes or options raise Ruby exceptions. Solver-specific reports retain their diagnostic fields. `solve_ode` returns `[grid, values, report]` on success and `[nil, report]` if the integration fails.
+Numerical solvers that return a report use `[result, report]` and return `[nil, report]` when no usable result is available. Incorrect input shapes or options raise Ruby exceptions. Solver-specific reports retain their diagnostic fields.
 
 ```ruby
 require 'alglib'
@@ -55,16 +55,18 @@ rng.normal(3)
 | Area | Ruby entry points |
 | --- | --- |
 | Linear algebra | `solve_linear(a, b)` accepts real or complex dense systems with vector or matrix right-hand sides. `sparse_matrix(a)` builds a sparse matrix for a real vector solve. `least_squares(a, b)` fits a real vector and can return a minimum-norm solution for rank-deficient systems. `svd(a)` returns a real decomposition with `u`, `singular_values`, and `vt`, plus a report with `success?`. |
-| Optimization | Pass an objective block to `minimize_lbfgs(initial)` or `minimize_bounded(initial, lower: ..., upper: ...)` and return `[value, gradient]`. Set `diff_step:` to use a value-only block. `linear_program(cost, ...)` and `quadratic_program(q, linear: ..., ...)` accept optional box bounds and `constraints: { matrix: a, lower: ..., upper: ... }` for bounds on `a * x`. Use `nil` for an open bound. The quadratic term uses the convention `0.5 * xᵀ q x + linearᵀ x`. |
+| Optimization | Pass an objective block to `minimize_lbfgs(initial)` or `minimize_bounded(initial, lower: ..., upper: ...)` and return `[value, gradient]`. Set `diff_step:` to use a value-only block. Both methods accept `gradient_tolerance:`, `function_tolerance:` for relative changes in the objective, and `step_tolerance:`. `linear_program(cost, ...)` and `quadratic_program(q, linear: ..., ...)` accept optional box bounds and `constraints: { matrix: a, lower: ..., upper: ... }` for bounds on `a * x`. Use `nil` for an open bound. The quadratic term uses the convention `0.5 * xᵀ q x + linearᵀ x`. |
 | Root finding | Use `polynomial_roots([-6, 2])` for coefficients in ascending order. Use `solve_nonlinear(initial, jacobian: ...)` with a block returning one residual per equation. The Jacobian has equations in rows and variables in columns. |
-| Interpolation and fitting | Build a callable with `spline(x, y, method: :linear)` or use the default natural cubic spline. `interpolate_scattered(points, values)` returns a callable inverse-distance interpolant and a fit report. With `fit_nonlinear_least_squares(x, y, initial: ...)`, pass a model block receiving the parameters and one feature row. |
+| Interpolation and fitting | Build a callable with `spline(x, y, method: :linear)` or use the default natural cubic spline. `interpolate_scattered(points, values)` returns a callable inverse-distance interpolant and a fit report. With `fit_nonlinear_least_squares(features, targets, initial: ...)`, pass a model block receiving the parameters and one feature row. Specify `gradient:` for analytic derivatives or `diff_step:` to set the finite-difference step. Use `step_tolerance:` and `max_iterations:` to set the stopping conditions. |
 | Spatial search | Build an index with `kd_tree(points, tags: ...)`. Call `nearest(point, count: 3)` or `within_radius(point, radius: 1.0)`. A neighbor contains its `point`, `distance`, and `tag`. |
 | Fast transforms | Use `fft` and `ifft` for a full complex spectrum. Use `convolve`, `correlate`, and `hartley_transform` for the other one-dimensional operations. For a circular operation pass `circular: true`. A correlation lists the nonnegative lags first. |
 | Integration and ODEs | Use `integrate(0.0, 1.0) { |x| x**2 }` for finite intervals and `solve_ode([1.0], [0.0, 1.0]) { |y, _t| y }` to integrate a system on a grid. |
-| Data analysis | Use `pca(data)`, `kmeans(data, clusters: 2, seed: 42)`, or `hierarchical_clustering(data, clusters: 2)`. `fit_linear_regression`, `fit_logistic_regression`, `fit_random_forest`, and `fit_neural_network` return a predictor and its report. Select `task: :classification` for a forest or neural-network classifier. |
-| Statistics | Use `sample_mean`, `sample_variance`, `cov_matrix`, and `t_test`. Pass one sample for a one-sample t-test or two for an independent two-sample t-test. |
+| Data analysis | Use `pca(observations)`, `k_means(points, clusters: 2, seed: 42)`, or `hierarchical_clustering(points, clusters: 2)`. With a sparse matrix, pass the number of leading components as `components:` to `pca`. Both clustering results give one cluster index per point in `assignments`. The hierarchical result's `dendrogram_nodes` maps those flat cluster indices to nodes in the native report. `fit_linear_regression`, `fit_logistic_regression`, `fit_random_forest`, and `fit_neural_network` return a predictor and its report. Select `task: :classification` for a forest or neural-network classifier. |
+| Statistics | Use `sample_mean`, `sample_variance`, `cov_matrix`, and `t_test`. Pass one sample for a one-sample t-test or two for an independent two-sample t-test. Two samples use Welch's test by default and accept `equal_variance: true` for the pooled test. Access p-values through `two_sided`, `less`, and `greater`. |
 | Special functions | Use `gamma_function`, `beta`, `normal_pdf`, `normal_cdf`, `normal_quantile`, `student_t_cdf`, and `student_t_quantile`. |
-| Random sampling | Use `random_normal(10)` or `random_uniform(10)` for one-off draws. Keep a `random_generator(seed: 42)` to replay a sequence of `normal` and `uniform` draws. |
+| Random sampling | Use `random_normal(10)` or `random_uniform(10)` for one-off draws. Both accept `seed:`. Keep a `random_generator(seed: 42)` to replay a sequence of `normal` and `uniform` draws. |
+
+Where provided, `seed:` accepts a nonnegative integer for reproducibility. Omitting it or passing `nil` uses a random seed.
 
 A regressor's `predict` returns its fitted value. A classifier's `predict` returns the original Ruby class label. Calling the classifier with `call` gives the class probabilities in `classes` order.
 
@@ -129,12 +131,14 @@ The Gauss quadrature generators return `[info, nodes, weights]`. The Gauss–Kro
 ### Ordinary differential equations
 
 ```ruby
-points, solution, report = Alglib.solve_ode([1.0], [0.0, 0.5, 1.0]) do |y, _x|
+solution, report = Alglib.solve_ode([1.0], [0.0, 0.5, 1.0]) do |y, _x|
   [y.first]
 end
+solution.points # => [0.0, 0.5, 1.0]
+solution.values.last.first # approximately Math::E
 ```
 
-Each solution row contains the state variables at the corresponding point. Both ascending and descending grids are supported. For stepwise evaluation, use `Alglib::Raw.odesolverrkck`, pass each derivative array back to `odesolveriteration`, and read the completed solution with `odesolverresults`. The report exposes the native `terminationtype` and `nfev`.
+Each row of `solution.values` contains the state variables at the corresponding point. Both ascending and descending grids are supported. Set `initial_step:` to choose the starting step length, or leave it at `0.0` for automatic selection. For stepwise evaluation, use `Alglib::Raw.odesolverrkck`, pass each derivative array back to `odesolveriteration`, and read the completed solution with `odesolverresults`. The report exposes the native `terminationtype` and `nfev`.
 
 ### One-dimensional splines
 

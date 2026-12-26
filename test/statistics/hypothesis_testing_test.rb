@@ -33,14 +33,20 @@ class HypothesisTestsTest < Test::Unit::TestCase
     reference = RReference.evaluate(<<~R, x: x, y: y)
       list(one = t.test(x, mu = 4)$p.value,
            welch = t.test(x, y, mu = 1.5)$p.value,
+           less = t.test(x, y, mu = 1.5, alternative = "less")$p.value,
+           greater = t.test(x, y, mu = 1.5, alternative = "greater")$p.value,
            pooled = t.test(x, y, mu = 1.5, var.equal = TRUE)$p.value)
     R
 
-    assert_in_delta reference.fetch('one'), Alglib.t_test(x, mean: 4).fetch('bothtails'), DELTA
-    assert_in_delta reference.fetch('welch'), Alglib.t_test(x, y, mean: 1.5).fetch('bothtails'), DELTA
+    assert_in_delta reference.fetch('one'), Alglib.t_test(x, mean: 4).two_sided, DELTA
+    p_values = Alglib.t_test(x, y, mean: 1.5)
+    assert_in_delta reference.fetch('welch'), p_values.two_sided, DELTA
+    assert_in_delta reference.fetch('less'), p_values.less, DELTA
+    assert_in_delta reference.fetch('greater'), p_values.greater, DELTA
     assert_in_delta reference.fetch('pooled'),
-                    Alglib.t_test(x, y, mean: 1.5, equal_variance: true).fetch('bothtails'), DELTA
+                    Alglib.t_test(x, y, mean: 1.5, equal_variance: true).two_sided, DELTA
     assert_raise(ArgumentError) { Alglib.t_test([1]) }
+    assert_raise(ArgumentError) { Alglib.t_test(x, equal_variance: false) }
   end
 
   def test_exact_sign_and_rank_tests_detect_a_large_difference

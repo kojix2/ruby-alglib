@@ -66,6 +66,19 @@ module Alglib
       value
     end
 
+    def nonnegative!(value, name)
+      in_range!(value, 0..Float::INFINITY, name)
+    end
+
+    def seeded_random(seed)
+      ::Random.new(integer!(seed, 'seed', min: 0))
+    end
+
+    # ALGLIB uses zero for a random seed and needs a positive native integer for a fixed seed.
+    def native_seed(seed)
+      seed.nil? ? 0 : seeded_random(seed).rand(1..(1 << 30))
+    end
+
     def samples!(features, targets)
       matrix!(features, 'features')
       vector!(targets, 'targets', size: features.size)

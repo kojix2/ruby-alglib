@@ -46,10 +46,13 @@ class RandomTest < Test::Unit::TestCase
     assert_equal first.normal(8), second.normal(8)
     assert_equal [], first.normal(0)
     assert_equal [], first.uniform(0)
+    assert_equal Alglib.random_generator(seed: 0).normal(8), Alglib.random_normal(8, seed: 0)
+    assert_equal Alglib.random_generator(seed: 0).uniform(6), Alglib.random_uniform(6, seed: 0)
     assert_operator Alglib.random_uniform, :<, 1
     assert_operator Alglib.random_uniform, :>, 0
     assert_raise(ArgumentError) { first.uniform(-1) }
     assert_raise(ArgumentError) { Alglib.random_generator(seed: 'abc') }
+    assert_raise(ArgumentError) { Alglib.random_uniform(seed: -1) }
   end
 
   def test_random_array_shapes_and_distributions

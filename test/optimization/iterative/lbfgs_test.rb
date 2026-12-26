@@ -44,7 +44,7 @@ class OptimizationTest < Test::Unit::TestCase
       difference = y - x**2
       [(1 - x)**2 + 100 * difference**2, [2 * (x - 1) - 400 * x * difference, 200 * difference]]
     end
-    point, report = Alglib.minimize_lbfgs(initial, epsg: 1e-8, max_iterations: 300, &objective)
+    point, report = Alglib.minimize_lbfgs(initial, gradient_tolerance: 1e-8, max_iterations: 300, &objective)
     assert_equal 0, reference.fetch('status')
     assert_operator report.terminationtype, :>, 0
     assert_in_delta reference.fetch('value'), objective.call(point).first, 1e-9

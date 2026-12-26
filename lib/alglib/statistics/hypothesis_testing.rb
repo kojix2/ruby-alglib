@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module Alglib
+  TTestPValues = Struct.new(:two_sided, :less, :greater)
+
   def self.pearson_correlation_significance(...) = Raw.pearsoncorrelationsignificance(...)
   def self.spearman_rank_correlation_significance(...) = Raw.spearmanrankcorrelationsignificance(...)
   def self.f_test(...) = Raw.ftest(...)
@@ -13,19 +15,24 @@ module Alglib
 
   # P-values for a one-sample or independent two-sample t-test. With two
   # samples, mean is the hypothesized difference between their means.
-  def self.t_test(sample, other = nil, mean: 0.0, equal_variance: false)
+  def self.t_test(sample, other = nil, mean: 0.0, equal_variance: nil)
     Arguments.vector!(sample, 'sample')
     Arguments.number!(mean, 'mean')
-    Arguments.boolean!(equal_variance, 'equal_variance')
     raise ArgumentError, 'a t-test requires at least two observations per sample' if sample.size < 2
 
-    return Raw.studentttest1(sample, mean) if other.nil?
+    if other.nil?
+      raise ArgumentError, 'equal_variance requires a second sample' unless equal_variance.nil?
 
-    Arguments.vector!(other, 'other sample')
-    raise ArgumentError, 'a t-test requires at least two observations per sample' if other.size < 2
+      p_values = Raw.studentttest1(sample, mean)
+    else
+      Arguments.vector!(other, 'other sample')
+      raise ArgumentError, 'a t-test requires at least two observations per sample' if other.size < 2
 
-    adjusted = mean.zero? ? sample : sample.map { |value| value - mean }
-    equal_variance ? Raw.studentttest2(adjusted, other) : Raw.unequalvariancettest(adjusted, other)
+      Arguments.boolean!(equal_variance, 'equal_variance') unless equal_variance.nil?
+      adjusted = mean.zero? ? sample : sample.map { |value| value - mean }
+      p_values = equal_variance ? Raw.studentttest2(adjusted, other) : Raw.unequalvariancettest(adjusted, other)
+    end
+    TTestPValues.new(*p_values.values_at('bothtails', 'lefttail', 'righttail'))
   end
 
   def self.jarque_bera_test(values, ...)

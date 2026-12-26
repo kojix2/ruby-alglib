@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 module Alglib
-  # Return [points, solution, report] or [nil, report]. The block receives
+  ODESolution = Struct.new(:points, :values)
+
+  # Return [solution, report] or [nil, report]. The block receives
   # (y, x) and returns dy/dx.
-  def self.solve_ode(initial, points, tolerance: 1e-8, step: 0.0, &derivative)
+  def self.solve_ode(initial, points, tolerance: 1e-8, initial_step: 0.0, &derivative)
     raise ArgumentError, 'a derivative block is required' unless derivative
 
     Arguments.vector!(initial, 'initial state')
@@ -14,10 +16,10 @@ module Alglib
     end
 
     Arguments.positive!(tolerance, 'tolerance')
-    Arguments.in_range!(step, 0..Float::INFINITY, 'step')
-    state = Raw.odesolverrkck(initial, points, tolerance, step)
+    Arguments.nonnegative!(initial_step, 'initial_step')
+    state = Raw.odesolverrkck(initial, points, tolerance, initial_step)
     Raw.odesolversolve(state, derivative)
-    grid, solution, report = Raw.odesolverresults(state)
-    report.terminationtype.positive? ? [grid, solution, report] : [nil, report]
+    grid, values, report = Raw.odesolverresults(state)
+    Arguments.solver_result(ODESolution.new(grid, values), report)
   end
 end

@@ -7,10 +7,13 @@ class OdeTest < Test::Unit::TestCase
 
   def test_oscillator_solves_a_system_of_equations
     points = [0.0, Math::PI / 2, Math::PI]
-    xs, ys, report = Alglib.solve_ode([1.0, 0.0], points) do |y, _x|
+    result = Alglib.solve_ode([1.0, 0.0], points) do |y, _x|
       [y[1], -y[0]]
     end
-    assert_solution [[1, 0], [0, -1], [-1, 0]], points, xs, ys
+    assert_equal 2, result.size
+    solution, report = result
+    assert_kind_of Alglib::ODESolution, solution
+    assert_solution [[1, 0], [0, -1], [-1, 0]], points, solution.points, solution.values
     assert_kind_of RAW::ODESolverReport, report
     assert_equal 1, report.terminationtype
     assert_operator report.nfev, :>, 0
@@ -19,7 +22,7 @@ class OdeTest < Test::Unit::TestCase
   def test_forced_equation_matches_r_quadrature
     points = [0.0, 0.2, 0.7, 1.2, 2.0]
     forcing = ->(time) { Math.exp(-time**2) }
-    xs, ys, report = Alglib.solve_ode([0.25], points, tolerance: 1e-9) do |_y, time|
+    solution, report = Alglib.solve_ode([0.25], points, tolerance: 1e-9, initial_step: 0.05) do |_y, time|
       [forcing.call(time)]
     end
     reference = RReference.evaluate(<<~R, points: points)
@@ -29,7 +32,7 @@ class OdeTest < Test::Unit::TestCase
     R
 
     assert_equal 1, report.terminationtype
-    assert_solution reference.map { |value| [value] }, points, xs, ys
+    assert_solution reference.map { |value| [value] }, points, solution.points, solution.values
   end
 
   def test_descending_grid_and_explicit_input_lengths

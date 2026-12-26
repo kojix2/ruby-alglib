@@ -99,12 +99,16 @@ class NonlinearLeastSquaresTest < Test::Unit::TestCase
   def test_ruby_nonlinear_fit_accepts_numerical_and_analytic_gradients
     x = [[0], [1], [2], [3]]
     y = [1, 3, 5, 7]
-    [nil, ->(_parameters, point) { [1.0, point.first] }].each do |gradient|
-      fit, report = Alglib.fit_nonlinear_least_squares(x, y, initial: [0, 0], gradient: gradient, &LINE)
+    gradient = ->(_parameters, point) { [1.0, point.first] }
+    [{}, { diff_step: 1e-5 }, { gradient: gradient }].each do |options|
+      fit, report = Alglib.fit_nonlinear_least_squares(x, y, initial: [0, 0], step_tolerance: 1e-9, **options, &LINE)
       assert_coefficients [1, 2], fit
       assert_operator report.terminationtype, :>, 0
     end
     assert_raise(ArgumentError) { Alglib.fit_nonlinear_least_squares(x, [1], initial: [0, 0], &LINE) }
+    assert_raise(ArgumentError) do
+      Alglib.fit_nonlinear_least_squares(x, y, initial: [0, 0], gradient: gradient, diff_step: 1e-5, &LINE)
+    end
   end
 
   private

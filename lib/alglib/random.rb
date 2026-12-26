@@ -6,8 +6,7 @@ module Alglib
       @state = if seed.nil?
                  Raw.hqrndrandomize
                else
-                 Arguments.integer!(seed, 'seed', min: 0)
-                 random = ::Random.new(seed)
+                 random = Arguments.seeded_random(seed)
                  Raw.hqrndseed(random.rand(1 << 31), random.rand(1 << 31))
                end
     end
@@ -31,11 +30,11 @@ module Alglib
     RandomGenerator.new(seed: seed)
   end
 
-  def self.random_normal(count = nil)
-    random_generator.normal(count)
+  def self.random_normal(count = nil, seed: nil)
+    random_generator(seed: seed).normal(count)
   end
 
-  def self.random_uniform(count = nil)
-    random_generator.uniform(count)
+  def self.random_uniform(count = nil, seed: nil)
+    random_generator(seed: seed).uniform(count)
   end
 end

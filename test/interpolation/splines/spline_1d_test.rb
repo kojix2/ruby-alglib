@@ -126,6 +126,7 @@ class SplineTest < Test::Unit::TestCase
     assert_vector reference, points.map { |point| model.call(point) }
     assert_in_delta 0, Alglib.spline(x, y, method: :linear).call(0.5), 1e-10
     assert_raise(ArgumentError) { Alglib.spline(x, y.take(2)) }
+    assert_raise(ArgumentError) { Alglib.spline([0, 1, 1.0], [0, 1, 2]) }
     assert_raise(ArgumentError) { Alglib.spline(x, y, method: :unknown) }
   end
 

@@ -38,15 +38,15 @@ class RubyDataAnalysisTest < Test::Unit::TestCase
   def test_random_forest_and_neural_network_train_and_predict
     features = (-8..8).map { |x| [x] }
     labels = (-8..8).map { |x| x.positive? ? 'positive' : 'nonpositive' }
-    forest, report = Alglib.fit_random_forest(features, labels, task: :classification, trees: 31, seed: 21)
+    forest, report = Alglib.fit_random_forest(features, labels, task: :classification, trees: 31, seed: 0)
     assert_kind_of Alglib::Raw::DFReport, report
     assert_equal 'positive', forest.predict([6])
     assert_equal 'nonpositive', forest.predict([-6])
-    duplicate, = Alglib.fit_random_forest(features, labels, task: :classification, trees: 31, seed: 21)
+    duplicate, = Alglib.fit_random_forest(features, labels, task: :classification, trees: 31, seed: 0)
     assert_equal forest.call([1]), duplicate.call([1])
 
     targets = features.map { |(x)| 1 + 2 * x }
-    network, report = Alglib.fit_neural_network(features, targets, hidden: [])
+    network, report = Alglib.fit_neural_network(features, targets, hidden: [], step_tolerance: 1e-8, max_iterations: 0)
     assert_kind_of Alglib::Raw::MLPReport, report
     assert_in_delta 4, network.predict([1.5]), 1e-6
     assert_raise(ArgumentError) { network.predict([]) }
@@ -58,21 +58,24 @@ class RubyDataAnalysisTest < Test::Unit::TestCase
 
   def test_clustering_and_pca_use_full_observations
     observations = [[0, 0], [0, 2], [10, 0], [10, 2]]
-    kmeans, report = Alglib.kmeans(observations, clusters: 2, seed: 17)
+    kmeans, report = Alglib.k_means(observations, clusters: 2, seed: 0)
     assert_operator report.terminationtype, :>, 0
     assert_equal [[0, 1], [10, 1]], kmeans.centers.sort
     assert_equal kmeans.assignments.first, kmeans.assignments[1]
     assert_not_equal kmeans.assignments.first, kmeans.assignments.last
+    assert_equal kmeans, Alglib.k_means(observations, clusters: 2, seed: 0).first
     tree, report = Alglib.hierarchical_clustering(observations, clusters: 2, linkage: :complete)
     assert_operator report.terminationtype, :>, 0
     assert_equal 4, tree.assignments.size
-    assert_equal 2, tree.clusters.size
+    assert_equal 2, tree.dendrogram_nodes.size
+    assert_equal [4, 5], tree.dendrogram_nodes
 
     decomposition = Alglib.pca(observations)
     leading = Alglib.pca(Alglib.sparse_matrix(observations), components: 1)
     assert_equal 2, decomposition.variances.size
     assert_equal [1, 1], leading.components.map(&:size)
     assert_in_delta decomposition.variances.first, leading.variances.first, 1e-8
-    assert_raise(ArgumentError) { Alglib.kmeans(observations, clusters: 5) }
+    assert_raise(ArgumentError) { Alglib.k_means(observations, clusters: 5) }
+    assert_raise(ArgumentError) { Alglib.k_means(observations, clusters: 2, seed: -1) }
   end
 end

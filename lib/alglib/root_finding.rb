@@ -20,7 +20,7 @@ module Alglib
     Arguments.vector!(initial, 'initial point')
     equations = initial.size if equations.nil?
     Arguments.integer!(equations, 'equations', min: 1)
-    Arguments.in_range!(tolerance, 0..Float::INFINITY, 'tolerance')
+    Arguments.nonnegative!(tolerance, 'tolerance')
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
     evaluate = ->(point) { Arguments.vector!(residuals.call(point), 'residuals', size: equations) }
     merit = ->(point) { evaluate.call(point).sum { |value| value.to_f**2 } }

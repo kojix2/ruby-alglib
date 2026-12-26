@@ -3,7 +3,7 @@
 module Alglib
   PCA = Struct.new(:variances, :components)
   KMeans = Struct.new(:centers, :assignments)
-  HierarchicalClustering = Struct.new(:assignments, :clusters)
+  HierarchicalClustering = Struct.new(:assignments, :dendrogram_nodes)
   LogisticRegressionReport = Struct.new(:terminationtype, :details)
 
   class Predictor
@@ -78,7 +78,7 @@ module Alglib
     samples, classes = training_samples(features, targets, task)
     Arguments.integer!(trees, 'trees', min: 1)
     builder = Raw.dfbuildercreate
-    Raw.dfbuildersetseed(builder, Arguments.integer!(seed, 'seed', min: 1)) unless seed.nil?
+    Raw.dfbuildersetseed(builder, Arguments.native_seed(seed))
     Raw.dfbuildersetdataset(builder, samples, classes ? classes.size : 1)
     model, report = Raw.dfbuilderbuildrandomforest(builder, trees)
     [Predictor.new(model, features.first.size, classes: classes), report]
@@ -86,7 +86,8 @@ module Alglib
 
   # Supports one regression output or a classification target, with up
   # to two hidden layers. Use [] for a network with no hidden layers.
-  def self.fit_neural_network(features, targets, task: :regression, hidden: [4], restarts: 1, max_iterations: 200)
+  def self.fit_neural_network(features, targets, task: :regression, hidden: [4], restarts: 1,
+                              step_tolerance: 1e-8, max_iterations: 200)
     samples, classes = training_samples(features, targets, task)
     unless hidden.is_a?(Array) && hidden.size <= 2
       raise ArgumentError, 'hidden must contain at most two layer sizes'
@@ -94,23 +95,24 @@ module Alglib
 
     hidden.each { |size| Arguments.integer!(size, 'hidden layer size', min: 1) }
     Arguments.integer!(restarts, 'restarts', min: 0)
-    Arguments.integer!(max_iterations, 'max_iterations', min: 1)
+    Arguments.nonnegative!(step_tolerance, 'step_tolerance')
+    Arguments.integer!(max_iterations, 'max_iterations', min: 0)
     inputs = features.first.size
     outputs = classes ? classes.size : 1
     trainer = classes ? Raw.mlpcreatetrainercls(inputs, outputs) : Raw.mlpcreatetrainer(inputs, outputs)
     create = classes ? "mlpcreatec#{hidden.size}" : "mlpcreate#{hidden.size}"
     network = Raw.public_send(create, inputs, *hidden, outputs)
     Raw.mlpsetdataset(trainer, samples)
-    Raw.mlpsetcond(trainer, 1e-8, max_iterations)
+    Raw.mlpsetcond(trainer, step_tolerance, max_iterations)
     report = Raw.mlptrainnetwork(trainer, network, restarts)
     [Predictor.new(network, inputs, classes: classes), report]
   end
 
-  def self.kmeans(points, clusters:, seed: nil, restarts: 1, max_iterations: 0)
+  def self.k_means(points, clusters:, seed: nil, restarts: 1, max_iterations: 0)
     Arguments.integer!(restarts, 'restarts', min: 1)
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
     state = clusterizer(points, clusters)
-    Raw.clusterizersetseed(state, Arguments.integer!(seed, 'seed', min: 1)) unless seed.nil?
+    Raw.clusterizersetseed(state, Arguments.native_seed(seed))
     Raw.clusterizersetkmeanslimits(state, restarts, max_iterations)
     report = Raw.clusterizerrunkmeans(state, clusters)
     result = KMeans.new(report.c, report.cidx) if report.terminationtype.positive?
