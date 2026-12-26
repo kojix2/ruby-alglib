@@ -12,6 +12,7 @@ void bind_fast_transforms(Rice::Module raw);
 void bind_gauss_quadrature(Rice::Module raw);
 void bind_hqrnd(Rice::Module raw);
 void bind_hypothesis_testing(Rice::Module raw);
+void bind_kd_tree(Rice::Module raw);
 void bind_lbfgs(Rice::Module raw);
 void bind_ode_solver(Rice::Module raw);
 void bind_pca(Rice::Module raw);

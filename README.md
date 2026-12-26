@@ -108,6 +108,20 @@ Alglib::Raw.polynomialbar2pow(model) # => coefficients for 1 + 2*x + x**2
 
 `barycentricbuildfloaterhormann` builds a rational interpolant with the specified order. The coefficient conversion methods support the power and Chebyshev bases. Weighted fits accept optional value or derivative constraints and return `[model, report]`.
 
+### KD-tree spatial search
+
+```ruby
+raw = Alglib::Raw
+tree = raw.kdtreebuildtagged([[0, 0, 10], [1, 1, 20]], [123, 456], 2, 1, 2)
+raw.kdtreequeryknn(tree, [0, 0], 1) # => 1
+raw.kdtreequeryresultsxy(tree)      # => [[0.0, 0.0, 10.0]]
+raw.kdtreequeryresultstags(tree)    # => [123]
+```
+
+Each row starts with `nx` coordinates followed by `ny` payload values. Norms `0`, `1`, and `2` select maximum, Manhattan, and Euclidean distance. Setting the trailing `self_match` argument to `false` excludes points at zero distance. Approximate queries take `eps` before `self_match`.
+
+Queries return the number of matches. The `kdtreetsquery*` methods keep results in a request buffer created for the same tree by `kdtreecreaterequestbuffer`. Result methods accept an optional output array and overwrite its leading entries when it fits. The `i` variants return a fresh array sized to the result. Use `kdtreeserialize` and `kdtreeunserialize` to transfer a tree in ALGLIB's text format.
+
 ### Matrix factorizations and inverses
 
 ```ruby
