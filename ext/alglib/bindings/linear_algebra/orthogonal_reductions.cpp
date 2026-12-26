@@ -101,6 +101,37 @@ Array hessenberg_h(Array input, Length n)
     return to_ruby(output);
 }
 
+template <typename Matrix, auto function>
+Array reduce_tridiagonal(Array input, bool upper, Length n)
+{
+    Rice::detail::protect(rb_check_frozen, input.value());
+    auto matrix = read_matrix<Matrix>(input);
+    const auto order = square_dimension(matrix, n, 0);
+    Reflectors<Matrix> tau;
+    real_1d_array diagonal, off_diagonal;
+    function(matrix, order, upper, tau, diagonal, off_diagonal, alglib::xdefault);
+    if (order > 0)
+    {
+        replace_region(input, matrix, order, order, triangle(upper));
+    }
+    Array result;
+    result.push(to_ruby(tau));
+    result.push(to_ruby(diagonal));
+    result.push(to_ruby(off_diagonal));
+    return result;
+}
+
+template <typename Matrix, auto function>
+Array unpack_tridiagonal_q(Array input, bool upper, Array reflectors, Length n)
+{
+    const auto matrix = read_matrix<Matrix>(input);
+    const auto order = square_dimension(matrix, n, 0);
+    const auto tau = read_reflectors<Matrix>(reflectors, std::max<ae_int_t>(0, order - 1));
+    Matrix q;
+    function(matrix, order, upper, tau, q, alglib::xdefault);
+    return to_ruby(q);
+}
+
 Array schur(Array input, Length n)
 {
     Rice::detail::protect(rb_check_frozen, input.value());
@@ -134,6 +165,7 @@ void bind_orthogonal_reductions(Module raw)
     const auto qcols = Arg("q_columns") = Length{};
     const auto qrows = Arg("q_rows") = Length{};
     const auto n = Arg("n") = Length{};
+    const Arg upper("upper");
     raw.define_module_function("rmatrixqr", &factor<RealMatrix, alglib::rmatrixqr>, a, rows, columns)
        .define_module_function("rmatrixlq", &factor<RealMatrix, alglib::rmatrixlq>, a, rows, columns)
        .define_module_function("cmatrixqr", &factor<ComplexMatrix, alglib::cmatrixqr>, a, rows, columns)
@@ -153,6 +185,10 @@ void bind_orthogonal_reductions(Module raw)
        .define_module_function("rmatrixhessenberg", &hessenberg, a, n)
        .define_module_function("rmatrixhessenbergunpackq", &hessenberg_q, a, tau, n)
        .define_module_function("rmatrixhessenbergunpackh", &hessenberg_h, a, n)
+       .define_module_function("smatrixtd", &reduce_tridiagonal<RealMatrix, alglib::smatrixtd>, a, upper, n)
+       .define_module_function("hmatrixtd", &reduce_tridiagonal<ComplexMatrix, alglib::hmatrixtd>, a, upper, n)
+       .define_module_function("smatrixtdunpackq", &unpack_tridiagonal_q<RealMatrix, alglib::smatrixtdunpackq>, a, upper, tau, n)
+       .define_module_function("hmatrixtdunpackq", &unpack_tridiagonal_q<ComplexMatrix, alglib::hmatrixtdunpackq>, a, upper, tau, n)
        .define_module_function("rmatrixschur", &schur, a, n);
 }
 }

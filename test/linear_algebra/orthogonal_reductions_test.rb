@@ -70,6 +70,22 @@ class OrthogonalReductionsTest < Test::Unit::TestCase
     assert_matrix original, multiply(multiply(vectors, schur), adjoint(vectors))
   end
 
+  def test_symmetric_and_hermitian_tridiagonal_reductions
+    [[:s, 1, 2], [:h, Complex(1, 1), Complex(2, -1)]].each do |prefix, b, c|
+      original = [[4, b, c], [b.conj, 3, 2], [c.conj, 2, 6]]
+      packed = original.map(&:dup)
+      tau, diagonal, off_diagonal = RAW.public_send(:"#{prefix}matrixtd", packed, true)
+      q = RAW.public_send(:"#{prefix}matrixtdunpackq", packed, true, tau)
+      assert_equal [2, 3, 2], [tau.size, diagonal.size, off_diagonal.size]
+      tridiagonal = [[diagonal[0], off_diagonal[0], 0],
+                     [off_diagonal[0], diagonal[1], off_diagonal[1]],
+                     [0, off_diagonal[1], diagonal[2]]]
+      assert_matrix identity(3), multiply(adjoint(q), q)
+      assert_matrix original, multiply(multiply(q, tridiagonal), adjoint(q))
+      assert_equal original[2][0], packed[2][0]
+    end
+  end
+
   private
 
   def examples

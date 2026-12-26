@@ -137,6 +137,8 @@ The `rcond` methods return reciprocal condition numbers. Use the variants for ge
 
 The real and complex QR and LQ builders overwrite the supplied arrays with compact factors and return reflector coefficients. Use the matching `unpackq`, `unpackr`, or `unpackl` operations to get the individual factors. `rmatrixsvd` returns `[success, values, u, vt]`; the vector modes select no vectors, economy bases, or full bases. The Hessenberg and real Schur methods expose orthogonal similarity transformations.
 
+The symmetric and Hermitian eigenvalue routines return `[success, eigenvalues, eigenvectors]`. Suffix `r` selects eigenvalues in a half-open interval and suffix `i` selects an inclusive range of sorted indices. The real nonsymmetric routine `rmatrixevd` returns separate real and imaginary eigenvalue arrays and separate left and right eigenvector matrices, with the native real and imaginary columns for complex pairs. The tridiagonal and generalized variants support working directly with those forms.
+
 ### Dense linear systems
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.

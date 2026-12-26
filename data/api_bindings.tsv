@@ -129,6 +129,11 @@ function	gqgeneraterec	Alglib::Raw.gqgeneraterec	integration/gauss_quadrature_te
 function	hermitecalculate	Alglib::Raw.hermitecalculate	special_functions/special_functions_test.rb
 function	hermitecoefficients	Alglib::Raw.hermitecoefficients	special_functions/special_functions_test.rb
 function	hermitesum	Alglib::Raw.hermitesum	special_functions/special_functions_test.rb
+function	hmatrixevd	Alglib::Raw.hmatrixevd	linear_algebra/eigenvalues_test.rb
+function	hmatrixevdi	Alglib::Raw.hmatrixevdi	linear_algebra/eigenvalues_test.rb
+function	hmatrixevdr	Alglib::Raw.hmatrixevdr	linear_algebra/eigenvalues_test.rb
+function	hmatrixtd	Alglib::Raw.hmatrixtd	linear_algebra/orthogonal_reductions_test.rb
+function	hmatrixtdunpackq	Alglib::Raw.hmatrixtdunpackq	linear_algebra/orthogonal_reductions_test.rb
 function	hpdmatrixcholesky	Alglib::Raw.hpdmatrixcholesky	linear_algebra/dense_matrix_test.rb
 function	hpdmatrixcholeskyinverse	Alglib::Raw.hpdmatrixcholeskyinverse	linear_algebra/dense_matrix_test.rb
 function	hpdmatrixcholeskyrcond	Alglib::Raw.hpdmatrixcholeskyrcond	linear_algebra/condition_numbers_test.rb
@@ -282,6 +287,7 @@ function	psi	Alglib::Raw.psi	special_functions/special_functions_test.rb
 function	rankdata	Alglib::Raw.rankdata,Alglib.rank_data	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	rankdatacentered	Alglib::Raw.rankdatacentered,Alglib.rank_data_centered	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	rmatrixdet	Alglib::Raw.rmatrixdet	linear_algebra/dense_matrix_test.rb
+function	rmatrixevd	Alglib::Raw.rmatrixevd	linear_algebra/eigenvalues_test.rb
 function	rmatrixhessenberg	Alglib::Raw.rmatrixhessenberg	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixhessenbergunpackh	Alglib::Raw.rmatrixhessenbergunpackh	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixhessenbergunpackq	Alglib::Raw.rmatrixhessenbergunpackq	linear_algebra/orthogonal_reductions_test.rb
@@ -327,6 +333,16 @@ function	samplepercentile	Alglib::Raw.samplepercentile,Alglib.sample_percentile	
 function	sampleskewness	Alglib::Raw.sampleskewness,Alglib.sample_skewness	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	samplevariance	Alglib::Raw.samplevariance,Alglib.sample_variance	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	sinecosineintegrals	Alglib::Raw.sinecosineintegrals	special_functions/special_functions_test.rb
+function	smatrixevd	Alglib::Raw.smatrixevd	linear_algebra/eigenvalues_test.rb
+function	smatrixevdi	Alglib::Raw.smatrixevdi	linear_algebra/eigenvalues_test.rb
+function	smatrixevdr	Alglib::Raw.smatrixevdr	linear_algebra/eigenvalues_test.rb
+function	smatrixgevd	Alglib::Raw.smatrixgevd	linear_algebra/eigenvalues_test.rb
+function	smatrixgevdreduce	Alglib::Raw.smatrixgevdreduce	linear_algebra/eigenvalues_test.rb
+function	smatrixtd	Alglib::Raw.smatrixtd	linear_algebra/orthogonal_reductions_test.rb
+function	smatrixtdevd	Alglib::Raw.smatrixtdevd	linear_algebra/eigenvalues_test.rb
+function	smatrixtdevdi	Alglib::Raw.smatrixtdevdi	linear_algebra/eigenvalues_test.rb
+function	smatrixtdevdr	Alglib::Raw.smatrixtdevdr	linear_algebra/eigenvalues_test.rb
+function	smatrixtdunpackq	Alglib::Raw.smatrixtdunpackq	linear_algebra/orthogonal_reductions_test.rb
 function	sparseadd	Alglib::Raw.sparseadd	linear_algebra/sparse_matrix_test.rb
 function	sparseappendcompressedrow	Alglib::Raw.sparseappendcompressedrow	linear_algebra/sparse_matrix_test.rb
 function	sparseappendelement	Alglib::Raw.sparseappendelement	linear_algebra/sparse_matrix_test.rb
