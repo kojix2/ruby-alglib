@@ -73,6 +73,23 @@ class QuadraticProgramTest < Test::Unit::TestCase
     assert_kind_of Array, report.lagqc
   end
 
+  def test_quadratic_program_uses_the_standard_objective_and_checks_the_matrix
+    matrix = [[2, 0].freeze, [0, 2].freeze].freeze
+    point, report = Alglib.quadratic_program(matrix, linear: [-4, 2], upper: [1, nil])
+    assert_operator report.terminationtype, :>, 0
+    assert_in_delta 1, point[0], 1e-6
+    assert_in_delta(-1, point[1], 1e-6)
+    assert_in_delta(-4, report.f, 1e-6)
+
+    constraints = { matrix: [[1, 1]], lower: [0.5] }
+    point, report = Alglib.quadratic_program(matrix, linear: [-4, 2], upper: [1, nil], constraints: constraints)
+    assert_solution [1, -0.5], point, report
+    assert_in_delta(-3.75, report.f, 1e-6)
+
+    assert_raise(ArgumentError) { Alglib.quadratic_program([[2, 0], [1, 2]]) }
+    assert_raise(ArgumentError) { Alglib.quadratic_program(matrix, linear: [1]) }
+  end
+
   private
 
   def assert_solution(expected, actual, report, context = nil)

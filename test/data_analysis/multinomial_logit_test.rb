@@ -54,6 +54,23 @@ class MultinomialLogitTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { RAW.mnlavgce(model, [[1, Float::NAN]]) }
   end
 
+  def test_logistic_regression_preserves_labels_and_reports_failure
+    features = (-6..6).map { |x| [x] }
+    labels = (-6..6).map { |x| x.positive? ? :high : :low }
+    model, report = Alglib.fit_logistic_regression(features, labels)
+    assert_equal 1, report.terminationtype
+    assert_kind_of Alglib::Raw::MNLReport, report.details
+    assert_equal %i[low high], model.classes
+    assert_equal :high, model.predict([5])
+    assert_equal :low, model.predict([-5])
+    assert_in_delta 1, model.call([0]).sum, 1e-10
+
+    model, report = Alglib.fit_logistic_regression([[0, 0], [1, 1]], %i[low high])
+    assert_nil model
+    assert_operator report.terminationtype, :<, 0
+    assert_raise(ArgumentError) { Alglib.fit_logistic_regression(features, labels.take(2)) }
+  end
+
   private
 
   def softmax(x)

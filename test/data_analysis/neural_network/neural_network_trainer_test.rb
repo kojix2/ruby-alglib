@@ -59,4 +59,18 @@ class NeuralNetworkTrainerTest < Test::Unit::TestCase
     bad_labels = RAW.sparsecreatecrsfromdense([[1, 4]])
     assert_raise(ArgumentError) { RAW.mlpsetsparsedataset(trainer, bad_labels) }
   end
+
+  def test_ruby_neural_network_trains_and_predicts
+    features = (-8..8).map { |x| [x] }
+    labels = (-8..8).map { |x| x.positive? ? 'positive' : 'nonpositive' }
+    targets = features.map { |(x)| 1 + 2 * x }
+    network, report = Alglib.fit_neural_network(features, targets, hidden: [], step_tolerance: 1e-8, max_iterations: 0)
+    assert_kind_of Alglib::Raw::MLPReport, report
+    assert_in_delta 4, network.predict([1.5]), 1e-6
+    assert_raise(ArgumentError) { network.predict([]) }
+
+    classifier, = Alglib.fit_neural_network(features, labels, task: :classification, hidden: [], max_iterations: 100)
+    assert_equal 'positive', classifier.predict([6])
+    assert_equal 'nonpositive', classifier.predict([-6])
+  end
 end

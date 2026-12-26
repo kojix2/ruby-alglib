@@ -147,4 +147,15 @@ class DecisionForestTest < Test::Unit::TestCase
     end
     assert_equal 1.0, RAW.dfbuildergetprogress(builder)
   end
+
+  def test_ruby_random_forest_trains_and_predicts
+    features = (-8..8).map { |x| [x] }
+    labels = (-8..8).map { |x| x.positive? ? 'positive' : 'nonpositive' }
+    forest, report = Alglib.fit_random_forest(features, labels, task: :classification, trees: 31, seed: 0)
+    assert_kind_of Alglib::Raw::DFReport, report
+    assert_equal 'positive', forest.predict([6])
+    assert_equal 'nonpositive', forest.predict([-6])
+    duplicate, = Alglib.fit_random_forest(features, labels, task: :classification, trees: 31, seed: 0)
+    assert_equal forest.call([1]), duplicate.call([1])
+  end
 end

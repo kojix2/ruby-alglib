@@ -54,6 +54,25 @@ class LinearProgramTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { RAW.minlpaddlc2(state, [2], [1], 0, 1) }
   end
 
+  def test_linear_program_matches_r_and_reports_infeasibility
+    coefficients = [[1, 1].freeze].freeze
+    point, report = Alglib.linear_program([1, 2], lower: [0, 0], upper: [2, nil],
+                                                 constraints: { matrix: coefficients, lower: [3] })
+    expected = RReference.evaluate(<<~R)
+      constrOptim(c(1.75, 2), function(x) sum(c(1, 2) * x), NULL,
+                   rbind(diag(2), c(-1, 0), c(1, 1)), c(0, 0, -2, 3),
+                   control = list(reltol = 1e-12), outer.eps = 1e-9)$par
+    R
+    assert_operator report.terminationtype, :>, 0
+    expected.zip(point).each { |value, actual| assert_in_delta value, actual, 1e-4 }
+    assert_in_delta 4, report.f, 1e-7
+
+    result, failed = Alglib.linear_program([1], lower: [0], upper: [1], constraints: { matrix: [[1]], lower: [2] })
+    assert_nil result
+    assert_operator failed.terminationtype, :<, 0
+    assert_raise(ArgumentError) { Alglib.linear_program([1, 2], constraints: { matrix: [[1]], upper: [2] }) }
+  end
+
   private
 
   def assert_solution(point, report)

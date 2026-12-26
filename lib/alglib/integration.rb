@@ -9,6 +9,6 @@ module Alglib
     Arguments.number!(right, 'right endpoint')
     state = Raw.autogksmooth(left, right)
     Raw.autogkintegrate(state, ->(x, _left_distance, _right_distance) { integrand.call(x) })
-    Arguments.solver_result(*Raw.autogkresults(state))
+    solver_result(*Raw.autogkresults(state))
   end
 end

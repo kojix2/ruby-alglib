@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
 module Alglib
-  PCA = Struct.new(:variances, :components)
-  KMeans = Struct.new(:centers, :assignments)
-  HierarchicalClustering = Struct.new(:assignments, :dendrogram_nodes)
   LogisticRegressionReport = Struct.new(:terminationtype, :details)
 
   class Predictor
@@ -40,29 +37,10 @@ module Alglib
     end
   end
 
-  def self.pca_build_basis(...) = Raw.pcabuildbasis(...)
-
-  # Components are columns, in decreasing order of variance.
-  def self.pca(observations, components: nil)
-    if observations.is_a?(Raw::SparseMatrix)
-      Arguments.integer!(components, 'components', min: 1)
-      basis = Raw.pcatruncatedsubspacesparse(observations, components)
-    else
-      Arguments.matrix!(observations, 'observations')
-      if components.nil?
-        basis = Raw.pcabuildbasis(observations)
-      else
-        Arguments.integer!(components, 'components', min: 1)
-        basis = Raw.pcatruncatedsubspace(observations, components)
-      end
-    end
-    PCA.new(basis.fetch('s2'), basis.fetch('v'))
-  end
-
   # Coefficients are stored in feature order, followed by the intercept.
   def self.fit_linear_regression(features, targets, intercept: true)
     Arguments.boolean!(intercept, 'intercept')
-    samples = Arguments.samples!(features, targets)
+    samples = regression_samples(features, targets)
     model, report = intercept ? Raw.lrbuild(samples) : Raw.lrbuildz(samples)
     [LinearRegression.new(model, features.first.size), report]
   end
@@ -78,7 +56,7 @@ module Alglib
     samples, classes = training_samples(features, targets, task)
     Arguments.integer!(trees, 'trees', min: 1)
     builder = Raw.dfbuildercreate
-    Raw.dfbuildersetseed(builder, Arguments.native_seed(seed))
+    Raw.dfbuildersetseed(builder, Seeds.native(seed))
     Raw.dfbuildersetdataset(builder, samples, classes ? classes.size : 1)
     model, report = Raw.dfbuilderbuildrandomforest(builder, trees)
     [Predictor.new(model, features.first.size, classes: classes), report]
@@ -108,48 +86,21 @@ module Alglib
     [Predictor.new(network, inputs, classes: classes), report]
   end
 
-  def self.k_means(points, clusters:, seed: nil, restarts: 1, max_iterations: 0)
-    Arguments.integer!(restarts, 'restarts', min: 1)
-    Arguments.integer!(max_iterations, 'max_iterations', min: 0)
-    state = clusterizer(points, clusters)
-    Raw.clusterizersetseed(state, Arguments.native_seed(seed))
-    Raw.clusterizersetkmeanslimits(state, restarts, max_iterations)
-    report = Raw.clusterizerrunkmeans(state, clusters)
-    result = KMeans.new(report.c, report.cidx) if report.terminationtype.positive?
-    [result, report]
-  end
-
-  def self.hierarchical_clustering(points, clusters:, linkage: :complete)
-    algorithm = { complete: 0, single: 1, average: 2, weighted: 3, ward: 4 }.fetch(linkage) do
-      raise ArgumentError, 'unknown linkage method'
-    end
-    state = clusterizer(points, clusters)
-    Raw.clusterizersetahcalgo(state, algorithm)
-    report = Raw.clusterizerrunahc(state)
-    return [nil, report] unless report.terminationtype.positive?
-
-    [HierarchicalClustering.new(*Raw.clusterizergetkclusters(report, clusters)), report]
-  end
-
-  def self.clusterizer(points, clusters)
-    Arguments.matrix!(points, 'points')
-    Arguments.integer!(clusters, 'clusters', min: 1)
-    raise ArgumentError, 'clusters cannot exceed the number of points' if clusters > points.size
-
-    state = Raw.clusterizercreate
-    Raw.clusterizersetpoints(state, points)
-    state
-  end
-  private_class_method :clusterizer
-
   def self.training_samples(features, targets, task)
     case task
-    when :regression then [Arguments.samples!(features, targets), nil]
+    when :regression then [regression_samples(features, targets), nil]
     when :classification then classification_samples(features, targets)
     else raise ArgumentError, 'task must be :regression or :classification'
     end
   end
   private_class_method :training_samples
+
+  def self.regression_samples(features, targets)
+    Arguments.matrix!(features, 'features')
+    Arguments.vector!(targets, 'targets', size: features.size)
+    features.zip(targets).map { |row, target| [*row, target] }
+  end
+  private_class_method :regression_samples
 
   def self.classification_samples(features, labels)
     Arguments.matrix!(features, 'features')

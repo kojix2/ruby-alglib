@@ -122,6 +122,8 @@ class SplineTest < Test::Unit::TestCase
     y = [1, -1, 2, 4].freeze
     points = [0.5, 2.0, 3.5]
     model = Alglib.spline(x, y)
+    assert_kind_of RAW::Spline1DInterpolant, model
+    assert_in_delta 0, RAW.spline1ddiff(model, x.first).last, 1e-10
     reference = RReference.evaluate('splinefun(x, y, method = "natural")(points)', x: x, y: y, points: points)
     assert_vector reference, points.map { |point| model.call(point) }
     assert_in_delta 0, Alglib.spline(x, y, method: :linear).call(0.5), 1e-10

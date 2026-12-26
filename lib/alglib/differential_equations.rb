@@ -20,6 +20,6 @@ module Alglib
     state = Raw.odesolverrkck(initial, points, tolerance, initial_step)
     Raw.odesolversolve(state, derivative)
     grid, values, report = Raw.odesolverresults(state)
-    Arguments.solver_result(ODESolution.new(grid, values), report)
+    solver_result(ODESolution.new(grid, values), report)
   end
 end

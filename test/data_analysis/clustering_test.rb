@@ -97,6 +97,23 @@ class ClusteringTest < Test::Unit::TestCase
     assert_partition group
   end
 
+  def test_ruby_clustering_returns_flat_assignments
+    observations = [[0, 0], [0, 2], [10, 0], [10, 2]]
+    kmeans, report = Alglib.k_means(observations, clusters: 2, seed: 0)
+    assert_operator report.terminationtype, :>, 0
+    assert_equal [[0, 1], [10, 1]], kmeans.centers.sort
+    assert_equal kmeans.assignments.first, kmeans.assignments[1]
+    assert_not_equal kmeans.assignments.first, kmeans.assignments.last
+    assert_equal kmeans, Alglib.k_means(observations, clusters: 2, seed: 0).first
+    tree, report = Alglib.hierarchical_clustering(observations, clusters: 2, linkage: :complete)
+    assert_operator report.terminationtype, :>, 0
+    assert_equal 4, tree.assignments.size
+    assert_equal 2, tree.dendrogram_nodes.size
+    assert_equal [4, 5], tree.dendrogram_nodes
+    assert_raise(ArgumentError) { Alglib.k_means(observations, clusters: 5) }
+    assert_raise(ArgumentError) { Alglib.k_means(observations, clusters: 2, seed: -1) }
+  end
+
   private
 
   def assert_partition(assignments)

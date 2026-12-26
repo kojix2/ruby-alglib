@@ -71,4 +71,13 @@ class AlglibDataAnalysisTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { raw.pcatruncatedsubspace([[1, 2]], 3) }
     assert_raise(ArgumentError) { raw.pcatruncatedsubspace([[1, 2]], 1, Float::NAN) }
   end
+
+  def test_ruby_pca_returns_named_components_for_dense_and_sparse_inputs
+    observations = [[0, 0], [0, 2], [10, 0], [10, 2]]
+    decomposition = Alglib.pca(observations)
+    leading = Alglib.pca(Alglib.sparse_matrix(observations), components: 1)
+    assert_equal 2, decomposition.variances.size
+    assert_equal [1, 1], leading.components.map(&:size)
+    assert_in_delta decomposition.variances.first, leading.variances.first, 1e-8
+  end
 end

@@ -5,6 +5,8 @@ module Alglib
   SVDReport = Struct.new(:converged) do
     alias success? converged
   end
+  SPARSE_PIVOTED_LU = 20
+  private_constant :SPARSE_PIVOTED_LU
 
   # Return [solution, report] for A*x = b. A dense right-hand side may
   # contain several columns. Sparse systems use pivoted LU and take one real right-hand side.
@@ -16,7 +18,7 @@ module Alglib
 
       Arguments.vector!(rhs, 'right-hand side', size: matrix.rows)
       # The default augmented solver may return a regularized solution for a singular system.
-      return Arguments.solver_result(*Raw.sparsesolve(matrix, rhs, 20))
+      return solver_result(*Raw.sparsesolve(matrix, rhs, SPARSE_PIVOTED_LU))
     end
 
     Arguments.matrix!(matrix, 'matrix', complex: true)
@@ -36,7 +38,7 @@ module Alglib
                 else
                   complex ? :cmatrixsolve : :rmatrixsolve
                 end
-    Arguments.solver_result(*Raw.public_send(operation, matrix, rhs))
+    solver_result(*Raw.public_send(operation, matrix, rhs))
   end
 
   # Return [solution, report] for a real least-squares problem with one
@@ -45,7 +47,7 @@ module Alglib
     Arguments.matrix!(matrix, 'matrix')
     Arguments.vector!(rhs, 'right-hand side', size: matrix.size)
     Arguments.in_range!(threshold, 0.0..1.0, 'threshold')
-    Arguments.solver_result(*Raw.rmatrixsolvels(matrix, rhs, threshold))
+    solver_result(*Raw.rmatrixsolvels(matrix, rhs, threshold))
   end
 
   # Return [decomposition, report] for a real matrix. By default, the

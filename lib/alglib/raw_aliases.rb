@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Alglib
+  # Public convenience names that forward arguments and results to Raw.
   def self.gamma_function(...) = Raw.gammafunction(...)
   def self.lngamma(...) = Raw.lngamma(...)
   def self.error_function(...) = Raw.errorfunction(...)
@@ -34,29 +35,33 @@ module Alglib
   def self.inv_poisson_distribution(...) = Raw.invpoissondistribution(...)
   def self.beta(...) = Raw.beta(...)
 
-  def self.normal_quantile(probability)
-    Arguments.in_range!(probability, 0..1, 'probability')
-    return -Float::INFINITY if probability.zero?
-    return Float::INFINITY if probability == 1
+  def self.sample_moments(...) = Raw.samplemoments(...)
+  def self.sample_mean(...) = Raw.samplemean(...)
+  def self.sample_variance(...) = Raw.samplevariance(...)
+  def self.sample_skewness(...) = Raw.sampleskewness(...)
+  def self.sample_kurtosis(...) = Raw.samplekurtosis(...)
+  def self.sample_adev(...) = Raw.sampleadev(...)
+  def self.sample_median(...) = Raw.samplemedian(...)
+  def self.sample_percentile(...) = Raw.samplepercentile(...)
+  def self.cov2(...) = Raw.cov2(...)
+  def self.pearson_corr2(...) = Raw.pearsoncorr2(...)
+  def self.spearman_corr2(...) = Raw.spearmancorr2(...)
+  def self.cov_matrix(...) = Raw.covm(...)
+  def self.pearson_corr_matrix(...) = Raw.pearsoncorrm(...)
+  def self.spearman_corr_matrix(...) = Raw.spearmancorrm(...)
+  def self.cov_matrix2(...) = Raw.covm2(...)
+  def self.pearson_corr_matrix2(...) = Raw.pearsoncorrm2(...)
+  def self.spearman_corr_matrix2(...) = Raw.spearmancorrm2(...)
 
-    Raw.invnormalcdf(probability)
-  end
+  def self.pearson_correlation_significance(...) = Raw.pearsoncorrelationsignificance(...)
+  def self.spearman_rank_correlation_significance(...) = Raw.spearmanrankcorrelationsignificance(...)
+  def self.f_test(...) = Raw.ftest(...)
+  def self.one_sample_variance_test(...) = Raw.onesamplevariancetest(...)
+  def self.wilcoxon_signed_rank_test(...) = Raw.wilcoxonsignedranktest(...)
+  def self.mann_whitney_u_test(...) = Raw.mannwhitneyutest(...)
+  def self.student_test_1(...) = Raw.studentttest1(...)
+  def self.student_test_2(...) = Raw.studentttest2(...)
+  def self.unequal_variance_t_test(...) = Raw.unequalvariancettest(...)
 
-  def self.student_t_cdf(value, degrees_of_freedom:)
-    Arguments.number!(value, 'value', infinite: true)
-    Arguments.integer!(degrees_of_freedom, 'degrees_of_freedom', min: 1)
-    return 0.0 if value == -Float::INFINITY
-    return 1.0 if value == Float::INFINITY
-
-    Raw.studenttdistribution(degrees_of_freedom, value)
-  end
-
-  def self.student_t_quantile(probability, degrees_of_freedom:)
-    Arguments.in_range!(probability, 0..1, 'probability')
-    Arguments.integer!(degrees_of_freedom, 'degrees_of_freedom', min: 1)
-    return -Float::INFINITY if probability.zero?
-    return Float::INFINITY if probability == 1
-
-    Raw.invstudenttdistribution(degrees_of_freedom, probability)
-  end
+  def self.pca_build_basis(...) = Raw.pcabuildbasis(...)
 end

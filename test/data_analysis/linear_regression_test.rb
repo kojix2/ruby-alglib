@@ -68,6 +68,21 @@ class LinearRegressionTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { RAW.lrbuild([[1, 2], [3, 4]]) }
   end
 
+  def test_linear_regression_exposes_coefficients_and_prediction
+    features = [[-1], [0], [1], [2], [3]]
+    targets = [0.3, 2.1, 4.2, 6.4, 7.9]
+    model, report = Alglib.fit_linear_regression(features, targets)
+    expected = RReference.evaluate(<<~R, x: features, y: targets)
+      fit <- lm(y ~ x[, 1])
+      list(coefficients = unname(rev(coef(fit))), prediction = unname(coef(fit)[1] + 3.5 * coef(fit)[2]))
+    R
+
+    assert_kind_of Alglib::Raw::LRReport, report
+    expected.fetch('coefficients').zip(model.coefficients).each { |a, b| assert_in_delta a, b, 1e-9 }
+    assert_in_delta expected.fetch('prediction'), model.predict([3.5]), 1e-9
+    assert_raise(ArgumentError) { model.call([3.5, :ignored]) }
+  end
+
   private
 
   def assert_coefficients(expected, actual)

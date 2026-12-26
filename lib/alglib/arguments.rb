@@ -70,46 +70,8 @@ module Alglib
       in_range!(value, 0..Float::INFINITY, name)
     end
 
-    def seeded_random(seed)
-      ::Random.new(integer!(seed, 'seed', min: 0))
-    end
-
-    # ALGLIB uses zero for a random seed and needs a positive native integer for a fixed seed.
-    def native_seed(seed)
-      seed.nil? ? 0 : seeded_random(seed).rand(1..(1 << 30))
-    end
-
-    def samples!(features, targets)
-      matrix!(features, 'features')
-      vector!(targets, 'targets', size: features.size)
-      features.zip(targets).map { |row, target| [*row, target] }
-    end
-
-    def bounds!(lower, upper, size)
-      lower = bound_vector!(lower, size, -Float::INFINITY, 'lower bounds')
-      upper = bound_vector!(upper, size, Float::INFINITY, 'upper bounds')
-      lower.zip(upper).each do |lo, hi|
-        if lo > hi || lo == Float::INFINITY || hi == -Float::INFINITY
-          raise ArgumentError, 'lower bounds must not exceed upper bounds or force an infinite value'
-        end
-      end
-      [lower, upper]
-    end
-
-    def bound_vector!(values, size, default, name)
-      return Array.new(size, default) if values.nil?
-      raise ArgumentError, "#{name} must be an array of length #{size}" unless values.is_a?(Array)
-
-      bounds = values.map { |value| value.nil? ? default : value }
-      vector!(bounds, name, size: size, infinite: true)
-    end
-
     def complex_values?(values)
       values.any? { |value| value.is_a?(Array) ? complex_values?(value) : value.is_a?(Complex) }
-    end
-
-    def solver_result(value, report)
-      [report.terminationtype.positive? ? value : nil, report]
     end
   end
   private_constant :Arguments
