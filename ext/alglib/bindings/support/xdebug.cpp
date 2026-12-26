@@ -4,6 +4,7 @@
 #include <complex>
 #include <limits>
 #include <type_traits>
+#include <utility>
 
 namespace ruby_alglib
 {
@@ -108,6 +109,12 @@ Array generate_vector(ae_int_t size)
     {
         throw std::invalid_argument("array length must be nonnegative");
     }
+    using Element = std::remove_reference_t<decltype(std::declval<const Native &>()[0])>;
+    constexpr auto limit = std::numeric_limits<ae_int_t>::max() / static_cast<ae_int_t>(sizeof(Element));
+    if (size > limit)
+    {
+        throw std::range_error("debug array exceeds native storage");
+    }
     Native output;
     function(size, output, alglib::xdefault);
     return to_ruby(output);
@@ -116,10 +123,18 @@ Array generate_vector(ae_int_t size)
 template <typename Native, auto function>
 Array generate_matrix(ae_int_t rows, ae_int_t columns)
 {
-    const auto limit = std::numeric_limits<ae_int_t>::max();
+    constexpr auto limit = std::numeric_limits<ae_int_t>::max();
     if (rows < 0 || columns < 0 || columns > limit / 5 || rows > (limit - 5 * columns) / 3)
     {
         throw std::invalid_argument("invalid debug matrix dimensions");
+    }
+    using Element = std::remove_reference_t<decltype(std::declval<const Native &>()[0][0])>;
+    constexpr auto bytes = static_cast<ae_int_t>(sizeof(Element));
+    constexpr ae_int_t padding = 63; // ALGLIB 4.08.0 aligns matrix rows to 64 bytes.
+    constexpr ae_int_t row_overhead = sizeof(void *) + padding;
+    if (columns > (limit - row_overhead) / bytes || rows > (limit - padding) / (columns * bytes + row_overhead))
+    {
+        throw std::range_error("debug matrix exceeds native storage");
     }
     Native output;
     function(rows, columns, output, alglib::xdefault);

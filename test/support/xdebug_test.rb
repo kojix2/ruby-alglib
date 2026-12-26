@@ -99,4 +99,10 @@ class XDebugTest < Test::Unit::TestCase
     assert_raise(FrozenError) { RAW.xdebugr2transpose([[1.0]].freeze) }
     assert_raise(ArgumentError) { RAW.xdebugb2count([[true, false], [true]]) }
   end
+
+  def test_generated_arrays_check_native_storage_size
+    bits = [0].pack('j').bytesize * 8
+    assert_raise(RangeError) { RAW.xdebugc1outeven(1 << (bits - 2)) }
+    assert_raise(RangeError) { RAW.xdebugc2outsincos(1 << (bits / 2 - 2), 1 << (bits / 2 - 2)) }
+  end
 end
