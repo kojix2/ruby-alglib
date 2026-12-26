@@ -29,6 +29,8 @@ Ruby workflows live under `lib/alglib/` and compose `Raw` operations. They choos
 
 Group tests by API family and record their paths in `data/api_bindings.tsv`. Test the Ruby workflow and the underlying binding together when they exercise the same numerical operation.
 
+Release the GVL only around native computation with private data or synchronized state. Copy Ruby inputs and construct Ruby outputs with the GVL held. Numeric conversion can invoke Ruby code, so check state ownership and buffer compatibility after conversion. Use the shared `without_gvl` helper to propagate native exceptions back through Rice. See [Threads and Ractors](concurrency.md) and the [CRuby thread C API](https://docs.ruby-lang.org/capi/en/master/d6/dfb/include_2ruby_2thread_8h.html).
+
 After fetching ALGLIB, run `bundle exec rake api:coverage` to print the reference anchors, public declarations, Ruby entry points, and associated tests as TSV. The 1,510 entries that appear in both upstream sources have recorded Ruby bindings. The 62 entries labeled `scope-review` are header-only declarations such as C++ array wrappers and runtime utilities. Run `bundle exec rake api:check` after compiling to check for missing documented APIs and verify the recorded entry points against the loaded extension.
 
 ## C++ bindings with Rice

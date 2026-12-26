@@ -8,6 +8,8 @@ Numerical overflow is reported with `terminationtype == -8` where the solver exp
 
 Use [Alglib::Raw](raw-api.md) to choose individual ALGLIB operations, work with explicit array prefixes, or manage solver state and buffers. You can pass the sparse matrix from `Alglib.sparse_matrix` or the interpolant from `Alglib.spline` directly to matching `Raw` operations.
 
+For GVL behavior, progress, cancellation, and Ractor restrictions, see [Threads and Ractors](concurrency.md).
+
 ## Linear algebra
 
 `solve_linear(matrix, rhs)` accepts real or complex dense systems with vector or matrix right-hand sides. Multiple right-hand sides and solutions are stored in columns. `sparse_matrix(matrix)` builds a sparse matrix that `solve_linear` accepts with a real vector.

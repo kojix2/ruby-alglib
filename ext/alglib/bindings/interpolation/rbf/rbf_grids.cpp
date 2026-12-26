@@ -51,7 +51,10 @@ Array grid_scalar(RBFModel &model, Array x, Array y, Length nx, Length ny)
         throw std::invalid_argument("scalar grid evaluation requires one output component");
     }
     real_2d_array values;
-    alglib::rbfgridcalc2(*model.native, real_vector(x, n), n, real_vector(y, m), m, values);
+    const auto axis_x = real_vector(x, n);
+    const auto axis_y = real_vector(y, m);
+    model.require_available();
+    alglib::rbfgridcalc2(*model.native, axis_x, n, axis_y, m, values);
     return to_ruby(values);
 }
 
@@ -61,7 +64,10 @@ Array grid_2d(const RBFModel &model, Array x, Array y, Length nx, Length ny)
     const auto m = ny.value_or(y.size());
     check_grid(model, {n, m});
     real_1d_array values;
-    alglib::rbfgridcalc2v(*model.native, real_vector(x, n), n, real_vector(y, m), m, values);
+    const auto axis_x = real_vector(x, n);
+    const auto axis_y = real_vector(y, m);
+    model.require_available();
+    alglib::rbfgridcalc2v(*model.native, axis_x, n, axis_y, m, values);
     return to_ruby(values);
 }
 
@@ -71,8 +77,12 @@ Array grid_subset_2d(const RBFModel &model, Array x, Array y, Array active, Leng
     const auto m = ny.value_or(y.size());
     const auto nodes = check_grid(model, {n, m});
     real_1d_array values;
-    alglib::rbfgridcalc2vsubset(*model.native, real_vector(x, n), n, real_vector(y, m), m,
-                               boolean_vector(active, nodes), values);
+    const auto axis_x = real_vector(x, n);
+    const auto axis_y = real_vector(y, m);
+    const auto subset = boolean_vector(active, nodes);
+    model.require_available();
+    alglib::rbfgridcalc2vsubset(*model.native, axis_x, n, axis_y, m,
+                               subset, values);
     return to_ruby(values);
 }
 
@@ -83,7 +93,11 @@ Array grid_3d(const RBFModel &model, Array x, Array y, Array z, Length nx, Lengt
     const auto l = nz.value_or(z.size());
     check_grid(model, {n, m, l});
     real_1d_array values;
-    alglib::rbfgridcalc3v(*model.native, real_vector(x, n), n, real_vector(y, m), m, real_vector(z, l), l, values);
+    const auto axis_x = real_vector(x, n);
+    const auto axis_y = real_vector(y, m);
+    const auto axis_z = real_vector(z, l);
+    model.require_available();
+    alglib::rbfgridcalc3v(*model.native, axis_x, n, axis_y, m, axis_z, l, values);
     return to_ruby(values);
 }
 
@@ -94,8 +108,13 @@ Array grid_subset_3d(const RBFModel &model, Array x, Array y, Array z, Array act
     const auto l = nz.value_or(z.size());
     const auto nodes = check_grid(model, {n, m, l});
     real_1d_array values;
-    alglib::rbfgridcalc3vsubset(*model.native, real_vector(x, n), n, real_vector(y, m), m,
-                               real_vector(z, l), l, boolean_vector(active, nodes), values);
+    const auto axis_x = real_vector(x, n);
+    const auto axis_y = real_vector(y, m);
+    const auto axis_z = real_vector(z, l);
+    const auto subset = boolean_vector(active, nodes);
+    model.require_available();
+    alglib::rbfgridcalc3vsubset(*model.native, axis_x, n, axis_y, m,
+                               axis_z, l, subset, values);
     return to_ruby(values);
 }
 }

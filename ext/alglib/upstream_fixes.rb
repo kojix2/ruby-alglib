@@ -6,19 +6,19 @@ module AlglibUpstreamFixes
     #include <mutex>
     namespace
     {
-    std::mutex fit_state_mutex;
+    std::mutex native_state_mutex;
 
     template <typename State, typename Value>
-    void fit_state_store(State &state, Value value)
+    void native_state_store(State &state, Value value)
     {
-        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        const std::lock_guard<std::mutex> lock(native_state_mutex);
         state = value;
     }
 
     template <typename State>
-    State fit_state_load(const State &state)
+    State native_state_load(const State &state)
     {
-        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        const std::lock_guard<std::mutex> lock(native_state_mutex);
         return state;
     }
     }
@@ -29,7 +29,7 @@ module AlglibUpstreamFixes
     {
     void idw_progress_add(double &progress, double amount)
     {
-        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        const std::lock_guard<std::mutex> lock(native_state_mutex);
         progress = std::clamp(progress + amount, 0.0, 1.0);
     }
     }
@@ -39,9 +39,9 @@ module AlglibUpstreamFixes
     namespace
     {
     template <typename State>
-    void fit_state_add(State &state, State value)
+    void native_state_add(State &state, State value)
     {
-        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        const std::lock_guard<std::mutex> lock(native_state_mutex);
         state += value;
     }
     }
@@ -67,8 +67,8 @@ module AlglibUpstreamFixes
     correct(sources, upstream, 'integration.cpp', adaptive_quadrature_changes)
     correct(sources, upstream, 'diffequations.cpp', ode_changes)
     correct(sources, upstream, 'alglibinternal.cpp', precise_dot_product_changes, "#include <limits>\n")
-    correct(sources, upstream, 'ap.cpp', finite_vector_changes)
-    correct(sources, upstream, 'solvers.cpp', least_squares_changes)
+    correct(sources, upstream, 'ap.cpp', finite_vector_changes.merge(cpu_cache_changes), "#include <atomic>\n")
+    correct(sources, upstream, 'solvers.cpp', least_squares_changes.merge(lsqr_thread_changes), SYNCHRONIZATION)
   end
 
   def self.correct(sources, upstream, filename, changes, prefix = '')
@@ -88,33 +88,33 @@ module AlglibUpstreamFixes
 
   def self.interpolation_changes
     {
-      'state->mprogress = (double)(0);' => ['fit_state_store(state->mprogress, 0.0);', 2],
-      'state->mprogress = 1.0;' => ['fit_state_store(state->mprogress, 1.0);', 4],
-      'result = s->mprogress;' => ['result = fit_state_load(s->mprogress);', 1],
+      'state->mprogress = (double)(0);' => ['native_state_store(state->mprogress, 0.0);', 2],
+      'state->mprogress = 1.0;' => ['native_state_store(state->mprogress, 1.0);', 4],
+      'result = s->mprogress;' => ['result = native_state_load(s->mprogress);', 1],
       'rthreadunsafeset(&state->mprogress, boundval(rthreadunsafeget(&state->mprogress, _state)+localprogress, (double)(0), (double)(1), _state), _state);' =>
         ['idw_progress_add(state->mprogress, localprogress);', 1],
-      '*progress10000 = 0;' => ['fit_state_store(*progress10000, 0);', 2],
-      '*progress10000 = 10000;' => ['fit_state_store(*progress10000, 10000);', 8],
-      '*progress10000 = ae_round(rprogress, _state);' => ['fit_state_store(*progress10000, ae_round(rprogress, _state));', 1],
-      's->progress10000 = 0;' => ['fit_state_store(s->progress10000, 0);', 2],
-      's->terminationrequest = ae_false;' => ['fit_state_store(s->terminationrequest, ae_false);', 2],
-      's->terminationrequest = ae_true;' => ['fit_state_store(s->terminationrequest, ae_true);', 1],
-      'if( *terminationrequest )' => ['if( fit_state_load(*terminationrequest) )', 2],
-      'result = (double)s->progress10000/(double)10000;' => ['result = (double)fit_state_load(s->progress10000)/(double)10000;', 1]
+      '*progress10000 = 0;' => ['native_state_store(*progress10000, 0);', 2],
+      '*progress10000 = 10000;' => ['native_state_store(*progress10000, 10000);', 8],
+      '*progress10000 = ae_round(rprogress, _state);' => ['native_state_store(*progress10000, ae_round(rprogress, _state));', 1],
+      's->progress10000 = 0;' => ['native_state_store(s->progress10000, 0);', 2],
+      's->terminationrequest = ae_false;' => ['native_state_store(s->terminationrequest, ae_false);', 2],
+      's->terminationrequest = ae_true;' => ['native_state_store(s->terminationrequest, ae_true);', 1],
+      'if( *terminationrequest )' => ['if( native_state_load(*terminationrequest) )', 2],
+      'result = (double)s->progress10000/(double)10000;' => ['result = (double)native_state_load(s->progress10000)/(double)10000;', 1]
     }
   end
 
   def self.forest_changes
     {
-      's->rdfprogress = 0;' => ['fit_state_store(s->rdfprogress, 0);', 2],
-      's->rdftotal = 1;' => ['fit_state_store(s->rdftotal, 1);', 1],
-      's->rdftotal = ntrees*npoints;' => ['fit_state_store(s->rdftotal, ntrees*npoints);', 1],
-      's->rdftotal = s->rdftotal+ntrees*npoints;' => ['fit_state_add(s->rdftotal, ntrees*npoints);', 1],
-      's->rdfprogress = s->rdftotal;' => ['fit_state_store(s->rdfprogress, fit_state_load(s->rdftotal));', 1],
-      'threadunsafeincby(&s->rdfprogress, npoints, _state);' => ['fit_state_add(s->rdfprogress, npoints);', 1],
-      'threadunsafeincby(&s->rdfprogress, ntrees, _state);' => ['fit_state_add(s->rdfprogress, ntrees);', 1],
+      's->rdfprogress = 0;' => ['native_state_store(s->rdfprogress, 0);', 2],
+      's->rdftotal = 1;' => ['native_state_store(s->rdftotal, 1);', 1],
+      's->rdftotal = ntrees*npoints;' => ['native_state_store(s->rdftotal, ntrees*npoints);', 1],
+      's->rdftotal = s->rdftotal+ntrees*npoints;' => ['native_state_add(s->rdftotal, ntrees*npoints);', 1],
+      's->rdfprogress = s->rdftotal;' => ['native_state_store(s->rdfprogress, native_state_load(s->rdftotal));', 1],
+      'threadunsafeincby(&s->rdfprogress, npoints, _state);' => ['native_state_add(s->rdfprogress, npoints);', 1],
+      'threadunsafeincby(&s->rdfprogress, ntrees, _state);' => ['native_state_add(s->rdfprogress, ntrees);', 1],
       'result = (double)s->rdfprogress/ae_maxreal((double)(s->rdftotal), (double)(1), _state);' =>
-        ['result = (double)fit_state_load(s->rdfprogress)/ae_maxreal((double)fit_state_load(s->rdftotal), (double)(1), _state);', 1]
+        ['result = (double)native_state_load(s->rdfprogress)/ae_maxreal((double)native_state_load(s->rdftotal), (double)(1), _state);', 1]
     }
   end
 
@@ -295,5 +295,40 @@ module AlglibUpstreamFixes
           zeroa = !svdfailed&&ae_fp_eq(sv.ptr.p_double[0],(double)(0));
     CPP
     { zero_matrix => [checked, 1] }
+  end
+
+  def self.cpu_cache_changes
+    {
+      'static volatile ae_int_t _ae_cpuid_cached = 0;' => ['static std::atomic<ae_int_t> _ae_cpuid_cached{0};', 1],
+      'cached = _ae_cpuid_cached;' => ['cached = _ae_cpuid_cached.load(std::memory_order_relaxed);', 1],
+      '_ae_cpuid_cached = result;' => ['_ae_cpuid_cached.store(result, std::memory_order_relaxed);', 1]
+    }
+  end
+
+  def self.lsqr_thread_changes
+    # Progress and cancellation are called from Ruby while the native solve runs without the GVL.
+    reset = "state->userterminationneeded = ae_false;\r\n    state->running = ae_true;\r\n" \
+            "    state->repnmv = 0;\r\n    state->repiterationscount = 0;"
+    step = "* At I-th step State.RepIterationsCount=I.\r\n     */\r\n" \
+           '    state->repiterationscount = state->repiterationscount+1;'
+    restart = "linlsqr_clearrfields(state, _state);\r\n    state->repiterationscount = 0;"
+    request = "void linlsqrrequesttermination(linlsqrstate* state, ae_state *_state)\r\n{\r\n\r\n\r\n" \
+              '    state->userterminationneeded = ae_true;'
+    terminate = "if( state->userterminationneeded )\r\n    {\r\n        \r\n        /*\r\n" \
+                "         * User requested termination\r\n         */\r\n        state->running = ae_false;"
+    reset_count = 'native_state_store(state->repiterationscount, 0);'
+    {
+      reset => [reset.sub('state->userterminationneeded = ae_false;',
+                          'native_state_store(state->userterminationneeded, ae_false);')
+                     .sub('state->repiterationscount = 0;', reset_count), 1],
+      step => [step.sub('state->repiterationscount = state->repiterationscount+1;',
+                        'native_state_store(state->repiterationscount, state->repiterationscount+1);'), 1],
+      restart => [restart.sub('state->repiterationscount = 0;', reset_count), 1],
+      'result = s->repiterationscount;' => ['result = native_state_load(s->repiterationscount);', 1],
+      request => [request.sub('state->userterminationneeded = ae_true;',
+                              'native_state_store(state->userterminationneeded, ae_true);'), 1],
+      terminate => [terminate.sub('if( state->userterminationneeded )',
+                                  'if( native_state_load(state->userterminationneeded) )'), 1]
+    }
   end
 end

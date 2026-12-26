@@ -112,8 +112,23 @@ class InverseDistanceWeightingTest < Test::Unit::TestCase
     RAW.idwbuildersetpoints(builder, points)
     assert_equal 0.0, RAW.idwpeekprogress(builder)
 
-    thread = Thread.new { RAW.idwfit(builder) }
     progress = []
+    thread = nil
+    coordinate = Class.new(Numeric) do
+      define_method(:to_f) do
+        thread = Thread.new { RAW.idwfit(builder) }
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+        while thread.alive? && Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+          fraction = RAW.idwpeekprogress(builder)
+          progress << fraction
+          break if fraction.positive? && fraction < 1.0
+
+          Thread.pass
+        end
+        0.0
+      end
+    end.new
+    assert_raise(RuntimeError) { RAW.idwbuildersetpoints(builder, [[coordinate, 0, 0]]) }
     while thread.alive?
       fraction = RAW.idwpeekprogress(builder)
       progress << fraction

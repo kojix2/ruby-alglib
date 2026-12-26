@@ -76,17 +76,32 @@ class SparseKrylovSolversTest < Test::Unit::TestCase
           Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
       Thread.pass
     end
-    assert_operator RAW.linlsqrpeekiterationscount(state), :>, 0
+    observed = Array.new(10) { RAW.linlsqrpeekiterationscount(state) }
+    assert_operator observed.first, :>, 0
+    assert_equal observed.sort, observed
+    assert_raise(RuntimeError) { RAW.linlsqrresults(state) }
+    assert_raise(RuntimeError) { RAW.linlsqrsetprecdiag(state) }
     RAW.linlsqrrequesttermination(state)
     worker.value
     values, report = RAW.linlsqrresults(state)
     assert_equal 8, report.terminationtype
     assert_equal size, values.size
+    assert_operator report.iterationscount, :>=, observed.last
   ensure
     if worker&.alive?
       RAW.linlsqrrequesttermination(state)
       worker.join
     end
+  end
+
+  def test_lsqr_releases_the_busy_state_after_a_native_exception
+    matrix = RAW.sparsecreatecrsfromdense([[2]])
+    state = RAW.linlsqrcreate(1, 1)
+    assert_raise(RuntimeError) { RAW.linlsqrsolvesparse(state, matrix, [Float::NAN]) }
+    RAW.linlsqrsolvesparse(state, matrix, [4])
+    solution, report = RAW.linlsqrresults(state)
+    assert_vector [2], solution
+    assert_operator report.terminationtype, :>, 0
   end
 
   private

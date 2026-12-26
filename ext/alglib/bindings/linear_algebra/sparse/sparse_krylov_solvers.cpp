@@ -1,8 +1,7 @@
 #include "bindings.hpp"
 #include "linear_algebra/sparse/sparse_inputs.hpp"
 #include "linear_algebra/sparse/sparse_solution.hpp"
-#include <ruby/thread.h>
-#include <exception>
+#include "support/native_worker.hpp"
 #include <limits>
 
 namespace ruby_alglib
@@ -113,30 +112,17 @@ void resize_lsqr(ae_int_t rows, ae_int_t columns, LinLSQRState &state)
     state.columns = columns;
 }
 
-struct LSQRRun
+struct ActiveLSQRSolve
 {
-    alglib::linlsqrstate &state;
-    const sparsematrix &matrix;
-    const real_1d_array &rhs;
-    std::exception_ptr failure;
-};
+    LinLSQRState &state;
 
-void *run_lsqr(void *input)
-{
-    auto &run = *static_cast<LSQRRun *>(input);
-    try
-    {
-        alglib::linlsqrsolvesparse(run.state, run.matrix, run.rhs);
-    }
-    catch (...)
-    {
-        run.failure = std::current_exception();
-    }
-    return nullptr;
-}
+    explicit ActiveLSQRSolve(LinLSQRState &value) : state(value) { state.active = true; }
+    ~ActiveLSQRSolve() { state.active = false; }
+};
 
 void solve_lsqr(LinLSQRState &state, const sparsematrix &matrix, Array rhs)
 {
+    state.require_available();
     const auto b = real_vector(rhs, state.rows);
     state.require_available();
     check_matrix(matrix, state.rows, state.columns);
@@ -144,24 +130,10 @@ void solve_lsqr(LinLSQRState &state, const sparsematrix &matrix, Array rhs)
     // Other Ruby threads may inspect the iteration count or request
     // termination. A private matrix copy also isolates their matrix edits.
     const sparsematrix snapshot(matrix);
-    LSQRRun run{state.native, snapshot, b, {}};
     state.solved = false;
-    state.active = true;
-    try
-    {
-        Rice::detail::protect(rb_thread_call_without_gvl, &run_lsqr, static_cast<void *>(&run),
-                              static_cast<rb_unblock_function_t *>(nullptr), static_cast<void *>(nullptr));
-    }
-    catch (...)
-    {
-        state.active = false;
-        throw;
-    }
-    state.active = false;
-    if (run.failure)
-    {
-        std::rethrow_exception(run.failure);
-    }
+    state.native.c_ptr()->repiterationscount = 0;
+    const ActiveLSQRSolve active(state);
+    without_gvl([&] { alglib::linlsqrsolvesparse(state.native, snapshot, b); });
     state.solved = true;
 }
 
@@ -186,7 +158,10 @@ ae_int_t lsqr_iterations(const LinLSQRState &state)
 
 void request_lsqr_termination(LinLSQRState &state)
 {
-    alglib::linlsqrrequesttermination(state.native);
+    if (state.active)
+    {
+        alglib::linlsqrrequesttermination(state.native);
+    }
 }
 
 template <typename Report>

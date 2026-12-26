@@ -102,26 +102,26 @@ Array differentiate_scalar(RBFModel &model, Coordinates... coordinates)
 
 Array fast(RBFModel &model, Array point)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     real_1d_array values;
-    alglib::rbffastcalc(*model.native, real_vector(point, model.native->c_ptr()->nx), values);
+    alglib::rbffastcalc(*model.native, coordinates, values);
     return to_ruby(values);
 }
 
 Array calculate_into(RBFModel &model, Array point, Array output)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     real_1d_array values;
-    alglib::rbfcalcbuf(*model.native, real_vector(point, model.native->c_ptr()->nx), values);
+    alglib::rbfcalcbuf(*model.native, coordinates, values);
     return write_vector_buffer(output, values);
 }
 
 Array calculate_threadsafe(const RBFModel &model, CalculationBuffer &buffer, Array point, Array output)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     buffer.require_compatible(model);
     real_1d_array values;
-    alglib::rbftscalcbuf(*model.native, buffer.native, real_vector(point, model.native->c_ptr()->nx), values);
+    alglib::rbftscalcbuf(*model.native, buffer.native, coordinates, values);
     return write_vector_buffer(output, values);
 }
 
@@ -135,59 +135,59 @@ Array collect(Arrays... arrays)
 
 Array differentiate(RBFModel &model, Array point)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     real_1d_array values, gradient;
-    alglib::rbfdiff(*model.native, real_vector(point, model.native->c_ptr()->nx), values, gradient);
+    alglib::rbfdiff(*model.native, coordinates, values, gradient);
     return collect(to_ruby(values), to_ruby(gradient));
 }
 
 Array differentiate_into(RBFModel &model, Array point, Array output, Array derivatives)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     check_outputs(std::array{output, derivatives});
     real_1d_array values, gradient;
-    alglib::rbfdiffbuf(*model.native, real_vector(point, model.native->c_ptr()->nx), values, gradient);
+    alglib::rbfdiffbuf(*model.native, coordinates, values, gradient);
     return collect(write_vector_buffer(output, values), write_vector_buffer(derivatives, gradient));
 }
 
 Array differentiate_threadsafe(const RBFModel &model, CalculationBuffer &buffer, Array point, Array output, Array derivatives)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     buffer.require_compatible(model);
     check_outputs(std::array{output, derivatives});
     real_1d_array values, gradient;
-    alglib::rbftsdiffbuf(*model.native, buffer.native, real_vector(point, model.native->c_ptr()->nx), values, gradient);
+    alglib::rbftsdiffbuf(*model.native, buffer.native, coordinates, values, gradient);
     return collect(write_vector_buffer(output, values), write_vector_buffer(derivatives, gradient));
 }
 
 Array hessian(RBFModel &model, Array point)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     check_hessian(model);
     real_1d_array values, gradient, second_derivatives;
-    alglib::rbfhess(*model.native, real_vector(point, model.native->c_ptr()->nx), values, gradient, second_derivatives);
+    alglib::rbfhess(*model.native, coordinates, values, gradient, second_derivatives);
     return collect(to_ruby(values), to_ruby(gradient), to_ruby(second_derivatives));
 }
 
 Array hessian_into(RBFModel &model, Array point, Array output, Array derivatives, Array second)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     check_hessian(model);
     check_outputs(std::array{output, derivatives, second});
     real_1d_array values, gradient, second_derivatives;
-    alglib::rbfhessbuf(*model.native, real_vector(point, model.native->c_ptr()->nx), values, gradient, second_derivatives);
+    alglib::rbfhessbuf(*model.native, coordinates, values, gradient, second_derivatives);
     return collect(write_vector_buffer(output, values), write_vector_buffer(derivatives, gradient),
                    write_vector_buffer(second, second_derivatives));
 }
 
 Array hessian_threadsafe(const RBFModel &model, CalculationBuffer &buffer, Array point, Array output, Array derivatives, Array second)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     buffer.require_compatible(model);
     check_hessian(model);
     check_outputs(std::array{output, derivatives, second});
     real_1d_array values, gradient, second_derivatives;
-    alglib::rbftshessbuf(*model.native, buffer.native, real_vector(point, model.native->c_ptr()->nx),
+    alglib::rbftshessbuf(*model.native, buffer.native, coordinates,
                          values, gradient, second_derivatives);
     return collect(write_vector_buffer(output, values), write_vector_buffer(derivatives, gradient),
                    write_vector_buffer(second, second_derivatives));

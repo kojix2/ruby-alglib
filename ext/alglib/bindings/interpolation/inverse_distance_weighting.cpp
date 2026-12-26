@@ -81,7 +81,9 @@ void set_points(Builder &builder, Array input, Length count)
     {
         throw std::range_error("IDW dataset exceeds the native storage range");
     }
-    alglib::idwbuildersetpoints(builder.native, real_matrix(input, rows, width), rows);
+    const auto points = real_matrix(input, rows, width);
+    builder.ensure_available();
+    alglib::idwbuildersetpoints(builder.native, points, rows);
 }
 
 double default_radius(const alglib_impl::idwbuilder &data)

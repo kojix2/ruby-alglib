@@ -1,5 +1,6 @@
 #include "bindings.hpp"
 #include "linear_algebra/dense/dense_inputs.hpp"
+#include "support/native_worker.hpp"
 #include "support/numerical_results.hpp"
 #include "solvers.h"
 
@@ -56,7 +57,7 @@ Array reported(Solver function, const Rhs &input, const Args &...args)
 {
     Rhs solution;
     Report report;
-    function(args..., input, solution, report, alglib::xdefault);
+    without_gvl([&] { function(args..., input, solution, report, alglib::xdefault); });
     bool finite;
     if constexpr (std::is_same_v<Rhs, RealMatrix> || std::is_same_v<Rhs, ComplexMatrix>)
     {
@@ -220,7 +221,7 @@ Array least_squares(Array a, Array b, double threshold, Length rows, Length colu
     const auto input = real_vector(b, m);
     alglib::real_1d_array solution;
     LSReport report;
-    alglib::rmatrixsolvels(data, m, n, input, threshold, solution, report);
+    without_gvl([&] { alglib::rmatrixsolvels(data, m, n, input, threshold, solution, report); });
     return numerical_result(report, finite_vector(solution) && finite_matrix(report.cx) && std::isfinite(report.r2),
                             [&] { return to_ruby(solution); });
 }

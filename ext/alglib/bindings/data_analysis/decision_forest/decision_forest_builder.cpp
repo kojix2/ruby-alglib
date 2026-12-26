@@ -89,6 +89,7 @@ void set_dataset(Builder &builder, Array samples, ae_int_t classes, Length varia
     {
         throw std::invalid_argument("invalid decision forest features or class labels");
     }
+    builder.require_idle();
     alglib::dfbuildersetdataset(builder.native, data, rows, features, classes);
 }
 

@@ -85,6 +85,13 @@ class RBFModelTest < Test::Unit::TestCase
 
   def test_a_ruby_thread_can_cancel_hierarchical_construction
     model = RAW.rbfcreate(2)
+    RAW.rbfsetalgothinplatespline(model)
+    RAW.rbfsetpoints(model, [[0, 0, 2], [0, 1, 3], [1, 0, 3], [1, 1, 4]])
+    assert_equal 1, RAW.rbfbuildmodel(model).terminationtype
+    point = [0.3, 0.4]
+    previous = model.call(point)
+    buffer = RAW.rbfcreatecalcbuffer(model)
+
     RAW.rbfsetalgohierarchical(model, 0.35, 7, 0.0)
     points = Array.new(60) do |i|
       Array.new(60) do |j|
@@ -95,7 +102,6 @@ class RBFModelTest < Test::Unit::TestCase
     end.flatten(1)
     RAW.rbfsetpoints(model, points)
     RAW.rbfrequesttermination(model)
-    assert_equal 0.0, RAW.rbfpeekprogress(model)
     worker = Thread.new { RAW.rbfbuildmodel(model) }
     cancelled = false
     while worker.alive?
@@ -111,7 +117,8 @@ class RBFModelTest < Test::Unit::TestCase
     assert cancelled
     assert_equal 8, report.terminationtype
     assert_equal 1.0, RAW.rbfpeekprogress(model)
-    assert_equal [0.0], model.call([0.3, 0.4])
+    assert_equal previous, model.call(point)
+    assert_equal previous, RAW.rbftscalcbuf(model, buffer, point, [])
   ensure
     worker&.join
   end

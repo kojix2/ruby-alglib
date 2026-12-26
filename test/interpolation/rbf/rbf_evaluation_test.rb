@@ -84,6 +84,21 @@ class RBFEvaluationTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { RAW.rbfdiff2(model, *point) }
   end
 
+  def test_buffer_ownership_is_checked_after_ruby_number_conversion
+    model, = fitted_vector_model
+    buffer = RAW.rbfcreatecalcbuffer(model)
+    coordinate = Class.new(Numeric) do
+      define_method(:to_f) do
+        RAW.rbfbuildmodel(model)
+        0.37
+      end
+    end.new
+
+    output = [:untouched]
+    assert_raise(ArgumentError) { RAW.rbftscalcbuf(model, buffer, [coordinate, 0.59], output) }
+    assert_equal [:untouched], output
+  end
+
   private
 
   def fitted_vector_model

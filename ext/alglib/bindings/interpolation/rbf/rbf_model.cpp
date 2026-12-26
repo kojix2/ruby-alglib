@@ -100,6 +100,7 @@ void set_points(RBFModel &model, Array input, Length n)
 {
     model.require_available();
     const auto data = read_points(model, input, n);
+    model.require_available();
     alglib::rbfsetpoints(*model.native, data.points, data.count);
 }
 
@@ -107,7 +108,9 @@ void set_scaled_points(RBFModel &model, Array input, Array scale, Length n)
 {
     model.require_available();
     const auto data = read_points(model, input, n);
-    alglib::rbfsetpointsandscales(*model.native, data.points, data.count, real_vector(scale, model.native->c_ptr()->nx));
+    const auto scales = real_vector(scale, model.native->c_ptr()->nx);
+    model.require_available();
+    alglib::rbfsetpointsandscales(*model.native, data.points, data.count, scales);
 }
 
 struct BuildGuard
@@ -129,7 +132,7 @@ rbfreport build(RBFModel &model)
         without_gvl([&] { alglib::rbfbuildmodel(*working, report); });
     }
     model.last_progress = alglib::rbfpeekprogress(*working);
-    if (report.terminationtype > 0)
+    if (report.terminationtype > 0 && report.terminationtype != 8)
     {
         model.native = working;
     }
@@ -155,9 +158,9 @@ void terminate(RBFModel &model)
 
 Array calculate(RBFModel &model, Array point)
 {
-    model.require_available();
+    const auto coordinates = model.read_point(point);
     real_1d_array output;
-    alglib::rbfcalc(*model.native, real_vector(point, model.native->c_ptr()->nx), output);
+    alglib::rbfcalc(*model.native, coordinates, output);
     return to_ruby(output);
 }
 
