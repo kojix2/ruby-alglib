@@ -10,9 +10,9 @@ Clone the repository and build the extension.
 git clone https://github.com/kojix2/ruby-alglib
 cd ruby-alglib
 bundle install
-rake ext:alglib # Extract the pinned Free Edition into vendor/alglib/4.08.0.
-rake compile
-rake install
+bundle exec rake ext:alglib # Extract the pinned Free Edition into vendor/alglib/4.08.0.
+bundle exec rake compile
+bundle exec rake install
 ```
 
 Windows is unsupported.
