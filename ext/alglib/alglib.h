@@ -6,3 +6,6 @@
 #include "alglib_specialfunctions.h"
 
 using namespace Rice;
+
+void init_alglib_fft(Module raw);
+void init_alglib_optimization(Module raw);

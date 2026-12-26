@@ -46,6 +46,42 @@ Array integer_2d_array_to_ruby_array(const alglib::integer_2d_array &arr)
     return alglib_2d_array_to_ruby_array<alglib::integer_2d_array>(arr);
 }
 
+alglib::complex_1d_array ruby_array_to_complex_1d_array(const Array &values, alglib::ae_int_t length)
+{
+    if (length < 0 || length > values.size())
+    {
+        throw std::invalid_argument("complex array length exceeds the input size");
+    }
+    alglib::complex_1d_array result;
+    result.setlength(length);
+    for (alglib::ae_int_t index = 0; index < length; ++index)
+    {
+        VALUE value = values[index].value();
+        if (RB_TYPE_P(value, RUBY_T_COMPLEX))
+        {
+            const double real = Rice::detail::From_Ruby<double>().convert(rb_complex_real(value));
+            const double imaginary = Rice::detail::From_Ruby<double>().convert(rb_complex_imag(value));
+            result[index] = alglib::complex(real, imaginary);
+        }
+        else
+        {
+            result[index] = alglib::complex(Rice::detail::From_Ruby<double>().convert(value), 0.0);
+        }
+    }
+    return result;
+}
+
+Array complex_1d_array_to_ruby_array(const alglib::complex_1d_array &values)
+{
+    Array result(values.length());
+    for (alglib::ae_int_t index = 0; index < values.length(); ++index)
+    {
+        const alglib::complex &value = values[index];
+        result.push(std::complex<double>(value.x, value.y));
+    }
+    return result;
+}
+
 /**
  * @brief Template implementation: Convert a Ruby Array to an ALGLIB 1D array.
  */

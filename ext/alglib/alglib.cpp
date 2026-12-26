@@ -22,6 +22,11 @@ extern "C" void Init_alglib()
         }
     });
 
+    Module raw = define_module_under(rb_mAlglib, "Raw");
+    init_alglib_fft(raw);
+    init_alglib_optimization(raw);
+    init_alglib_random(raw);
+
     // Data_Type<alglib::hqrndstate> rb_cHqRndState =
     //     define_class_under<alglib::hqrndstate>(rb_mAlglib, "HqRndState")
     //     .define_constructor(Constructor<alglib::hqrndstate>())

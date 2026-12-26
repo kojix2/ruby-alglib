@@ -6,3 +6,4 @@
 
 double rb_hqrndnormal();
 Array rb_hqrndnormalv(alglib::ae_int_t n);
+void init_alglib_random(Module raw);
