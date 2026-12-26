@@ -24,6 +24,21 @@ class RandomTest < Test::Unit::TestCase
     assert_kind_of Alglib::Raw::HQRndState, raw.hqrndrandomize
   end
 
+  def test_seeded_samples_agree_with_r_distribution_functions
+    raw = Alglib::Raw
+    uniform_state = raw.hqrndseed(17, 29)
+    normal_state = raw.hqrndseed(29, 17)
+    uniform = Array.new(2048) { raw.hqrnduniformr(uniform_state) }
+    normal = raw.hqrndnormalv(normal_state, 2048)
+    distance = RReference.evaluate(<<~R, uniform: uniform, normal: normal)
+      list(uniform = unname(ks.test(uniform, "punif", exact = FALSE)$statistic),
+           normal = unname(ks.test(normal, "pnorm", exact = FALSE)$statistic))
+    R
+
+    assert_equal 2048, normal.size
+    distance.each { |name, value| assert_operator value, :<, 0.05, "#{name} CDF distance" }
+  end
+
   def test_random_array_shapes_and_distributions
     raw = Alglib::Raw
     state = raw.hqrndseed(17, 29)

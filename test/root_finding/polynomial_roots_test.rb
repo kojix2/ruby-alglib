@@ -13,6 +13,9 @@ class PolynomialRootsTest < Test::Unit::TestCase
     [2, Complex(0, 1), Complex(0, -1)].each do |expected|
       assert_in_delta 0.0, roots.map { |root| (expected - root).abs }.min, 1e-10
     end
+    reference = RReference.evaluate('polyroot(coefficients)', coefficients: coefficients)
+    assert_equal reference.length, roots.length
+    reference.each { |expected| assert_in_delta 0, roots.map { |root| (expected - root).abs }.min, 1e-10 }
     residuals = roots.map do |root|
       coefficients.reverse.reduce(0) { |value, coefficient| value * root + coefficient }.abs
     end

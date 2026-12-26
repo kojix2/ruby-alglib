@@ -19,6 +19,15 @@ class KDTreeTest < Test::Unit::TestCase
     assert_equal [100, 300], RAW.kdtreequeryresultstags(@tree)
     assert_in_delta 0.0, RAW.kdtreequeryresultsdistances(@tree)[0], 1e-12
     assert_in_delta Math.sqrt(2), RAW.kdtreequeryresultsdistances(@tree)[1], 1e-12
+    reference = RReference.evaluate(<<~R, points: POINTS, tags: TAGS, query: [0, 0])
+      distances <- sqrt(rowSums(sweep(points[, 1:2], 2, query)^2))
+      nearest <- head(order(distances), 2)
+      list(tags = tags[nearest], distances = distances[nearest])
+    R
+    assert_equal reference.fetch('tags'), RAW.kdtreequeryresultstags(@tree)
+    reference.fetch('distances').zip(RAW.kdtreequeryresultsdistances(@tree)).each do |expected, actual|
+      assert_in_delta expected, actual, 1e-12
+    end
 
     assert_equal 2, RAW.kdtreequeryaknn(@tree, [0, 0], 2, 0.0, false)
     assert_equal [[1.0, 1.0], [2.0, 0.0]], RAW.kdtreequeryresultsxi(@tree)

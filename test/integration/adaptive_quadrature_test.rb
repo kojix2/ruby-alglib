@@ -27,6 +27,17 @@ class AdaptiveQuadratureTest < Test::Unit::TestCase
     assert_equal 1, report.terminationtype
   end
 
+  def test_nonpolynomial_integral_matches_r
+    lower, upper = -0.7, 2.1
+    expected = RReference.evaluate(
+      'integrate(function(x) exp(-x^2) * cos(7 * x), lower, upper, rel.tol = 1e-12)$value',
+      lower: lower, upper: upper
+    )
+    value, report = Alglib.integrate(lower, upper) { |x| Math.exp(-x**2) * Math.cos(7 * x) }
+    assert_equal 1, report.terminationtype
+    assert_in_delta expected, value, 1e-10
+  end
+
   def test_integrator_can_be_driven_one_step_at_a_time
     state = RAW.autogksmooth(0, 1)
     assert_kind_of RAW::AutoGKState, state

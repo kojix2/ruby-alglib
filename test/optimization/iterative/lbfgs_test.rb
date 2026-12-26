@@ -27,6 +27,30 @@ class OptimizationTest < Test::Unit::TestCase
     assert_in_delta 0.0, evaluations.last.last, 1e-8
   end
 
+  def test_rosenbrock_minimum_matches_r
+    initial = [-1.2, 1.0]
+    reference = RReference.evaluate(<<~R, initial: initial)
+      objective <- function(x) (1 - x[1])^2 + 100 * (x[2] - x[1]^2)^2
+      gradient <- function(x) {
+        d <- x[2] - x[1]^2
+        c(2 * (x[1] - 1) - 400 * x[1] * d, 200 * d)
+      }
+      fit <- optim(initial, objective, gradient, method = "BFGS",
+                   control = list(reltol = 1e-13, maxit = 500))
+      list(point = fit$par, value = fit$value, status = fit$convergence)
+    R
+
+    objective = lambda do |(x, y)|
+      difference = y - x**2
+      [(1 - x)**2 + 100 * difference**2, [2 * (x - 1) - 400 * x * difference, 200 * difference]]
+    end
+    point, report = Alglib.minimize_lbfgs(initial, epsg: 1e-8, max_iterations: 300, &objective)
+    assert_equal 0, reference.fetch('status')
+    assert_operator report.terminationtype, :>, 0
+    assert_in_delta reference.fetch('value'), objective.call(point).first, 1e-9
+    reference.fetch('point').zip(point).each { |expected, actual| assert_in_delta expected, actual, 1e-5 }
+  end
+
   def test_ruby_exception_is_preserved_and_pending_request_can_be_retried
     raw = Alglib::Raw
     state = raw.minlbfgscreate(2, [5, -6])

@@ -18,7 +18,14 @@ class LinearRegressionTest < Test::Unit::TestCase
     end
 
     data = [[0, 1.0], [1, 2.2], [2, 2.8], [3, 4.1], [4, 5.1]]
-    _model, report = RAW.lrbuild(data)
+    model, report = RAW.lrbuild(data)
+    reference = RReference.evaluate(<<~R, data: data)
+      fit <- lm(data[, 2] ~ data[, 1])
+      loo <- residuals(fit) / (1 - hatvalues(fit))
+      list(coefficients = unname(rev(coef(fit))), cv_rmse = sqrt(mean(loo^2)))
+    R
+    assert_coefficients reference.fetch('coefficients'), RAW.lrunpack(model)
+    assert_in_delta reference.fetch('cv_rmse'), report.cvrmserror, 1e-10
     residuals = data.each_index.map do |index|
       training = data.each_with_index.reject { |_, i| i == index }.map(&:first)
       reduced, = RAW.lrbuild(training)
@@ -31,7 +38,13 @@ class LinearRegressionTest < Test::Unit::TestCase
     data = Array.new(8) { |x| [x, 3.0 + 2.0 * x] } + [[4.0, 150.0]]
     deviations = Array.new(8, 1.0) + [1e6]
     weighted, = RAW.lrbuilds(data, deviations)
-    assert_coefficients [2.0, 3.0], RAW.lrunpack(weighted)
+    coefficients = RAW.lrunpack(weighted)
+    assert_coefficients [2.0, 3.0], coefficients
+    reference = RReference.evaluate(
+      'unname(rev(coef(lm(data[, 2] ~ data[, 1], weights = 1 / deviations^2))))',
+      data: data, deviations: deviations
+    )
+    assert_coefficients reference, coefficients
 
     through_origin = [[0, 0], [1, 2], [2, 4], [3, 6], [4, 8]]
     unweighted_model, = RAW.lrbuildz(through_origin)

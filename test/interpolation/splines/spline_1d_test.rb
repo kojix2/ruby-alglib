@@ -39,6 +39,19 @@ class SplineTest < Test::Unit::TestCase
     assert_vector [1.0, 2.0, 2.0], RAW.spline1ddiff(bounded, 0.0)
   end
 
+  def test_natural_cubic_spline_and_derivatives_match_r
+    x = [0, 0.5, 2, 3.5, 5]
+    y = [1, -1, 2, 1.5, 4]
+    points = [0.2, 1.1, 2.6, 4.5]
+    reference = RReference.evaluate(<<~R, x: x, y: y, points: points)
+      fit <- splinefun(x, y, method = "natural")
+      lapply(points, function(point) c(fit(point), fit(point, deriv = 1), fit(point, deriv = 2)))
+    R
+
+    spline = RAW.spline1dbuildcubic(x, y, nil, 2, 0.0, 2, 0.0)
+    assert_vectors reference, points.map { |point| RAW.spline1ddiff(spline, point) }
+  end
+
   def test_grid_derivatives_and_resampling
     first = X.map { |x| 2 * x + 2 }
     second = Array.new(X.size, 2.0)

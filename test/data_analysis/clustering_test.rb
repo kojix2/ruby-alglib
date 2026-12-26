@@ -27,9 +27,17 @@ class ClusteringTest < Test::Unit::TestCase
     assert_equal [2, 2, 2], report.pz.map(&:size)
     assert_equal [6, 6, 6], report.pm.map(&:size)
     assert_in_delta Math.hypot(10, 2), report.mergedist.last, 1e-12
+    reference = RReference.evaluate(<<~R, points: POINTS)
+      tree <- hclust(dist(points), method = "complete")
+      groups <- cutree(tree, k = 2)
+      list(heights = tree$height, same_cluster = outer(groups, groups, "=="))
+    R
+    assert_equal reference.fetch('heights').size, report.mergedist.size
+    reference.fetch('heights').zip(report.mergedist).each { |expected, actual| assert_in_delta expected, actual, 1e-12 }
 
     assignments, tree = RAW.clusterizergetkclusters(report, 2)
     assert_partition assignments
+    assert_equal reference.fetch('same_cluster'), assignments.map { |left| assignments.map { |right| left == right } }
     assert_equal [4, 5], tree.sort
     count, split_assignments, tree_indices = RAW.clusterizerseparatedbydist(report, 3.0)
     assert_equal 2, count

@@ -16,6 +16,22 @@ class OdeTest < Test::Unit::TestCase
     assert_operator report.nfev, :>, 0
   end
 
+  def test_forced_equation_matches_r_quadrature
+    points = [0.0, 0.2, 0.7, 1.2, 2.0]
+    forcing = ->(time) { Math.exp(-time**2) }
+    xs, ys, report = Alglib.solve_ode([0.25], points, tolerance: 1e-9) do |_y, time|
+      [forcing.call(time)]
+    end
+    reference = RReference.evaluate(<<~R, points: points)
+      vapply(points, function(time) {
+        0.25 + integrate(function(t) exp(-t^2), 0, time, rel.tol = 1e-12)$value
+      }, numeric(1))
+    R
+
+    assert_equal 1, report.terminationtype
+    assert_solution reference.map { |value| [value] }, points, xs, ys
+  end
+
   def test_descending_grid_and_explicit_input_lengths
     state = RAW.odesolverrkck([Math.exp(1), :unused], [1.0, 0.5, 0, :unused], 1e-9, 0.0, 1, 3)
     assert_kind_of RAW::ODESolverState, state

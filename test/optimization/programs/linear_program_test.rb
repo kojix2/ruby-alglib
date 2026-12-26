@@ -17,7 +17,18 @@ class LinearProgramTest < Test::Unit::TestCase
     RAW.minlpsetlc(state, [[1, 1, 3]], [1])
     RAW.minlpsetalgodss(state)
     RAW.minlpoptimize(state)
-    assert_solution(*RAW.minlpresults(state))
+    point, report = RAW.minlpresults(state)
+    assert_solution(point, report)
+    reference = RReference.evaluate(<<~R)
+      constraints <- rbind(diag(2), c(-1, 0), c(0, -1), c(1, 1))
+      objective <- function(x) sum(c(1, 2) * x)
+      fit <- constrOptim(c(1.75, 2), objective, NULL, constraints, c(0, 0, -2, -10, 3),
+                         control = list(reltol = 1e-12), outer.eps = 1e-9)
+      list(point = fit$par, value = fit$value, status = fit$convergence)
+    R
+    assert_equal 0, reference.fetch('status')
+    assert_in_delta reference.fetch('value'), report.f, 1e-4
+    reference.fetch('point').zip(point).each { |expected, actual| assert_in_delta expected, actual, 1e-4 }
 
     RAW.minlpsetalgoipm(state, 1e-8)
     assert_raise(RuntimeError) { RAW.minlpresults(state) }

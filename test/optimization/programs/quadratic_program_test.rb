@@ -59,6 +59,15 @@ class QuadraticProgramTest < Test::Unit::TestCase
     assert_same buffer, point
     assert_equal :tail, point.last
     assert_solution([1, -1], point, report)
+    reference = RReference.evaluate(<<~R)
+      objective <- function(x) sum(x^2 + c(-4, 2) * x)
+      gradient <- function(x) 2 * x + c(-4, 2)
+      fit <- optim(c(0, 0), objective, gradient, method = "L-BFGS-B", lower = c(-2, -2), upper = c(1, 3))
+      list(point = fit$par, value = fit$value, status = fit$convergence)
+    R
+    assert_equal 0, reference.fetch('status')
+    assert_solution(reference.fetch('point'), point, report)
+    assert_in_delta reference.fetch('value'), report.f, 1e-6
     assert_kind_of Array, report.lagbc
     assert_kind_of Array, report.laglc
     assert_kind_of Array, report.lagqc

@@ -12,8 +12,14 @@ class DenseSolversTest < Test::Unit::TestCase
       lu = a.map(&:dup)
       pivots = RAW.public_send(:"#{prefix}matrixlu", lu)
 
-      assert_solution expected, *RAW.public_send(:"#{prefix}matrixsolve", a, b)
-      assert_matrix_solution solutions, *RAW.public_send(:"#{prefix}matrixsolvem", a, many, false)
+      reference = RReference.evaluate('list(one = solve(a, b), many = solve(a, many))', a: a, b: b, many: many)
+      answer, report = RAW.public_send(:"#{prefix}matrixsolve", a, b)
+      assert_solution expected, answer, report
+      assert_vector reference.fetch('one'), answer
+
+      answers, report = RAW.public_send(:"#{prefix}matrixsolvem", a, many, false)
+      assert_matrix_solution solutions, answers, report
+      assert_matrix reference.fetch('many'), answers
       assert_solution expected, *RAW.public_send(:"#{prefix}matrixlusolve", lu, pivots, b)
       assert_matrix_solution solutions, *RAW.public_send(:"#{prefix}matrixlusolvem", lu, pivots, many)
       assert_solution expected, *RAW.public_send(:"#{prefix}matrixmixedsolve", a, lu, pivots, b)

@@ -17,6 +17,7 @@ module RReference
     Dir.mktmpdir('alglib-r-') do |directory|
       result = File.join(directory, 'result.json')
       stdout, stderr, status = Open3.capture3('Rscript', '--vanilla', DRIVER, result, stdin_data: input)
+      warn "R code:\n#{code}\n#{stdout}#{stderr}" if ENV['DEBUG_R']
       unless status.success? && File.file?(result)
         raise Error, "R reference failed (#{status})\n#{stderr}#{stdout}\nR code:\n#{code}"
       end

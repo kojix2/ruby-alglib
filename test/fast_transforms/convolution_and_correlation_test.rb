@@ -39,11 +39,15 @@ class ConvolutionAndCorrelationTest < Test::Unit::TestCase
     buffer = buffer_class.new
     linear = "conv#{kind}1d"
     circular = "#{linear}circular"
+    # Reverse the response and cancel its conjugation to match the ordinary convolution convention.
+    reference = RReference.evaluate('convolve(signal, rev(Conj(response)), type = "open")',
+                                    signal: signal, response: response)
 
     [linear, circular].each do |method|
       expected = convolution(signal, response, circular: method == circular)
       convolved = RAW.public_send(method, signal, response)
       assert_vector expected, convolved
+      assert_vector reference, convolved if method == linear
       RAW.public_send("#{method}buf", signal, response, buffer)
       assert_vector expected, buffer.to_a
       previous_capacity = buffer.capacity
@@ -59,9 +63,14 @@ class ConvolutionAndCorrelationTest < Test::Unit::TestCase
   def check_correlations(kind, signal, pattern, buffer_class)
     buffer = buffer_class.new
     base = "corr#{kind}1d"
+    # R starts with the negative lags. ALGLIB puts them after the nonnegative lags.
+    reference = RReference.evaluate('convolve(signal, pattern, type = "open")',
+                                    signal: signal, pattern: pattern).rotate(pattern.size - 1)
     [base, "#{base}circular"].each do |method|
       expected = correlation(signal, pattern, circular: method != base)
-      assert_vector expected, RAW.public_send(method, signal, pattern)
+      correlated = RAW.public_send(method, signal, pattern)
+      assert_vector expected, correlated
+      assert_vector reference, correlated if method == base
       RAW.public_send("#{method}buf", signal, pattern, buffer)
       assert_vector expected, buffer.to_a
       assert_equal expected.size, buffer.length

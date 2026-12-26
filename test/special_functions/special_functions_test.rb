@@ -78,13 +78,32 @@ class SpecialFunctionsTest < Test::Unit::TestCase
   }.freeze
 
   def test_special_functions_match_reference_values
-    CASES.each do |operation, (arguments, expected)|
-      values = Array(Alglib::Raw.public_send(operation, *arguments))
-      reference = Array(expected)
-      assert_equal reference.size, values.size, operation.to_s
-      reference.zip(values).each do |value, actual|
-        assert_in_delta value, actual, 1e-10 * [1.0, value.abs].max, operation.to_s
-      end
+    CASES.each { |operation, (arguments, expected)| assert_reference(operation, arguments, expected) }
+  end
+
+  def test_special_functions_and_distributions_also_match_r
+    reference = RReference.evaluate(<<~R)
+      x <- 0.75
+      list(
+        besseli0 = besselI(x, 0), besseli1 = besselI(x, 1),
+        besselj0 = besselJ(x, 0), besselj1 = besselJ(x, 1), besseljn = besselJ(x, 2),
+        besselk0 = besselK(x, 0), besselk1 = besselK(x, 1), besselkn = besselK(x, 2),
+        bessely0 = besselY(x, 0), bessely1 = besselY(x, 1), besselyn = besselY(x, 2),
+        beta = beta(2, 3), gammafunction = gamma(2.5), lngamma = c(lgamma(-0.5), sign(gamma(-0.5))),
+        psi = digamma(x), incompletebeta = pbeta(x, 2, 3),
+        incompletegamma = pgamma(x, 2), incompletegammac = pgamma(x, 2, lower.tail = FALSE),
+        normalcdf = pnorm(x), normalpdf = dnorm(x), invnormalcdf = qnorm(0.8),
+        binomialdistribution = pbinom(3, 8, x), binomialcdistribution = pbinom(3, 8, x, lower.tail = FALSE),
+        poissondistribution = ppois(3, x), poissoncdistribution = ppois(3, x, lower.tail = FALSE),
+        chisquaredistribution = pchisq(x, 4), chisquarecdistribution = pchisq(x, 4, lower.tail = FALSE),
+        fdistribution = pf(x, 4, 6), fcdistribution = pf(x, 4, 6, lower.tail = FALSE),
+        studenttdistribution = pt(x, 5), invstudenttdistribution = qt(0.7564878759703454, 5)
+      )
+    R
+
+    reference.each do |name, expected|
+      operation = name.to_sym
+      assert_reference operation, CASES.fetch(operation).first, expected
     end
   end
 
@@ -92,5 +111,16 @@ class SpecialFunctionsTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib::Raw.laguerrecoefficients(-1) }
     assert_raise(ArgumentError) { Alglib::Raw.legendresum([1, 2], 2, 0.5) }
     assert_equal [-2.0, 2.0, 6.0], Alglib::Raw.fromchebyshev([1, 2, 3, :unused], 2)
+  end
+
+  private
+
+  def assert_reference(operation, arguments, expected)
+    values = Array(Alglib::Raw.public_send(operation, *arguments))
+    reference = Array(expected)
+    assert_equal reference.size, values.size, operation.to_s
+    reference.zip(values).each do |value, actual|
+      assert_in_delta value, actual, 1e-10 * [1.0, value.abs].max, operation.to_s
+    end
   end
 end

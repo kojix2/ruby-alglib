@@ -31,6 +31,20 @@ class FourierAndHartleyTest < Test::Unit::TestCase
     assert_complex_values input, Alglib.ifft(spectrum)
   end
 
+  def test_real_and_complex_fft_match_r_on_odd_and_even_lengths
+    real = [2.5, -1, 0.25, 3, -2, 5, 0.5]
+    complex = [Complex(1, 2), -3, Complex(4, -1), 0, Complex(2, 0.5), -2]
+    reference = RReference.evaluate(<<~R, real: real, complex: complex)
+      list(real = fft(real), complex = fft(complex),
+           inverse = fft(complex, inverse = TRUE) / length(complex))
+    R
+
+    assert_complex_values reference.fetch('real'), RAW.fftr1d(real)
+    assert_complex_values reference.fetch('complex'), Alglib.fft(complex)
+    assert_complex_values reference.fetch('inverse'), Alglib.ifft(complex)
+    assert_complex_values real, RAW.fftr1dinv(reference.fetch('real').take(real.size / 2 + 1), real.size)
+  end
+
   def test_lengths_and_mutation_errors
     assert_complex_values [3, -1], Alglib::Raw.fftr1d([1, 2, :unused], 2)
     assert_raise(ArgumentError) { Alglib::Raw.fftr1d([]) }

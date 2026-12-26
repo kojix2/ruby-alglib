@@ -7,11 +7,14 @@ class SparseDirectSolversTest < Test::Unit::TestCase
   TOLERANCE = 1e-9
 
   def test_general_solver_and_reused_lu_factor
-    matrix = RAW.sparsecreatecrsfromdense([[0, 2, 0], [3, 0, 4], [0, 1, 1]])
+    entries = [[0, 2, 0], [3, 0, 4], [0, 1, 1]]
+    matrix = RAW.sparsecreatecrsfromdense(entries)
     expected = [1, -2, 3]
     rhs = [-4, 15, 1]
+    reference = RReference.evaluate('as.numeric(solve(a, b))', a: entries, b: rhs)
     solution, report = RAW.sparsesolve(matrix, [*rhs, :unused])
     assert_solution expected, solution, report
+    assert_vector reference, solution
     assert_vector rhs, RAW.sparsemv(matrix, solution)
     assert_solution expected, *RAW.sparsesolve(matrix, rhs, 20)
 
