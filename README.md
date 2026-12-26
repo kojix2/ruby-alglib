@@ -5,9 +5,11 @@
 [![Lines of Code](https://img.shields.io/endpoint?url=https%3A%2F%2Ftokei.kojix2.net%2Fbadge%2Fgithub%2Fkojix2%2Fruby-alglib%2Flines)](https://tokei.kojix2.net/github/kojix2/ruby-alglib)
 
 - [ALGLIB](https://www.alglib.net/) for Ruby.
-- ALGLIB is a numerical analysis and data processing library. This repository provides bindings primarily for statistics.
+- Ruby bindings for ALGLIB C++ Free Edition 4.08.0. Current bindings include statistics, special functions, FFT, and L-BFGS.
 
 ## Installation
+
+Ruby 3.1 or later and a C++ compiler are required.
 
 From source code:
 
@@ -27,6 +29,25 @@ rake install
 - Windows is not supported.
 
 ## Usage
+
+### FFT and L-BFGS
+
+```ruby
+require 'alglib'
+
+spectrum = Alglib.fft([1.0, 2.0, 3.0, 4.0])
+signal = Alglib.ifft(spectrum)
+
+point, report = Alglib.minimize_lbfgs([5.0, -6.0]) do |x|
+  a = x[0] - 2.0
+  b = x[1] + 3.0
+  [a**2 + 2 * b**2, [2 * a, 4 * b]]
+end
+```
+
+`Alglib::Raw` uses ALGLIB operation names. `fftr1d` returns the full spectrum as an array of `Complex` values. `fftr1dinv(spectrum, n)` accepts the first `n / 2 + 1` frequencies when `n` is supplied. `fftc1d` and `fftc1dinv` update the given array in place, respecting an optional transform length.
+
+For a stateful L-BFGS solve, use `Alglib::Raw.minlbfgscreate(memory, initial)`, `minlbfgssetcond`, `minlbfgsoptimize(state, objective)`, and `minlbfgsresults(state)`. To use numerical differentiation, pass `diff_step:` to `minimize_lbfgs` or create a raw state with `minlbfgscreatef` and return a scalar from the objective. The report includes `:terminationtype`, `:iterationscount`, and `:nfev`.
 
 ### Supported Statistical Functions
 
@@ -147,12 +168,13 @@ result = Alglib.pearson_correlation_significance(0.8, 10) # => { "bothtails" => 
 
 ## Development
 
-### Not-To-Do List
+### Binding conventions
 
-- Creating namespaces under Alglib. (e.g. Alglib::Statistics)
-- Trying to implement all functions even if you do not plan to use them.
-- Adding features that will require frequent maintenance.
-- Enforcing the above policies on forked repos.
+Add ALGLIB operations to `Alglib::Raw` and use Ruby arrays for vector and matrix arguments. Common operations can also have a Ruby-oriented entry point on `Alglib`. Document array mutation, output types, and callback contracts, and verify them against the reference for the bundled ALGLIB version.
+
+For cross-covariance and cross-correlation, the methods without a size argument require matching row counts. Use the corresponding `_with_size` method to operate on an explicit prefix.
+
+After fetching ALGLIB, run `bundle exec rake api:coverage` to print a TSV of reference entries, header candidates, and recorded Ruby bindings. Entries labeled `scope-review` need reconciliation between the reference and public headers. Run `bundle exec rake api:check` after compiling to verify the recorded Ruby entry points against the loaded extension.
 
 ### Rice - C++ binding
 

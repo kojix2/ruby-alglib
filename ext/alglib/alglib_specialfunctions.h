@@ -6,6 +6,8 @@
 
 using namespace Rice;
 
+void init_alglib_special_functions(Module raw);
+
 double rb_gammafunction(double x);
 Array rb_lngamma(double x);
 double rb_errorfunction(double x);

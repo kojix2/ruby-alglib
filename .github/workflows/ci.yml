@@ -35,3 +35,4 @@ jobs:
       - run: bundle exec rake ext:alglib
       - run: bundle exec rake compile
       - run: bundle exec rake test
+      - run: bundle exec rake api:check

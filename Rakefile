@@ -93,3 +93,27 @@ namespace :ext do
     extract_alglib_archive(archive_path, target_dir)
   end
 end
+
+namespace :api do
+  desc 'Generate the by-value scalar bindings from the pinned specialfunctions.h'
+  task :generate_specialfunctions do
+    require_relative 'script/generate_specialfunctions'
+    GenerateSpecialFunctions.write(alglib_cache_path(ALGLIB_SOURCE_URL))
+  end
+
+  desc 'List ALGLIB reference entries and header candidates with their Ruby bindings (TSV)'
+  task :coverage do
+    require_relative 'script/api_coverage'
+    ApiCoverage.new(alglib_cache_path(ALGLIB_SOURCE_URL)).write($stdout)
+  end
+
+  desc 'Check that recorded API bindings exist in the pinned upstream release and loaded extension'
+  task :check do
+    require_relative 'script/api_coverage'
+    require_relative 'script/generate_specialfunctions'
+    require_relative 'lib/alglib'
+    archive = alglib_cache_path(ALGLIB_SOURCE_URL)
+    GenerateSpecialFunctions.verify(archive)
+    ApiCoverage.new(archive).verify
+  end
+end

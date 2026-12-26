@@ -1,4 +1,98 @@
 #include "alglib_specialfunctions.h"
+#include <array>
+
+namespace
+{
+using alglib::ae_int_t;
+
+template <auto function, typename... Args>
+double scalar(Args... args)
+{
+    return function(args..., alglib::xdefault);
+}
+
+template <auto function, std::size_t Count, typename... Args, std::size_t... Indices>
+Array collect_outputs(std::index_sequence<Indices...>, Args... inputs)
+{
+    std::array<double, Count> outputs{};
+    function(inputs..., outputs[Indices]..., alglib::xdefault);
+    return Array(outputs.begin(), outputs.end());
+}
+
+template <auto function, std::size_t Count, typename... Args>
+Array multiple_outputs(Args... inputs)
+{
+    return collect_outputs<function, Count>(std::make_index_sequence<Count>{}, inputs...);
+}
+
+void check_degree(ae_int_t degree)
+{
+    if (degree < 0)
+    {
+        throw std::invalid_argument("polynomial degree must be non-negative");
+    }
+}
+
+alglib::real_1d_array series_input(Array values, ae_int_t degree)
+{
+    check_degree(degree);
+    if (degree >= values.size())
+    {
+        throw std::invalid_argument("a degree-n series requires at least n + 1 coefficients");
+    }
+    Array prefix(Rice::detail::protect(rb_ary_subseq, values.value(), 0L, static_cast<long>(degree + 1)));
+    return ruby_array_to_real_1d_array(prefix);
+}
+
+template <auto function>
+double polynomial_sum(Array values, ae_int_t degree, double x)
+{
+    return function(series_input(values, degree), degree, x, alglib::xdefault);
+}
+
+template <auto function>
+Array polynomial_coefficients(ae_int_t degree)
+{
+    check_degree(degree);
+    alglib::real_1d_array result;
+    function(degree, result, alglib::xdefault);
+    return real_1d_array_to_ruby_array(result);
+}
+
+double chebyshev_sum(Array values, ae_int_t kind, ae_int_t degree, double x)
+{
+    return alglib::chebyshevsum(series_input(values, degree), kind, degree, x);
+}
+
+Array from_chebyshev(Array values, ae_int_t degree)
+{
+    alglib::real_1d_array result;
+    alglib::fromchebyshev(series_input(values, degree), degree, result);
+    return real_1d_array_to_ruby_array(result);
+}
+}
+
+void init_alglib_special_functions(Module raw)
+{
+#include "ruby_alglib_specialfunctions_scalar.inc"
+    raw.define_module_function("lngamma", &rb_lngamma)
+       .define_module_function("airy", &multiple_outputs<alglib::airy, 4, double>)
+       .define_module_function("fresnelintegral", &multiple_outputs<alglib::fresnelintegral, 2, double>)
+       .define_module_function("sinecosineintegrals", &multiple_outputs<alglib::sinecosineintegrals, 2, double>)
+       .define_module_function("hyperbolicsinecosineintegrals",
+                               &multiple_outputs<alglib::hyperbolicsinecosineintegrals, 2, double>)
+       .define_module_function("jacobianellipticfunctions",
+                               &multiple_outputs<alglib::jacobianellipticfunctions, 4, double, double>)
+       .define_module_function("laguerresum", &polynomial_sum<alglib::laguerresum>)
+       .define_module_function("hermitesum", &polynomial_sum<alglib::hermitesum>)
+       .define_module_function("legendresum", &polynomial_sum<alglib::legendresum>)
+       .define_module_function("chebyshevsum", &chebyshev_sum)
+       .define_module_function("laguerrecoefficients", &polynomial_coefficients<alglib::laguerrecoefficients>)
+       .define_module_function("hermitecoefficients", &polynomial_coefficients<alglib::hermitecoefficients>)
+       .define_module_function("legendrecoefficients", &polynomial_coefficients<alglib::legendrecoefficients>)
+       .define_module_function("chebyshevcoefficients", &polynomial_coefficients<alglib::chebyshevcoefficients>)
+       .define_module_function("fromchebyshev", &from_chebyshev);
+}
 
 // double gammafunction(const double x, const xparams _xparams = alglib::xdefault);
 double rb_gammafunction(double x)
