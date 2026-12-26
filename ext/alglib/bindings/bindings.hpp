@@ -15,6 +15,7 @@ void bind_descriptive_statistics(Rice::Module raw);
 void bind_eigenvalues(Rice::Module raw);
 void bind_eigen_subspace(Rice::Module raw);
 void bind_fast_transforms(Rice::Module raw);
+void bind_fisher_discriminant(Rice::Module raw);
 void bind_gauss_quadrature(Rice::Module raw);
 void bind_hqrnd(Rice::Module raw);
 void bind_hypothesis_testing(Rice::Module raw);
@@ -53,6 +54,7 @@ void bind_spline_2d(Rice::Module raw);
 void bind_spline_2d_boundaries(Rice::Module raw);
 void bind_spline_2d_fitting(Rice::Module raw);
 void bind_spline_3d(Rice::Module raw);
+void bind_time_series_filters(Rice::Module raw);
 void bind_triangular_blocks(Rice::Module raw);
 void bind_xdebug(Rice::Module raw);
 }

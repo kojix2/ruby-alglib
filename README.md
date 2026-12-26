@@ -300,6 +300,8 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 - `pca_build_basis`
 - `Alglib::Raw.pcatruncatedsubspace(data, components)` returns the leading components of a dense data matrix.
 - `Alglib::Raw.pcatruncatedsubspacesparse(matrix, components)` accepts a `SparseMatrix`. Both truncated methods return `s2` variances and `v` basis vectors as columns.
+- `fisherlda` returns the leading discriminant direction and `fisherldan` returns the full basis as columns. Each sample row ends with its class label.
+- `filtersma`, `filterema`, and `filterlrma` update a Ruby array with the simple, exponential, or linear-regression moving average. Pass a sample count to filter only the leading entries.
 
 #### Random Number Generation
 

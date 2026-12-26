@@ -135,6 +135,11 @@ function	fftr1dinv	Alglib::Raw.fftr1dinv	fast_transforms/fft_test.rb
 function	fftr1dinvbuf	Alglib::Raw.fftr1dinvbuf	fast_transforms/fast_transforms_test.rb
 function	fhtr1d	Alglib::Raw.fhtr1d	fast_transforms/fast_transforms_test.rb
 function	fhtr1dinv	Alglib::Raw.fhtr1dinv	fast_transforms/fast_transforms_test.rb
+function	filterema	Alglib::Raw.filterema	data_analysis/time_series_filters_test.rb
+function	filterlrma	Alglib::Raw.filterlrma	data_analysis/time_series_filters_test.rb
+function	filtersma	Alglib::Raw.filtersma	data_analysis/time_series_filters_test.rb
+function	fisherlda	Alglib::Raw.fisherlda	data_analysis/fisher_discriminant_test.rb
+function	fisherldan	Alglib::Raw.fisherldan	data_analysis/fisher_discriminant_test.rb
 function	fitspherels	Alglib::Raw.fitspherels	interpolation/sphere_fitting_test.rb
 function	fitspheremc	Alglib::Raw.fitspheremc	interpolation/sphere_fitting_test.rb
 function	fitspheremi	Alglib::Raw.fitspheremi	interpolation/sphere_fitting_test.rb

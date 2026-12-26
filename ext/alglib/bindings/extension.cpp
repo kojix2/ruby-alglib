@@ -53,6 +53,8 @@ extern "C" void Init_native()
     bind_sparse_krylov_solvers(raw);
     bind_norm_estimator(raw);
     bind_pca(raw);
+    bind_fisher_discriminant(raw);
+    bind_time_series_filters(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);
     bind_spline_2d(raw);
