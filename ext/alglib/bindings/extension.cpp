@@ -62,6 +62,8 @@ extern "C" void Init_native()
     bind_multinomial_logit(raw);
     bind_decision_splits(raw);
     bind_time_series_filters(raw);
+    bind_markov_chain(raw);
+    bind_singular_spectrum_analysis(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);
     bind_spline_2d(raw);
