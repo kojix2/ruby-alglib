@@ -33,6 +33,12 @@ class ApiCoverage
   end
 
   def verify
+    missing = (@manual.keys & @headers.keys) - @bindings.keys
+    unless missing.empty?
+      names = missing.sort.map { |kind, name| "#{kind} #{name}" }
+      raise "Missing Ruby bindings for #{names.length} documented public API entries:\n#{names.join("\n")}"
+    end
+
     @bindings.each do |(kind, name), (paths, test)|
       key = [kind, name]
       unless @manual.key?(key) && @headers.key?(key)

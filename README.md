@@ -392,7 +392,7 @@ Add ALGLIB operations to `Alglib::Raw` using Ruby arrays for vectors and matrice
 
 Cross-covariance and cross-correlation require matching row counts when the row count is omitted. Pass explicit dimensions to the same method to operate on a prefix.
 
-After fetching ALGLIB, run `bundle exec rake api:coverage` to print the reference anchors, public declarations, Ruby entry points, and associated tests as TSV. The 1,510 entries that appear in both upstream sources have recorded Ruby bindings. The 62 entries labeled `scope-review` are header-only declarations such as C++ array wrappers and runtime utilities. Run `bundle exec rake api:check` after compiling to verify the recorded Ruby entry points against the loaded extension.
+After fetching ALGLIB, run `bundle exec rake api:coverage` to print the reference anchors, public declarations, Ruby entry points, and associated tests as TSV. The 1,510 entries that appear in both upstream sources have recorded Ruby bindings. The 62 entries labeled `scope-review` are header-only declarations such as C++ array wrappers and runtime utilities. Run `bundle exec rake api:check` after compiling to check for missing documented APIs and verify the recorded entry points against the loaded extension.
 
 ### Rice - C++ binding
 
