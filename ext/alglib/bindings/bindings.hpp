@@ -18,6 +18,7 @@ void bind_fast_transforms(Rice::Module raw);
 void bind_gauss_quadrature(Rice::Module raw);
 void bind_hqrnd(Rice::Module raw);
 void bind_hypothesis_testing(Rice::Module raw);
+void bind_inverse_distance_weighting(Rice::Module raw);
 void bind_kd_tree(Rice::Module raw);
 void bind_lbfgs(Rice::Module raw);
 void bind_linear_least_squares(Rice::Module raw);

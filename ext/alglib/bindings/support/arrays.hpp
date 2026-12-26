@@ -49,4 +49,5 @@ Array to_ruby(const alglib::real_2d_array &values);
 Array to_ruby(const alglib::complex_2d_array &values);
 Array to_ruby(const alglib::integer_2d_array &values);
 Array to_ruby(const alglib::boolean_2d_array &values);
+Array write_vector_buffer(Array output, const alglib::real_1d_array &values);
 }

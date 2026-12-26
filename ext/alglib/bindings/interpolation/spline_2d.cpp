@@ -171,7 +171,7 @@ Array calc_buffer(const Spline2D &model, double x, double y, Array output)
     real_1d_array values;
     values.setlength(native.c_ptr()->d);
     alglib::spline2dcalcvbuf(native, x, y, values);
-    return spline_grids::write_buffer(output, values);
+    return write_vector_buffer(output, values);
 }
 
 template <typename... Values>

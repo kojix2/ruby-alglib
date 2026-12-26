@@ -136,6 +136,10 @@ For nonlinear least squares, create a fitter with `lsfitcreatef` to use finite d
 
 Pass one point per row to `fitspherels`, `fitspheremc`, or `fitspheremi` to fit a least-squares, circumscribed, or inscribed sphere. Each returns `[center, radius]`. The minimum-zone method `fitspheremz` returns `[center, inner_radius, outer_radius]`. `fitspherex` exposes the choice of method and the optimizer settings.
 
+### Inverse-distance weighting
+
+Use `idwbuildercreate(nx, ny)` and `idwbuildersetpoints` with one training point per row. Each row contains `nx` coordinates followed by `ny` observed values. `idwfit` returns `[model, report]`. The default MSTAB search radius is the diagonal of the dataset's bounding box, or `1.0` when the points coincide. Set a custom radius with `idwbuildersetalgomstab`. Evaluate with `model.call(point)` or use `idwgridcalc2v` for two-dimensional input. The `subset` variant takes one Boolean per grid point. `idwcreatecalcbuffer` creates a reusable evaluation buffer associated with its model. During an MSTAB fit, another Ruby thread can read the builder's progress with `idwpeekprogress`.
+
 ### KD-tree spatial search
 
 ```ruby

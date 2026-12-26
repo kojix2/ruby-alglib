@@ -82,7 +82,7 @@ Array vector_buffer(const Spline3D &model, double x, double y, double z, Array o
     real_1d_array values;
     values.setlength(native.c_ptr()->d);
     alglib::spline3dcalcvbuf(native, x, y, z, values);
-    return spline_grids::write_buffer(output, values);
+    return write_vector_buffer(output, values);
 }
 
 Object call(const Spline3D &model, double x, double y, double z)

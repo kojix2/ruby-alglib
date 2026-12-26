@@ -208,6 +208,25 @@ alglib::real_2d_array real_matrix(const Array &values, std::optional<ae_int_t> r
     return real_matrix(values, count, columns.value_or(0));
 }
 
+Array write_vector_buffer(Array output, const alglib::real_1d_array &values)
+{
+    Array result;
+    if (output.size() > values.length())
+    {
+        result = Array(Rice::detail::protect(rb_ary_dup, output.value()));
+        for (ae_int_t i = 0; i < values.length(); ++i)
+        {
+            result[i] = values[i];
+        }
+    }
+    else
+    {
+        result = to_ruby(values);
+    }
+    Rice::detail::protect(rb_ary_replace, output.value(), result.value());
+    return output;
+}
+
 Array to_ruby(const alglib_impl::ae_vector &values, ae_int_t length)
 {
     if (values.datatype != alglib_impl::DT_REAL || length < 0 || length > values.cnt)

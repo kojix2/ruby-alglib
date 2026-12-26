@@ -11,19 +11,70 @@ upstream = File.expand_path("../../vendor/alglib/#{Alglib::UPSTREAM_VERSION}/src
 abort 'ALGLIB sources are missing. Run bundle exec rake ext:alglib first.' unless File.file?(File.join(upstream, 'ap.cpp'))
 
 sources = Dir.glob([File.join(bindings, '**', '*.cpp'), File.join(upstream, '*.cpp')]).sort
+
+def corrected_source(sources, upstream, filename)
+  original = File.join(upstream, filename)
+  corrected = File.expand_path("alglib_#{filename}")
+  File.binwrite(corrected, yield(File.binread(original)))
+  sources[sources.index(original)] = corrected
+end
+
 if Alglib::UPSTREAM_VERSION == '4.08.0'
   # The Gaussian MCMC move permits one independent walker. The main loop's
   # assertion requires two even though it already handles a one-walker group.
-  original = File.join(upstream, 'statistics.cpp')
   assertion = 'ae_assert(state->popwidth>=2, "MCMC: integrity check 238039 failed", _state);'
   replacement = 'ae_assert(state->popwidth>=2||(state->proposalkind==4&&state->popwidth==1), ' \
                 '"MCMC: integrity check 238039 failed", _state);'
-  source = File.binread(original)
-  abort 'Could not locate the ALGLIB 4.08.0 Gaussian MCMC assertion' unless source.include?(assertion)
+  corrected_source(sources, upstream, 'statistics.cpp') do |source|
+    abort 'Could not locate the ALGLIB 4.08.0 Gaussian MCMC assertion' unless source.include?(assertion)
 
-  corrected = File.expand_path('alglib_statistics.cpp')
-  File.binwrite(corrected, source.sub(assertion, replacement))
-  sources[sources.index(original)] = corrected
+    source.sub(assertion, replacement)
+  end
+
+  # IDW documents concurrent progress queries. Serialize access to its plain
+  # double while fitting runs outside Ruby's global VM lock.
+  corrected_source(sources, upstream, 'interpolation.cpp') do |source|
+    changes = {
+      'state->mprogress = (double)(0);' => ['idw_progress_store(state->mprogress, 0.0);', 2],
+      'state->mprogress = 1.0;' => ['idw_progress_store(state->mprogress, 1.0);', 4],
+      'result = s->mprogress;' => ['result = idw_progress_load(s->mprogress);', 1],
+      'rthreadunsafeset(&state->mprogress, boundval(rthreadunsafeget(&state->mprogress, _state)+localprogress, (double)(0), (double)(1), _state), _state);' =>
+        ['idw_progress_add(state->mprogress, localprogress);', 1]
+    }
+    changes.each do |original, (patched, count)|
+      abort 'Could not locate the ALGLIB 4.08.0 IDW progress accesses' unless source.scan(original).size == count
+
+      source.gsub!(original, patched)
+    end
+
+    helpers = <<~CPP
+      #include <algorithm>
+      #include <mutex>
+      namespace
+      {
+      std::mutex idw_progress_mutex;
+
+      void idw_progress_store(double &progress, double value)
+      {
+          const std::lock_guard<std::mutex> lock(idw_progress_mutex);
+          progress = value;
+      }
+
+      double idw_progress_load(const double &progress)
+      {
+          const std::lock_guard<std::mutex> lock(idw_progress_mutex);
+          return progress;
+      }
+
+      void idw_progress_add(double &progress, double amount)
+      {
+          const std::lock_guard<std::mutex> lock(idw_progress_mutex);
+          progress = std::clamp(progress + amount, 0.0, 1.0);
+      }
+      }
+    CPP
+    helpers + source
+  end
 end
 $srcs = sources.map { |source| File.basename(source) }
 duplicates = $srcs.tally.select { |_, count| count > 1 }.keys

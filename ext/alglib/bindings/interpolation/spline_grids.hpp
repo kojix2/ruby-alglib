@@ -59,22 +59,4 @@ inline real_1d_array read_axis(Array values, Length count)
     return native;
 }
 
-inline Array write_buffer(Array output, const real_1d_array &values)
-{
-    Array result;
-    if (output.size() > values.length())
-    {
-        result = Array(Rice::detail::protect(rb_ary_dup, output.value()));
-        for (ae_int_t i = 0; i < values.length(); ++i)
-        {
-            result[i] = values[i];
-        }
-    }
-    else
-    {
-        result = to_ruby(values);
-    }
-    Rice::detail::protect(rb_ary_replace, output.value(), result.value());
-    return output;
-}
 }
