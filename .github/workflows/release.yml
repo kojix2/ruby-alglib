@@ -1,0 +1,93 @@
+name: Release gem
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build source gem
+    runs-on: ubuntu-latest
+    outputs:
+      filename: ${{ steps.package.outputs.filename }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: '4.1'
+          bundler-cache: true
+      - name: Build gem in strict mode
+        id: package
+        run: |
+          version=$(ruby -r./lib/alglib/version -e 'puts Alglib::VERSION')
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            printf 'Tag %s must match gem version v%s\n' "$GITHUB_REF_NAME" "$version" >&2
+            exit 1
+          fi
+
+          bundle exec rake ext:alglib
+          mkdir -p pkg
+          filename="alglib4-$version.gem"
+          gem build --strict alglib4.gemspec --output "pkg/$filename"
+          printf 'filename=%s\n' "$filename" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: source-gem
+          path: pkg/${{ steps.package.outputs.filename }}
+          if-no-files-found: error
+
+  check:
+    name: Clean install on Ruby ${{ matrix.ruby }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            ruby: '3.1'
+          - os: ubuntu-latest
+            ruby: '4.1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: source-gem
+          path: pkg
+      - name: Verify packaged files and install
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
+        run: ruby script/check_gem.rb "pkg/$GEM_FILENAME"
+
+  publish:
+    name: Publish to RubyGems.org
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build, check]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+        with:
+          ruby-version: '4.1'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: source-gem
+          path: pkg
+      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - name: Publish verified gem
+        env:
+          GEM_FILENAME: ${{ needs.build.outputs.filename }}
+        run: gem push "pkg/$GEM_FILENAME"

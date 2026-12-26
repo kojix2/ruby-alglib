@@ -47,7 +47,9 @@ Use `RReference.evaluate(code, **inputs)` to compare results with independent R 
 
 Update `lib/alglib/version.rb` to an unpublished gem version. When updating ALGLIB itself, update the matching `data/alglib-<version>-files.txt` manifest with the C++ sources, headers, and GPL license texts from the Free Edition archive.
 
-Extract a fresh copy of ALGLIB and build the gem in strict mode. RubyGems checks that the files listed in the manifest are present during the build.
+Run the **Release gem** workflow in GitHub Actions to preview a release. It builds the gem in strict mode and verifies the same artifact by installing it on Ruby 3.1 and Ruby 4.1. Publication runs on a pushed `v<version>` tag that matches the gem version. The publish job uses the `release` environment and RubyGems.org Trusted Publishing.
+
+For local verification, extract a fresh copy of ALGLIB and build the gem in strict mode. RubyGems checks that the files listed in the manifest are present during the build.
 
 ```sh
 bundle exec rake ext:clean_alglib ext:alglib
@@ -61,12 +63,6 @@ Run this check under Ruby 3.1 and Ruby 4.1 using the same gem file. The check in
 
 ```sh
 ruby script/check_gem.rb "$gem_file"
-```
-
-Once the release is approved, tag the release commit as `v<version>` and publish the exact gem file that passed both checks.
-
-```sh
-gem push "$gem_file"
 ```
 
 ## Call for committers and owners
