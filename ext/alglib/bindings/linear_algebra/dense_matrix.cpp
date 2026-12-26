@@ -1,9 +1,6 @@
 #include "bindings.hpp"
-#include "support/arrays.hpp"
+#include "linear_algebra/dense_inputs.hpp"
 #include "linalg.h"
-#include <algorithm>
-#include <optional>
-#include <type_traits>
 
 namespace ruby_alglib
 {
@@ -11,90 +8,8 @@ using namespace Rice;
 
 namespace
 {
-using alglib::ae_int_t;
-using RealMatrix = alglib::real_2d_array;
-using ComplexMatrix = alglib::complex_2d_array;
+using namespace dense_inputs;
 using Report = alglib::matinvreport;
-using Length = std::optional<ae_int_t>;
-
-template <typename Matrix>
-Matrix read_matrix(Array values)
-{
-    if constexpr (std::is_same_v<Matrix, RealMatrix>)
-    {
-        return real_matrix(values);
-    }
-    else
-    {
-        return complex_matrix(values);
-    }
-}
-
-double ruby_number(double value) { return value; }
-std::complex<double> ruby_number(const alglib::complex &value) { return {value.x, value.y}; }
-
-ae_int_t dimension(Length size, ae_int_t limit)
-{
-    const ae_int_t result = size.value_or(limit);
-    if (result <= 0 || result > limit)
-    {
-        throw std::invalid_argument("requested matrix dimensions exceed the input size or are empty");
-    }
-    return result;
-}
-
-template <typename Matrix>
-ae_int_t square_dimension(const Matrix &matrix, Length size)
-{
-    if (!size && matrix.rows() != matrix.cols())
-    {
-        throw std::invalid_argument("the matrix must be square when n is omitted");
-    }
-    return dimension(size, std::min(matrix.rows(), matrix.cols()));
-}
-
-enum class Portion { All, Upper, Lower };
-
-Portion triangle(bool upper) { return upper ? Portion::Upper : Portion::Lower; }
-
-template <typename Matrix>
-void replace_region(Array values, const Matrix &matrix, ae_int_t rows, ae_int_t columns,
-                    Portion portion = Portion::All, bool keep_diagonal = false)
-{
-    Array result(Rice::detail::protect(rb_ary_dup, values.value()));
-    for (ae_int_t i = 0; i < rows; ++i)
-    {
-        Array row(Rice::detail::protect(rb_ary_dup, values[i].value()));
-        const ae_int_t start = portion == Portion::Upper ? i : 0;
-        const ae_int_t end = portion == Portion::Lower ? i + 1 : columns;
-        for (ae_int_t j = start; j < end; ++j)
-        {
-            if (!keep_diagonal || i != j)
-            {
-                row[j] = ruby_number(matrix[i][j]);
-            }
-        }
-        result[i] = row;
-    }
-    Rice::detail::protect(rb_ary_replace, values.value(), result.value());
-}
-
-alglib::integer_1d_array lu_pivots(Array values, ae_int_t n)
-{
-    if (values.size() < n)
-    {
-        throw std::invalid_argument("the LU pivot array is shorter than the matrix order");
-    }
-    auto pivots = integer_vector(values, n);
-    for (ae_int_t i = 0; i < n; ++i)
-    {
-        if (pivots[i] < i || pivots[i] >= n)
-        {
-            throw std::invalid_argument("each LU pivot must be between its row and the final matrix row");
-        }
-    }
-    return pivots;
-}
 
 template <typename Matrix>
 using LU = void (*)(Matrix &, ae_int_t, ae_int_t, alglib::integer_1d_array &, alglib::xparams);

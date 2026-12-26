@@ -22,6 +22,8 @@ extern "C" void Init_native()
     bind_adaptive_quadrature(raw);
     bind_barycentric(raw);
     bind_dense_matrix(raw);
+    bind_dense_solvers(raw);
+    bind_polynomial_roots(raw);
     bind_descriptive_statistics(raw);
     bind_fast_transforms(raw);
     bind_gauss_quadrature(raw);

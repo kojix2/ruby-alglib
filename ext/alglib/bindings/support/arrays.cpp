@@ -1,5 +1,6 @@
 #include "support/arrays.hpp"
 #include <complex>
+#include <optional>
 
 namespace ruby_alglib
 {
@@ -57,17 +58,23 @@ Array matrix_row(const Array &values, ae_int_t index)
     return Array(row);
 }
 
+using MatrixSize = std::pair<ae_int_t, ae_int_t>;
+
 template <typename Matrix, typename Element>
-Matrix read_matrix(const Array &values)
+Matrix read_matrix(const Array &values, std::optional<MatrixSize> prefix = std::nullopt)
 {
-    const ae_int_t rows = values.size();
-    const ae_int_t columns = rows == 0 ? 0 : matrix_row(values, 0).size();
+    const ae_int_t rows = prefix ? prefix->first : values.size();
+    const ae_int_t columns = prefix ? prefix->second : (rows == 0 ? 0 : matrix_row(values, 0).size());
+    if (rows < 0 || rows > values.size() || columns < 0)
+    {
+        throw std::invalid_argument("requested matrix dimensions exceed the input size");
+    }
     Matrix result;
     result.setlength(rows, columns);
     for (ae_int_t i = 0; i < rows; ++i)
     {
         const Array row = matrix_row(values, i);
-        if (row.size() != columns)
+        if (prefix ? row.size() < columns : row.size() != columns)
         {
             throw std::invalid_argument("Row " + std::to_string(i) + " size mismatch");
         }
@@ -105,6 +112,22 @@ Array write_vector(const Vector &values, ae_int_t length)
     }
     return result;
 }
+
+template <typename Matrix>
+Array write_matrix(const Matrix &values)
+{
+    Array result(static_cast<long>(values.rows()));
+    for (ae_int_t i = 0; i < values.rows(); ++i)
+    {
+        Array row(static_cast<long>(values.cols()));
+        for (ae_int_t j = 0; j < values.cols(); ++j)
+        {
+            row.push(ruby_value(values[i][j]));
+        }
+        result.push(row);
+    }
+    return result;
+}
 }
 
 alglib::real_1d_array real_vector(const Array &values)
@@ -137,9 +160,19 @@ alglib::real_2d_array real_matrix(const Array &values)
     return read_matrix<alglib::real_2d_array, double>(values);
 }
 
+alglib::real_2d_array real_matrix(const Array &values, ae_int_t rows, ae_int_t columns)
+{
+    return read_matrix<alglib::real_2d_array, double>(values, MatrixSize{rows, columns});
+}
+
 alglib::complex_2d_array complex_matrix(const Array &values)
 {
     return read_matrix<alglib::complex_2d_array, alglib::complex>(values);
+}
+
+alglib::complex_2d_array complex_matrix(const Array &values, ae_int_t rows, ae_int_t columns)
+{
+    return read_matrix<alglib::complex_2d_array, alglib::complex>(values, MatrixSize{rows, columns});
 }
 
 Array to_ruby(const alglib::real_1d_array &values)
@@ -169,16 +202,11 @@ Array to_ruby(const alglib::complex_1d_array &values, ae_int_t length)
 
 Array to_ruby(const alglib::real_2d_array &values)
 {
-    Array result(static_cast<long>(values.rows()));
-    for (ae_int_t i = 0; i < values.rows(); ++i)
-    {
-        Array row(static_cast<long>(values.cols()));
-        for (ae_int_t j = 0; j < values.cols(); ++j)
-        {
-            row.push(values[i][j]);
-        }
-        result.push(row);
-    }
-    return result;
+    return write_matrix(values);
+}
+
+Array to_ruby(const alglib::complex_2d_array &values)
+{
+    return write_matrix(values);
 }
 }

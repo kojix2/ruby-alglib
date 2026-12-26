@@ -133,6 +133,12 @@ report = Alglib::Raw.rmatrixluinverse(matrix, pivots)
 
 The LU, Cholesky, and inverse methods update the supplied matrix. Inverse methods return a `MatrixInverseReport` with the native termination code and reciprocal condition estimates. The Hermitian and general complex variants accept Ruby `Complex` entries. Optional dimensions select the leading block, and the `upper` argument selects which triangle is stored for symmetric, Hermitian, or triangular operations.
 
+### Dense linear systems
+
+`rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.
+
+`rmatrixsolvels` handles rectangular or rank-deficient least-squares systems and returns a report whose `cx` columns span the kernel. `polynomialsolve` takes coefficients in ascending degree order and returns the complex roots and a report with the maximum residual.
+
 ### Sparse matrix storage
 
 ```ruby
