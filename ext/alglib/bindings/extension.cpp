@@ -35,6 +35,7 @@ extern "C" void Init_native()
     bind_sparse_factorization(raw);
     bind_sparse_direct_solvers(raw);
     bind_sparse_iterative_solvers(raw);
+    bind_sparse_krylov_solvers(raw);
     bind_pca(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);

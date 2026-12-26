@@ -173,6 +173,8 @@ report.terminationtype    # => 1
 
 In out-of-core mode, call `sparsesolveroocstart` with the right-hand side, then call `sparsesolverooccontinue` until it returns false. Request type `0` supplies a trial vector and requires a matrix-vector product via `sparsesolveroocsendresult`. Request type `-1` reports progress and optionally exposes the squared residual through `sparsesolveroocgetrequestdata1`. Retrieve the final solution and report with `sparsesolveroocstop`.
 
+For positive definite systems, use `lincgcreate`, `lincgsolvesparse`, and `lincgresults`. For rectangular least-squares systems, use `linlsqrcreate`, `linlsqrsolvesparse`, and `linlsqrresults`. A running LSQR solve uses a copy of the sparse matrix so another Ruby thread can read its iteration count or request termination.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.

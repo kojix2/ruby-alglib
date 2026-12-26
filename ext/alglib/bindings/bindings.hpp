@@ -20,6 +20,7 @@ void bind_sparse_arithmetic(Rice::Module raw);
 void bind_sparse_direct_solvers(Rice::Module raw);
 void bind_sparse_factorization(Rice::Module raw);
 void bind_sparse_iterative_solvers(Rice::Module raw);
+void bind_sparse_krylov_solvers(Rice::Module raw);
 void bind_sparse_matrix(Rice::Module raw);
 void bind_special_functions(Rice::Module raw);
 void bind_spline_1d(Rice::Module raw);

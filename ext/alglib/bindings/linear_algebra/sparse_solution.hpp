@@ -6,7 +6,8 @@
 
 namespace ruby_alglib
 {
-inline Array sparse_solution(const alglib::real_1d_array &values, alglib::sparsesolverreport &&report)
+template <typename Report>
+Array sparse_solution(const alglib::real_1d_array &values, Report &&report)
 {
     Array result;
     result.push(to_ruby(values));
