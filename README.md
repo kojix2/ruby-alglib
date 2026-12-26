@@ -17,7 +17,7 @@ From source code:
 git clone https://github.com/kojix2/ruby-alglib
 cd ruby-alglib
 bundle install
-rake ext:alglib # Download ALGLIB Free Edition from https://www.alglib.net/ and extract to ext/alglib.
+rake ext:alglib # Extract the pinned Free Edition into vendor/alglib/4.08.0.
 rake compile
 rake install
 ```
@@ -25,7 +25,7 @@ rake install
 - Note that the license of ALGLIB Free Edition is GPL or Personal/Academic license.
 - If you want to use ALGLIB in a commercial application, you will need to purchase a commercial license.
   - [Can I use ALGLIB Free Edition in a commercial application which runs on server?](https://www.alglib.net/faq.php#6bca163136cda10b16de68704cbea625)
-- You can also use the Commercial Edition of ALGLIB. In that case, you need to replace the files in `ext/alglib` with the files in the Commercial Edition.
+- To build with the Commercial Edition, place its C++ sources in the versioned `vendor/alglib/4.08.0/src` directory.
 - Windows is not supported.
 
 ## Usage
@@ -123,7 +123,7 @@ The LU, Cholesky, and inverse methods update the supplied matrix. Inverse method
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.
 
-#### Special Functions (from alglib_specialfunctions.h)
+#### Special Functions
 
 - `gamma_function`
 - `lngamma`
@@ -158,14 +158,13 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 - `inv_poisson_distribution`
 - `beta`
 
-#### Data Analysis Functions (from alglib_dataanalysis.h)
+#### Data Analysis Functions
 
 - `pca_build_basis`
 
-#### Miscellaneous Functions (from alglib_alglibmisc.h)
+#### Random Number Generation
 
-- `hqrnd_normal`
-- `hqrnd_normalv`
+- `random_normal` returns one normal variate. `random_normal(count)` returns an array.
 
 #### 1D Array Functions
 
@@ -183,14 +182,9 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 
 #### 2D Array / Matrix Functions
 
-- `cov_matrix`, `cov_matrix_with_size`
-- `pearson_corr_matrix`, `pearson_corr_matrix_with_size`
-- `spearman_corr_matrix`, `spearman_corr_matrix_with_size`
-- `cov_matrix2`, `cov_matrix2_with_size`
-- `pearson_corr_matrix2`, `pearson_corr_matrix2_with_size`
-- `spearman_corr_matrix2`, `spearman_corr_matrix2_with_size`
-- `rank_data`, `rank_data_with_size`
-- `rank_data_centered`, `rank_data_centered_with_size`
+- `cov_matrix`, `pearson_corr_matrix`, and `spearman_corr_matrix` accept optional row and column counts.
+- `cov_matrix2`, `pearson_corr_matrix2`, and `spearman_corr_matrix2` accept optional row, first-column, and second-column counts.
+- `rank_data` and `rank_data_centered` accept optional row and column counts and return a new matrix.
 
 #### Statistical Tests
 
@@ -223,28 +217,32 @@ corr = Alglib.pearson_corr_matrix(mat)
 ranked = Alglib.rank_data(mat)
 centered_ranked = Alglib.rank_data_centered(mat)
 
-# with_size version
-cov2 = Alglib.cov_matrix_with_size(mat, 3, 2)
+# Explicit prefix dimensions
+cov2 = Alglib.cov_matrix(mat, 3, 2)
 
 # Statistical test
 result = Alglib.pearson_correlation_significance(0.8, 10) # => { "bothtails" => ..., ... }
 ```
 
+### Updating method calls
+
+- Pass dimensions to the corresponding statistics method, for example `cov_matrix(data, rows, columns)` for calls to `cov_matrix_with_size`.
+- Use `random_normal` and `random_normal(count)` for calls to `hqrnd_normal` and `hqrnd_normalv(count)`. Use `Alglib::Raw` with `hqrndseed` when you need reproducible samples.
+- Pass arrays directly to numerical methods such as `Alglib::Raw.fftr1d(values)`. This replaces calls to the old array converters and their native pointer accessors.
+
 ### Testing
 
-- This project includes comprehensive tests for all statistical functions, special functions, data analysis, and miscellaneous utilities.
-- All results are compared with R's standard statistical functions (e.g., `mean`, `var`, `cor`, `cov`, `rank`, etc.) for correctness.
-- Both 1D and 2D array functions, all with_size variants, and special/data analysis/miscellaneous functions are covered by the test suite.
-- Rank-related functions are compared as sets due to possible differences in tie-breaking order between ALGLIB and R.
-- See `test/statistics_test.rb`, `test/dataanalysis_test.rb`, and other test files for details.
+Run `bundle exec rake test api:check` after compiling. The tests are grouped by API family and use R references, independently computed values, and numerical invariants.
 
 ## Development
 
 ### Binding conventions
 
-Add ALGLIB operations to `Alglib::Raw` and use Ruby arrays for vector and matrix arguments. Common operations can also have a Ruby-oriented entry point on `Alglib`. Document array mutation, output types, and callback contracts, and verify them against the reference for the bundled ALGLIB version.
+Put each native API family under `ext/alglib/bindings/<domain>/`. A binding file owns its implementation, associated Ruby types, and registration. `bindings/extension.cpp` initializes the extension. Shared array conversion and solver communication live in `bindings/support/`, and the extracted upstream tree lives in `vendor/alglib/<version>/`. Use distinct C++ basenames because mkmf emits one object per basename.
 
-For cross-covariance and cross-correlation, the methods without a size argument require matching row counts. Use the corresponding `_with_size` method to operate on an explicit prefix.
+Add ALGLIB operations to `Alglib::Raw` using Ruby arrays for vectors and matrices. Native array conversion is internal. Ruby-oriented methods live under `lib/alglib/` and call the corresponding raw methods. Place tests under `test/<domain>/` and record their paths in `data/api_bindings.tsv`. Document array mutation, output types, and callback contracts against the bundled ALGLIB reference.
+
+Cross-covariance and cross-correlation require matching row counts when the row count is omitted. Pass explicit dimensions to the same method to operate on a prefix.
 
 After fetching ALGLIB, run `bundle exec rake api:coverage` to print a TSV of reference entries, header candidates, and recorded Ruby bindings. Entries labeled `scope-review` need reconciliation between the reference and public headers. Run `bundle exec rake api:check` after compiling to verify the recorded Ruby entry points against the loaded extension.
 
@@ -255,7 +253,7 @@ We use [Rice](https://github.com/ruby-rice/rice) to create Ruby's C++ binding.
 ### Ruby Gem Release
 
 1. Update the version number in `lib/alglib/version.rb`.
-2. Clean up the extension files:
+2. Clean up the extracted upstream sources:
 
 ```sh
 rake ext:clean_alglib

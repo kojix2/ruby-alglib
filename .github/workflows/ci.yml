@@ -21,7 +21,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: .cache/alglib
-          key: alglib-archive-${{ matrix.os }}-${{ matrix.ruby }}-${{ hashFiles('Rakefile') }}
+          key: alglib-archive-${{ matrix.os }}-${{ matrix.ruby }}-${{ hashFiles('lib/alglib/version.rb', 'script/alglib_source.rb') }}
           restore-keys: |
             alglib-archive-${{ matrix.os }}-${{ matrix.ruby }}-
       - uses: r-lib/actions/setup-r@v2

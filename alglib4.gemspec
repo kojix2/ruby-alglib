@@ -13,7 +13,10 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://github.com/kojix2/ruby-alglib'
   spec.license       = 'GPL-2.0-or-later'
 
-  spec.files         = Dir['{ext,vendor}/**/*', 'lib/**/*.rb', '*.txt', 'LICENSE', 'README.md']
+  spec.files         = Dir['ext/alglib/extconf.rb', 'ext/alglib/bindings/**/*.{cpp,hpp,inc}',
+                           "vendor/alglib/#{Alglib::UPSTREAM_VERSION}/src/*.{cpp,h}",
+                           "vendor/alglib/#{Alglib::UPSTREAM_VERSION}/*.txt",
+                           'lib/**/*.rb', 'LICENSE', 'README.md']
   spec.require_paths = ['lib']
   spec.extensions    = ['ext/alglib/extconf.rb']
 

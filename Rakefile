@@ -1,14 +1,9 @@
-require 'bundler/gem_tasks'
-require 'fileutils'
-require 'net/http'
-require 'openssl'
-require 'rake/testtask'
-require 'tempfile'
-require 'uri'
-require 'zip'
+# frozen_string_literal: true
 
-ALGLIB_VERSION = '4.08.0'
-ALGLIB_SOURCE_URL = "https://www.alglib.net/translator/re/alglib-#{ALGLIB_VERSION}.cpp.gpl.zip"
+require 'bundler/gem_tasks'
+require 'rake/testtask'
+require 'rake/extensiontask'
+require_relative 'script/alglib_source'
 
 Rake::TestTask.new(:test) do |t|
   t.libs << 'test'
@@ -16,104 +11,51 @@ Rake::TestTask.new(:test) do |t|
   t.test_files = FileList['test/**/*_test.rb']
 end
 
-desc 'Clean up ext/alglib and restore original files'
-namespace :ext do
-  task :clean_alglib do
-    sh 'rm -rf ext/alglib/* && git checkout ext/alglib'
-  end
-end
-
-require 'rake/extensiontask'
-
 task build: :compile
 
-Rake::ExtensionTask.new('alglib') do |ext|
+extension = Rake::ExtensionTask.new('native') do |ext|
+  ext.ext_dir = 'ext/alglib'
   ext.lib_dir = 'lib/alglib'
+  ext.source_pattern = 'bindings/**/*.{cpp,hpp,inc}'
+  ext.extra_sources = FileList[File.join(AlglibSource::VENDOR, 'src', '*.{cpp,h}')]
 end
 
-def fetch_alglib_archive(source_url)
-  archive_path = alglib_cache_path(source_url)
-  return archive_path if File.exist?(archive_path)
+# Reconfigure when a binding source is added, moved, or removed.
+bindings_dirs = Dir.glob('ext/alglib/bindings/**/').map { |dir| dir.delete_suffix('/') }
+file File.join(extension.tmp_dir, extension.platform, extension.name, RUBY_VERSION, 'Makefile') =>
+  ['ext/alglib', *bindings_dirs, File.join(AlglibSource::VENDOR, 'src'), 'lib/alglib/version.rb']
 
-  uri = URI.parse(source_url)
-  response = fetch_alglib_response(uri)
-
-  FileUtils.mkdir_p File.dirname(archive_path)
-  File.open(archive_path, 'wb') { |file| file.write(response.body) }
-  archive_path
-end
-
-def alglib_cache_path(source_url)
-  cache_dir = ENV.fetch('ALGLIB_CACHE_DIR', File.expand_path('.cache/alglib', __dir__))
-  File.join(cache_dir, File.basename(source_url))
-end
-
-def fetch_alglib_response(uri)
-  response = Net::HTTP.start(
-    uri.host,
-    uri.port,
-    use_ssl: uri.scheme == 'https',
-    verify_mode: OpenSSL::SSL::VERIFY_PEER
-  ) { |http| http.get(uri.request_uri) }
-  raise "Download failed: #{response.code} #{response.message}" unless response.is_a?(Net::HTTPSuccess)
-
-  response
-end
-
-def extract_alglib_archive(archive_path, target_dir)
-  Zip::File.open(archive_path) do |zip_file|
-    zip_file.each do |entry|
-      # Skip test files
-      next if entry.name.start_with?('alglib-cpp/tests')
-
-      extract_alglib_entry(entry, target_dir)
-    end
-  end
-end
-
-def extract_alglib_entry(entry, target_dir)
-  extension = File.extname(entry.name)
-  return unless %w[.cpp .h .txt].include?(extension)
-
-  path_to_extract = File.join(target_dir, File.basename(entry.name))
-  if extension == '.txt' # LICENCE gpl2.txt gpl3.txt
-    entry.extract(File.basename(entry.name)) { true }
-    return
-  end
-
-  FileUtils.mkdir_p File.dirname(path_to_extract)
-  entry.extract(path_to_extract) { true }
-end
-
-desc 'Download and extract ALGLIB'
 namespace :ext do
+  desc 'Download and extract the pinned ALGLIB sources'
   task :alglib do
-    target_dir = './ext/alglib'
-    archive_path = fetch_alglib_archive(ALGLIB_SOURCE_URL)
-    extract_alglib_archive(archive_path, target_dir)
+    AlglibSource.install
+  end
+
+  desc 'Remove the extracted upstream ALGLIB sources'
+  task :clean_alglib do
+    AlglibSource.clean
   end
 end
 
 namespace :api do
   desc 'Generate the by-value scalar bindings from the pinned specialfunctions.h'
-  task :generate_specialfunctions do
-    require_relative 'script/generate_specialfunctions'
-    GenerateSpecialFunctions.write(alglib_cache_path(ALGLIB_SOURCE_URL))
+  task :generate_special_functions do
+    require_relative 'script/generate_special_functions'
+    GenerateSpecialFunctions.write(AlglibSource.archive)
   end
 
   desc 'List ALGLIB reference entries and header candidates with their Ruby bindings (TSV)'
   task :coverage do
     require_relative 'script/api_coverage'
-    ApiCoverage.new(alglib_cache_path(ALGLIB_SOURCE_URL)).write($stdout)
+    ApiCoverage.new(AlglibSource.archive).write($stdout)
   end
 
   desc 'Check that recorded API bindings exist in the pinned upstream release and loaded extension'
   task :check do
     require_relative 'script/api_coverage'
-    require_relative 'script/generate_specialfunctions'
+    require_relative 'script/generate_special_functions'
     require_relative 'lib/alglib'
-    archive = alglib_cache_path(ALGLIB_SOURCE_URL)
-    GenerateSpecialFunctions.verify(archive)
-    ApiCoverage.new(archive).verify
+    GenerateSpecialFunctions.verify(AlglibSource.archive)
+    ApiCoverage.new(AlglibSource.archive).verify
   end
 end

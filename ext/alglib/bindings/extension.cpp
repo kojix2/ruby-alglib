@@ -1,0 +1,35 @@
+#include "bindings.hpp"
+#include "ap.h"
+
+extern "C" void Init_native()
+{
+    using namespace ruby_alglib;
+
+    auto &handlers = Rice::detail::Registries::instance.handlers;
+    handlers.set([previous = handlers.handler()] {
+        try
+        {
+            previous();
+        }
+        catch (const alglib::ap_error &error)
+        {
+            throw std::runtime_error(error.msg);
+        }
+    });
+
+    const Rice::Module ruby_module = Rice::define_module("Alglib");
+    const Rice::Module raw = Rice::define_module_under(ruby_module, "Raw");
+    bind_adaptive_quadrature(raw);
+    bind_barycentric(raw);
+    bind_dense_matrix(raw);
+    bind_descriptive_statistics(raw);
+    bind_fast_transforms(raw);
+    bind_gauss_quadrature(raw);
+    bind_hqrnd(raw);
+    bind_hypothesis_testing(raw);
+    bind_lbfgs(raw);
+    bind_ode_solver(raw);
+    bind_pca(raw);
+    bind_special_functions(raw);
+    bind_spline_1d(raw);
+}

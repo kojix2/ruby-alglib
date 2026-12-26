@@ -1,0 +1,106 @@
+#pragma once
+
+#include <rice/rice.hpp>
+#include <stdexcept>
+
+namespace ruby_alglib
+{
+// A native step runs to completion before control passes to Ruby. The state
+// remains positioned at its outstanding request if a Ruby callback raises.
+template <typename Protocol>
+class ReverseCommunication
+{
+public:
+    using NativeState = typename Protocol::NativeState;
+
+    explicit ReverseCommunication(const NativeState &initial) : native(initial) {}
+
+    Rice::Object iterate(Rice::Object reply)
+    {
+        BusyGuard guard(busy);
+        return step(reply);
+    }
+
+    void solve(Rice::Object callback)
+    {
+        BusyGuard guard(busy);
+        if (!callback.respond_to("call"))
+        {
+            throw std::invalid_argument("callback must respond to call");
+        }
+        Rice::Object query = phase == Phase::Waiting ? Protocol::request(native) : step(Rice::Object(Qnil));
+        while (!query.is_nil())
+        {
+            query = step(callback.vcall("call", Rice::Array(query)));
+        }
+    }
+
+    const NativeState &completed() const
+    {
+        if (busy || phase != Phase::Finished)
+        {
+            throw std::runtime_error("results require a completed solver state");
+        }
+        return native;
+    }
+
+private:
+    enum class Phase { Ready, Waiting, Finished, Failed };
+
+    struct BusyGuard
+    {
+        explicit BusyGuard(bool &busy) : active(busy)
+        {
+            if (active)
+            {
+                throw std::runtime_error("this solver state is already active");
+            }
+            active = true;
+        }
+        ~BusyGuard() { active = false; }
+        bool &active;
+    };
+
+    Rice::Object step(Rice::Object reply)
+    {
+        if (phase == Phase::Failed)
+        {
+            throw std::runtime_error("this solver state failed; create a new state");
+        }
+        if (phase == Phase::Waiting)
+        {
+            if (reply.is_nil())
+            {
+                throw std::invalid_argument("a value is required for the outstanding request");
+            }
+            Protocol::reply(native, reply);
+        }
+        else if (!reply.is_nil())
+        {
+            throw std::invalid_argument("the solver has no outstanding request");
+        }
+
+        if (phase != Phase::Finished)
+        {
+            try
+            {
+                phase = Protocol::advance(native) ? Phase::Waiting : Phase::Finished;
+            }
+            catch (...)
+            {
+                phase = Phase::Failed;
+                throw;
+            }
+        }
+        if (phase == Phase::Waiting)
+        {
+            return Protocol::request(native);
+        }
+        return Rice::Object(Qnil);
+    }
+
+    NativeState native;
+    Phase phase = Phase::Ready;
+    bool busy = false;
+};
+}

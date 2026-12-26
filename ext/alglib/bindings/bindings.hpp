@@ -1,0 +1,20 @@
+#pragma once
+
+#include <rice/rice.hpp>
+
+namespace ruby_alglib
+{
+void bind_adaptive_quadrature(Rice::Module raw);
+void bind_barycentric(Rice::Module raw);
+void bind_dense_matrix(Rice::Module raw);
+void bind_descriptive_statistics(Rice::Module raw);
+void bind_fast_transforms(Rice::Module raw);
+void bind_gauss_quadrature(Rice::Module raw);
+void bind_hqrnd(Rice::Module raw);
+void bind_hypothesis_testing(Rice::Module raw);
+void bind_lbfgs(Rice::Module raw);
+void bind_ode_solver(Rice::Module raw);
+void bind_pca(Rice::Module raw);
+void bind_special_functions(Rice::Module raw);
+void bind_spline_1d(Rice::Module raw);
+}
