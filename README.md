@@ -191,6 +191,8 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 #### Data Analysis Functions
 
 - `pca_build_basis`
+- `Alglib::Raw.pcatruncatedsubspace(data, components)` returns the leading components of a dense data matrix.
+- `Alglib::Raw.pcatruncatedsubspacesparse(matrix, components)` accepts a `SparseMatrix`. Both truncated methods return `s2` variances and `v` basis vectors as columns.
 
 #### Random Number Generation
 

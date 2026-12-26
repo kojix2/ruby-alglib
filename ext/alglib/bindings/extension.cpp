@@ -30,9 +30,9 @@ extern "C" void Init_native()
     bind_kd_tree(raw);
     bind_lbfgs(raw);
     bind_ode_solver(raw);
-    bind_pca(raw);
     bind_sparse_matrix(raw);
     bind_sparse_arithmetic(raw);
+    bind_pca(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);
 }

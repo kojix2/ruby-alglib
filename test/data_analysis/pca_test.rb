@@ -41,4 +41,34 @@ class AlglibDataAnalysisTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib::Raw.pcabuildbasis(data, 5, 2) }
     assert_raise(ArgumentError) { Alglib::Raw.pcabuildbasis(data, 3, 4) }
   end
+
+  def test_truncated_dense_and_sparse_pca_find_the_leading_component
+    raw = Alglib::Raw
+    observations = [[-3, 0], [3, 0], [0, -1], [0, 1]]
+    widened = observations.map { |row| [*row, 50] } << [50, 50, 50]
+    crs = raw.sparsecreatecrsfromdense(observations)
+    hash = raw.sparsecopytohash(crs)
+    [raw.pcatruncatedsubspace(observations, 1),
+     raw.pcatruncatedsubspace(widened, 1, 1e-10, 200, 4, 2),
+     raw.pcatruncatedsubspacesparse(crs, 1),
+     raw.pcatruncatedsubspacesparse(hash, 1, 1e-10, 200)].each do |result|
+      assert_equal [1, 1], result.fetch('v').map(&:size)
+      assert_equal 1, result.fetch('s2').size
+      assert_in_delta 6.0, result.fetch('s2').first, 1e-8
+      coordinates = result.fetch('v').flatten
+      assert_in_delta 1.0, coordinates.first.abs, 1e-8
+      assert_in_delta 0.0, coordinates.last, 1e-8
+    end
+    assert_true raw.sparseishash(hash)
+  end
+
+  def test_truncated_basis_for_zero_observations_has_the_requested_shape
+    raw = Alglib::Raw
+    expected = { 's2' => [0.0], 'v' => [[1.0], [0.0], [0.0]] }
+    assert_equal expected, raw.pcatruncatedsubspace([], 1, 0.0, 0, 0, 3)
+    assert_equal expected, raw.pcatruncatedsubspacesparse(raw.sparsecreatecrsempty(3), 1)
+    assert_equal [0.0, 0.0, 0.0], raw.pcabuildbasis([], 0, 3).fetch('s2')
+    assert_raise(ArgumentError) { raw.pcatruncatedsubspace([[1, 2]], 3) }
+    assert_raise(ArgumentError) { raw.pcatruncatedsubspace([[1, 2]], 1, Float::NAN) }
+  end
 end

@@ -193,6 +193,8 @@ function	odesolversolve	Alglib::Raw.odesolversolve	differential_equations/ode_so
 function	onesamplesigntest	Alglib::Raw.onesamplesigntest	statistics/hypothesis_testing_test.rb
 function	onesamplevariancetest	Alglib::Raw.onesamplevariancetest	statistics/hypothesis_testing_test.rb
 function	pcabuildbasis	Alglib::Raw.pcabuildbasis,Alglib.pca_build_basis	data_analysis/pca_test.rb
+function	pcatruncatedsubspace	Alglib::Raw.pcatruncatedsubspace	data_analysis/pca_test.rb
+function	pcatruncatedsubspacesparse	Alglib::Raw.pcatruncatedsubspacesparse	data_analysis/pca_test.rb
 function	pearsoncorr2	Alglib::Raw.pearsoncorr2,Alglib.pearson_corr2	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	pearsoncorrelation	Alglib::Raw.pearsoncorrelation	statistics/raw_descriptive_statistics_test.rb
 function	pearsoncorrelationsignificance	Alglib::Raw.pearsoncorrelationsignificance	statistics/hypothesis_testing_test.rb
