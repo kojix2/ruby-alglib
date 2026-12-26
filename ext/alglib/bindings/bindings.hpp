@@ -45,6 +45,7 @@ void bind_sparse_matrix(Rice::Module raw);
 void bind_special_functions(Rice::Module raw);
 void bind_sphere_fitting(Rice::Module raw);
 void bind_spline_1d(Rice::Module raw);
+void bind_spline_2d(Rice::Module raw);
 void bind_spline_3d(Rice::Module raw);
 void bind_triangular_blocks(Rice::Module raw);
 void bind_xdebug(Rice::Module raw);

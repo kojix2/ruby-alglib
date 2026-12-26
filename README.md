@@ -98,7 +98,9 @@ The builders return a `Spline1DInterpolant`. The linear and Hermite buffer varia
 
 The fitting methods return `[model, report]`. The two legacy penalized variants return `[info, model, report]` and retain the original ALGLIB status code.
 
-### Three-dimensional splines
+### Two- and three-dimensional splines
+
+`spline2dbuildbilinearv` and `spline2dbuildbicubicv` build interpolants from x and y axes and a flat values array. Components are adjacent within a node and the x axis varies fastest. The legacy scalar builders take a matrix with one row per y coordinate. The `missing` builders take a Boolean mask with one entry per node and return `NaN` when a query falls in an affected cell. The `vi` methods select a zero-based output component. Use `spline2dserialize` and `spline2dunserialize` for the ALGLIB text format.
 
 `spline3dbuildtrilinearv` builds a scalar or vector-valued spline from three grid axes and a flat values array. The components are adjacent within each node, with the x axis varying fastest, followed by y and z. `model.call(x, y, z)` returns a number for a scalar spline and an array for a vector-valued spline. `spline3dcalcv` always returns an array.
 
