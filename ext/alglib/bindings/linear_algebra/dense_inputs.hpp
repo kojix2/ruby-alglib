@@ -48,6 +48,32 @@ ae_int_t square_dimension(const Matrix &matrix, Length size)
     return dimension(size, std::min(matrix.rows(), matrix.cols()));
 }
 
+template <typename Matrix>
+Matrix read_block(const Array &input, ae_int_t rows, ae_int_t columns)
+{
+    if constexpr (std::is_same_v<Matrix, RealMatrix>)
+    {
+        return real_matrix(input, rows, columns);
+    }
+    else
+    {
+        return complex_matrix(input, rows, columns);
+    }
+}
+
+template <typename Matrix>
+Matrix read_system(const Array &input, Length n)
+{
+    if (n)
+    {
+        const ae_int_t order = dimension(n, input.size());
+        return read_block<Matrix>(input, order, order);
+    }
+    Matrix matrix = read_matrix<Matrix>(input);
+    square_dimension(matrix, n);
+    return matrix;
+}
+
 enum class Portion { All, Upper, Lower };
 
 inline Portion triangle(bool upper) { return upper ? Portion::Upper : Portion::Lower; }

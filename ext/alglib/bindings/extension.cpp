@@ -21,6 +21,7 @@ extern "C" void Init_native()
     const Rice::Module raw = Rice::define_module_under(ruby_module, "Raw");
     bind_adaptive_quadrature(raw);
     bind_barycentric(raw);
+    bind_condition_numbers(raw);
     bind_dense_matrix(raw);
     bind_dense_solvers(raw);
     bind_polynomial_roots(raw);

@@ -133,6 +133,8 @@ report = Alglib::Raw.rmatrixluinverse(matrix, pivots)
 
 The LU, Cholesky, and inverse methods update the supplied matrix. Inverse methods return a `MatrixInverseReport` with the native termination code and reciprocal condition estimates. The Hermitian and general complex variants accept Ruby `Complex` entries. Optional dimensions select the leading block, and the `upper` argument selects which triangle is stored for symmetric, Hermitian, or triangular operations.
 
+The `rcond` methods return reciprocal condition numbers. Use the variants for general, triangular, symmetric or Hermitian positive definite, LU-factorized, and Cholesky-factorized matrices. `rmatrixrcond2rect` uses the singular values of a rectangular matrix.
+
 ### Dense linear systems
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.
