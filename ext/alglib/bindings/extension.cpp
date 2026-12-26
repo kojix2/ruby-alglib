@@ -27,6 +27,7 @@ extern "C" void Init_native()
     bind_orthogonal_reductions(raw);
     bind_singular_values(raw);
     bind_eigenvalues(raw);
+    bind_matrix_generators(raw);
     bind_polynomial_roots(raw);
     bind_descriptive_statistics(raw);
     bind_fast_transforms(raw);
@@ -43,6 +44,7 @@ extern "C" void Init_native()
     bind_sparse_direct_solvers(raw);
     bind_sparse_iterative_solvers(raw);
     bind_sparse_krylov_solvers(raw);
+    bind_norm_estimator(raw);
     bind_pca(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);

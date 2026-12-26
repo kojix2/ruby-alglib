@@ -58,6 +58,10 @@ function	cmatrixqrunpackq	Alglib::Raw.cmatrixqrunpackq	linear_algebra/orthogonal
 function	cmatrixqrunpackr	Alglib::Raw.cmatrixqrunpackr	linear_algebra/orthogonal_reductions_test.rb
 function	cmatrixrcond1	Alglib::Raw.cmatrixrcond1	linear_algebra/condition_numbers_test.rb
 function	cmatrixrcondinf	Alglib::Raw.cmatrixrcondinf	linear_algebra/condition_numbers_test.rb
+function	cmatrixrndcond	Alglib::Raw.cmatrixrndcond	linear_algebra/matrix_generators_test.rb
+function	cmatrixrndorthogonal	Alglib::Raw.cmatrixrndorthogonal	linear_algebra/matrix_generators_test.rb
+function	cmatrixrndorthogonalfromtheleft	Alglib::Raw.cmatrixrndorthogonalfromtheleft	linear_algebra/matrix_generators_test.rb
+function	cmatrixrndorthogonalfromtheright	Alglib::Raw.cmatrixrndorthogonalfromtheright	linear_algebra/matrix_generators_test.rb
 function	cmatrixsolve	Alglib::Raw.cmatrixsolve	linear_algebra/dense_solvers_test.rb
 function	cmatrixsolvefast	Alglib::Raw.cmatrixsolvefast	linear_algebra/dense_solvers_test.rb
 function	cmatrixsolvem	Alglib::Raw.cmatrixsolvem	linear_algebra/dense_solvers_test.rb
@@ -132,6 +136,8 @@ function	hermitesum	Alglib::Raw.hermitesum	special_functions/special_functions_t
 function	hmatrixevd	Alglib::Raw.hmatrixevd	linear_algebra/eigenvalues_test.rb
 function	hmatrixevdi	Alglib::Raw.hmatrixevdi	linear_algebra/eigenvalues_test.rb
 function	hmatrixevdr	Alglib::Raw.hmatrixevdr	linear_algebra/eigenvalues_test.rb
+function	hmatrixrndcond	Alglib::Raw.hmatrixrndcond	linear_algebra/matrix_generators_test.rb
+function	hmatrixrndmultiply	Alglib::Raw.hmatrixrndmultiply	linear_algebra/matrix_generators_test.rb
 function	hmatrixtd	Alglib::Raw.hmatrixtd	linear_algebra/orthogonal_reductions_test.rb
 function	hmatrixtdunpackq	Alglib::Raw.hmatrixtdunpackq	linear_algebra/orthogonal_reductions_test.rb
 function	hpdmatrixcholesky	Alglib::Raw.hpdmatrixcholesky	linear_algebra/dense_matrix_test.rb
@@ -143,6 +149,7 @@ function	hpdmatrixcholeskysolvem	Alglib::Raw.hpdmatrixcholeskysolvem	linear_alge
 function	hpdmatrixcholeskysolvemfast	Alglib::Raw.hpdmatrixcholeskysolvemfast	linear_algebra/dense_solvers_test.rb
 function	hpdmatrixinverse	Alglib::Raw.hpdmatrixinverse	linear_algebra/dense_matrix_test.rb
 function	hpdmatrixrcond	Alglib::Raw.hpdmatrixrcond	linear_algebra/condition_numbers_test.rb
+function	hpdmatrixrndcond	Alglib::Raw.hpdmatrixrndcond	linear_algebra/matrix_generators_test.rb
 function	hpdmatrixsolve	Alglib::Raw.hpdmatrixsolve	linear_algebra/dense_solvers_test.rb
 function	hpdmatrixsolvefast	Alglib::Raw.hpdmatrixsolvefast	linear_algebra/dense_solvers_test.rb
 function	hpdmatrixsolvem	Alglib::Raw.hpdmatrixsolvem	linear_algebra/dense_solvers_test.rb
@@ -253,6 +260,10 @@ function	nleqsolve	Alglib::Raw.nleqsolve	optimization/nonlinear_equations_test.r
 function	normalcdf	Alglib::Raw.normalcdf	special_functions/special_functions_test.rb
 function	normaldistribution	Alglib::Raw.normaldistribution	special_functions/special_functions_test.rb
 function	normalpdf	Alglib::Raw.normalpdf	special_functions/special_functions_test.rb
+function	normestimatorcreate	Alglib::Raw.normestimatorcreate	linear_algebra/norm_estimator_test.rb
+function	normestimatorestimatesparse	Alglib::Raw.normestimatorestimatesparse	linear_algebra/norm_estimator_test.rb
+function	normestimatorresults	Alglib::Raw.normestimatorresults	linear_algebra/norm_estimator_test.rb
+function	normestimatorsetseed	Alglib::Raw.normestimatorsetseed	linear_algebra/norm_estimator_test.rb
 function	odesolveriteration	Alglib::Raw.odesolveriteration	differential_equations/ode_solver_test.rb
 function	odesolverresults	Alglib::Raw.odesolverresults	differential_equations/ode_solver_test.rb
 function	odesolverrkck	Alglib::Raw.odesolverrkck,Alglib.solve_ode	differential_equations/ode_solver_test.rb
@@ -313,6 +324,10 @@ function	rmatrixrcond1	Alglib::Raw.rmatrixrcond1	linear_algebra/condition_number
 function	rmatrixrcond2	Alglib::Raw.rmatrixrcond2	linear_algebra/condition_numbers_test.rb
 function	rmatrixrcond2rect	Alglib::Raw.rmatrixrcond2rect	linear_algebra/condition_numbers_test.rb
 function	rmatrixrcondinf	Alglib::Raw.rmatrixrcondinf	linear_algebra/condition_numbers_test.rb
+function	rmatrixrndcond	Alglib::Raw.rmatrixrndcond	linear_algebra/matrix_generators_test.rb
+function	rmatrixrndorthogonal	Alglib::Raw.rmatrixrndorthogonal	linear_algebra/matrix_generators_test.rb
+function	rmatrixrndorthogonalfromtheleft	Alglib::Raw.rmatrixrndorthogonalfromtheleft	linear_algebra/matrix_generators_test.rb
+function	rmatrixrndorthogonalfromtheright	Alglib::Raw.rmatrixrndorthogonalfromtheright	linear_algebra/matrix_generators_test.rb
 function	rmatrixschur	Alglib::Raw.rmatrixschur	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixsolve	Alglib::Raw.rmatrixsolve	linear_algebra/dense_solvers_test.rb
 function	rmatrixsolvefast	Alglib::Raw.rmatrixsolvefast	linear_algebra/dense_solvers_test.rb
@@ -338,6 +353,8 @@ function	smatrixevdi	Alglib::Raw.smatrixevdi	linear_algebra/eigenvalues_test.rb
 function	smatrixevdr	Alglib::Raw.smatrixevdr	linear_algebra/eigenvalues_test.rb
 function	smatrixgevd	Alglib::Raw.smatrixgevd	linear_algebra/eigenvalues_test.rb
 function	smatrixgevdreduce	Alglib::Raw.smatrixgevdreduce	linear_algebra/eigenvalues_test.rb
+function	smatrixrndcond	Alglib::Raw.smatrixrndcond	linear_algebra/matrix_generators_test.rb
+function	smatrixrndmultiply	Alglib::Raw.smatrixrndmultiply	linear_algebra/matrix_generators_test.rb
 function	smatrixtd	Alglib::Raw.smatrixtd	linear_algebra/orthogonal_reductions_test.rb
 function	smatrixtdevd	Alglib::Raw.smatrixtdevd	linear_algebra/eigenvalues_test.rb
 function	smatrixtdevdi	Alglib::Raw.smatrixtdevdi	linear_algebra/eigenvalues_test.rb
@@ -465,6 +482,7 @@ function	spdmatrixdet	Alglib::Raw.spdmatrixdet	linear_algebra/dense_matrix_test.
 function	spdmatrixinverse	Alglib::Raw.spdmatrixinverse	linear_algebra/dense_matrix_test.rb
 function	spdmatrixrcond	Alglib::Raw.spdmatrixrcond	linear_algebra/condition_numbers_test.rb
 function	spdmatrixrcond2	Alglib::Raw.spdmatrixrcond2	linear_algebra/condition_numbers_test.rb
+function	spdmatrixrndcond	Alglib::Raw.spdmatrixrndcond	linear_algebra/matrix_generators_test.rb
 function	spdmatrixsolve	Alglib::Raw.spdmatrixsolve	linear_algebra/dense_solvers_test.rb
 function	spdmatrixsolvefast	Alglib::Raw.spdmatrixsolvefast	linear_algebra/dense_solvers_test.rb
 function	spdmatrixsolvem	Alglib::Raw.spdmatrixsolvem	linear_algebra/dense_solvers_test.rb
@@ -526,6 +544,7 @@ type	matinvreport	Alglib::Raw::MatrixInverseReport	linear_algebra/dense_matrix_t
 type	minlbfgsstate	Alglib::Raw::MinLBFGSState	optimization/lbfgs_test.rb
 type	nleqreport	Alglib::Raw::NLEQReport	optimization/nonlinear_equations_test.rb
 type	nleqstate	Alglib::Raw::NLEQState	optimization/nonlinear_equations_test.rb
+type	normestimatorstate	Alglib::Raw::NormEstimatorState	linear_algebra/norm_estimator_test.rb
 type	odesolverreport	Alglib::Raw::ODESolverReport	differential_equations/ode_solver_test.rb
 type	odesolverstate	Alglib::Raw::ODESolverState	differential_equations/ode_solver_test.rb
 type	polynomialfitreport	Alglib::Raw::PolynomialFitReport	interpolation/barycentric_test.rb

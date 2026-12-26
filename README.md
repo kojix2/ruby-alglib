@@ -139,6 +139,8 @@ The real and complex QR and LQ builders overwrite the supplied arrays with compa
 
 The symmetric and Hermitian eigenvalue routines return `[success, eigenvalues, eigenvectors]`. Suffix `r` selects eigenvalues in a half-open interval and suffix `i` selects an inclusive range of sorted indices. The real nonsymmetric routine `rmatrixevd` returns separate real and imaginary eigenvalue arrays and separate left and right eigenvector matrices, with the native real and imaginary columns for complex pairs. The tridiagonal and generalized variants support working directly with those forms.
 
+The matrix generators return real orthogonal, complex unitary, and general or symmetric/Hermitian matrices with a requested condition number. The left and right generator products update the input matrix. To estimate a CRS matrix's spectral norm, create a `NormEstimatorState`, call `normestimatorestimatesparse`, and read the estimate with `normestimatorresults`.
+
 ### Dense linear systems
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.
