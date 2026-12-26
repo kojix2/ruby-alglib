@@ -53,6 +53,14 @@ void similarity(Array input, Length size)
     auto matrix = read_matrix<Matrix>(input);
     const auto n = square_dimension(matrix, size);
     function(matrix, n, alglib::xdefault);
+    if constexpr (std::is_same_v<Matrix, ComplexMatrix>)
+    {
+        // Hermitian eigensolvers require the diagonal to be exactly real.
+        for (ae_int_t i = 0; i < n; ++i)
+        {
+            matrix[i][i].y = 0.0;
+        }
+    }
     replace_region(input, matrix, n, n);
 }
 }

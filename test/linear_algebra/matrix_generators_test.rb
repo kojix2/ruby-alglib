@@ -54,6 +54,7 @@ class MatrixGeneratorsTest < Test::Unit::TestCase
       eigenvalues_before = eigenvalues(matrix, prefix)
       RAW.public_send(:"#{prefix}matrixrndmultiply", matrix)
       assert_matrix adjoint(matrix), matrix
+      assert_equal [0, 0], matrix.each_index.map { |i| matrix[i][i].imaginary }
       eigenvalues_before.zip(eigenvalues(matrix, prefix)).each do |before, after|
         assert_in_delta before, after, 1e-10
       end
