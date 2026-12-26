@@ -55,6 +55,7 @@ extern "C" void Init_native()
     bind_pca(raw);
     bind_fisher_discriminant(raw);
     bind_clustering(raw);
+    bind_k_nearest_neighbors(raw);
     bind_linear_regression(raw);
     bind_multinomial_logit(raw);
     bind_decision_splits(raw);

@@ -306,6 +306,7 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 - `lrbuild` and its variants fit linear regression and return `[model, report]`. Each training row ends with its dependent variable. `model.call(features)` predicts a value and `lrunpack` returns the slopes followed by the intercept. The `s` variants accept observation standard deviations and the `z` variants fix the intercept at zero.
 - `mnltrainh` fits a multinomial logistic model and returns `[status, model, report]`. `model.call(features)` returns class probabilities. `mnlpack` and `mnlunpack` work with the coefficient matrix, and the `mnl` error methods evaluate predictions on labeled samples.
 - `dsoptimalsplit2` finds a binary threshold and its class probabilities. `dsoptimalsplit2fast` returns its training and cross-validation errors followed by the sorted attribute and label arrays.
+- `knnbuildercreate` initializes k-nearest-neighbor classification or regression. Supply a dataset with `knnbuildersetdatasetcls` or `knnbuildersetdatasetreg`, then build with `knnbuilderbuildknnmodel`. The model returns class probabilities or predicted values. `knncreatebuffer` creates a reusable evaluation buffer for that model.
 
 #### Random Number Generation
 
