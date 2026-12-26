@@ -59,6 +59,35 @@ Matrix output_block(const Array &output, MatrixBlock block, bool preserve_values
 }
 
 template <typename Matrix>
+Matrix read_triangle(const Array &input, MatrixBlock block, bool upper, bool unit = false)
+{
+    check_matrix_block(input, block);
+    Matrix matrix;
+    matrix.setlength(block.rows, block.columns);
+    for (ae_int_t i = 0; i < block.rows; ++i)
+    {
+        const auto first = upper ? i + unit : 0;
+        const auto past_last = upper ? block.columns : i + 1 - unit;
+        const auto values = read_slice<Matrix>(Array(input[block.row + i]), block.column + first, past_last - first);
+        for (ae_int_t j = first; j < past_last; ++j)
+        {
+            matrix[i][j] = values[j - first];
+        }
+    }
+    return matrix;
+}
+
+template <typename Matrix>
+void check_operation(ae_int_t operation, bool allow_conjugate = true)
+{
+    const ae_int_t highest = allow_conjugate && std::is_same_v<Matrix, ComplexMatrix> ? 2 : 1;
+    if (operation < 0 || operation > highest)
+    {
+        throw std::invalid_argument("unsupported matrix operation");
+    }
+}
+
+template <typename Matrix>
 Array write_block(Array output, const Matrix &matrix, MatrixBlock block, Portion portion = Portion::All)
 {
     if (block.rows == 0 || block.columns == 0)

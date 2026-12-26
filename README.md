@@ -143,6 +143,8 @@ The matrix generators return real orthogonal, complex unitary, and general or sy
 
 The low-level matrix copy, transpose, and rank-one update routines use ALGLIB's zero-based offsets. They write only the selected block of the supplied Ruby array and return that array. Offsets and dimensions are checked before calling the native routine.
 
+The low-level products (`gemm`, `gemv`, `syrk`, and `herk`) and triangular block solvers (`trsv` and `trsm`) use the same offset convention. A zero destination coefficient lets a product fill an existing array with unset entries. Complex operations support conjugate transposition where ALGLIB provides it.
+
 ### Dense linear systems
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.

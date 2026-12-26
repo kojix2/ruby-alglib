@@ -67,19 +67,10 @@ Array rank_one_scaled(ae_int_t m, ae_int_t n, Array a, ae_int_t row, ae_int_t co
 
 Array enforce_symmetry(Array output, bool upper, Length n)
 {
+    Rice::detail::protect(rb_check_frozen, output.value());
     const auto order = dimension(n, output.size(), 0);
     const MatrixBlock block{order, order, 0, 0};
-    auto matrix = output_block<RealMatrix>(output, block, false);
-    for (ae_int_t i = 0; i < order; ++i)
-    {
-        const auto start = upper ? i : 0;
-        const auto stop = upper ? order : i + 1;
-        const auto values = real_vector_slice(Array(output[i]), start, stop - start);
-        for (ae_int_t j = start; j < stop; ++j)
-        {
-            matrix[i][j] = values[j - start];
-        }
-    }
+    auto matrix = read_triangle<RealMatrix>(output, block, upper);
     alglib::rmatrixenforcesymmetricity(matrix, order, upper);
     return write_block(output, matrix, block, triangle(!upper));
 }
