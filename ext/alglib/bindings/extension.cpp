@@ -61,6 +61,8 @@ extern "C" void Init_native()
     bind_spline_3d(raw);
     bind_inverse_distance_weighting(raw);
     bind_rbf_model(raw);
+    bind_rbf_evaluation(raw);
+    bind_rbf_grids(raw);
     bind_parametric_splines(raw);
     bind_curve_simplification(raw);
     bind_linear_least_squares(raw);

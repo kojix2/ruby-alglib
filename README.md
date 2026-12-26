@@ -144,6 +144,8 @@ Use `idwbuildercreate(nx, ny)` and `idwbuildersetpoints` with one training point
 
 Create an RBF model with `rbfcreate(nx, ny)` and pass training rows containing `nx` coordinates and `ny` values to `rbfsetpoints`. Choose a construction algorithm if needed, then call `rbfbuildmodel` and check the returned report's `terminationtype`. Evaluate with `model.call(point)` and use `rbfserialize` or `rbfunserialize` for the ALGLIB text format. During a hierarchical build, another Ruby thread can read `rbfpeekprogress` and call `rbfrequesttermination`.
 
+`rbfdiff` returns `[values, jacobian]`. `rbfhess` adds a third array for the Hessians. Derivative entries follow ALGLIB's flat, component-first layout. Buffered evaluation methods write to the arrays you pass in. Recreate a calculation buffer after fitting a replacement model. The `rbfgridcalc2v` and `rbfgridcalc3v` methods return grid values with adjacent output components and the x axis varying fastest. The `subset` variants take one Boolean per grid point.
+
 ### KD-tree spatial search
 
 ```ruby
