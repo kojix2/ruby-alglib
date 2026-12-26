@@ -2,6 +2,7 @@
 #include "support/arrays.hpp"
 #include "integration.h"
 #include "support/reverse_communication.hpp"
+#include <cmath>
 #include <utility>
 
 namespace ruby_alglib
@@ -38,7 +39,12 @@ struct IntegralProtocol
         {
             throw std::invalid_argument("a value is required for the outstanding request");
         }
-        state.f = Rice::detail::From_Ruby<double>().convert(value.value());
+        const double sample = Rice::detail::From_Ruby<double>().convert(value.value());
+        if (!std::isfinite(sample))
+        {
+            throw std::invalid_argument("the integrand must return a finite value");
+        }
+        state.f = sample;
     }
 };
 
@@ -67,8 +73,19 @@ Array integration_results(const Integration &state)
     double value = 0.0;
     alglib::autogkreport report;
     alglib::autogkresults(state.completed(), value, report);
+    if (report.terminationtype > 0 && !std::isfinite(value))
+    {
+        report.terminationtype = -8;
+    }
     Array result;
-    result.push(value);
+    if (report.terminationtype == -8)
+    {
+        result.push(Object(Qnil));
+    }
+    else
+    {
+        result.push(value);
+    }
     result.push(std::move(report), true);
     return result;
 }

@@ -52,6 +52,7 @@ class OdeTest < Test::Unit::TestCase
     query = RAW.odesolveriteration(state)
     assert_raise(ArgumentError) { RAW.odesolveriteration(state, 2) }
     assert_raise(ArgumentError) { RAW.odesolveriteration(state, [1, 2]) }
+    assert_raise(ArgumentError) { RAW.odesolveriteration(state, [Float::NAN]) }
     while query
       y, x = query
       assert_equal 1, y.length
@@ -90,6 +91,41 @@ class OdeTest < Test::Unit::TestCase
   def test_ruby_solver_rejects_a_nonmonotonic_grid
     assert_raise(ArgumentError) { Alglib.solve_ode([1], [0, 1, 0.5]) { |y, _t| y } }
     assert_raise(ArgumentError) { Alglib.solve_ode([1], [0, 0]) { |y, _t| y } }
+    assert_raise(ArgumentError) { Alglib.solve_ode([1], [2**53, 2**53 + 1]) { |y, _t| y } }
+    assert_raise(ArgumentError) { Alglib.solve_ode([1], [0, 1], tolerance: Rational(1, 10**400)) { |y, _t| y } }
+  end
+
+  def test_nonfinite_derivatives_raise_on_the_first_evaluation
+    [Float::NAN, Float::INFINITY, -Float::INFINITY].each do |derivative|
+      count = 0
+      assert_raise(ArgumentError) do
+        Alglib.solve_ode([1], [0, 1]) do
+          count += 1
+          flunk('invalid derivative was accepted') if count > 1
+          [derivative]
+        end
+      end
+      assert_equal 1, count
+    end
+  end
+
+  def test_numerical_overflow_returns_a_failed_report
+    solution, report = Alglib.solve_ode([1], [0, 2], initial_step: 2.0) do |y, t|
+      assert y.all?(&:finite?)
+      assert_predicate t, :finite?
+      [Float::MAX]
+    end
+    assert_nil solution
+    assert_equal(-8, report.terminationtype)
+    assert_operator report.nfev, :>, 0
+
+    state = RAW.odesolverrkck([Float::MAX * 0.9], [0, 1], 1e-8, 1.0)
+    RAW.odesolversolve(state, ->(_y, t) { [t == 0.875 ? Float::MAX : 0.0] })
+    points, values, report = RAW.odesolverresults(state)
+    assert_empty points
+    assert_empty values
+    assert_equal(-8, report.terminationtype)
+    assert_equal 6, report.nfev
   end
 
   private

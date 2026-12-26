@@ -20,7 +20,15 @@ module Alglib
   def self.spline(x, y, method: :cubic)
     Arguments.vector!(x, 'x coordinates')
     raise ArgumentError, 'a spline requires at least two points' if x.size < 2
-    raise ArgumentError, 'x coordinates must be distinct' if x.uniq(&:to_f).size != x.size
+
+    # ALGLIB checks whether the sorted knots stay distinct after normalization to [1, 2].
+    sorted = x.map(&:to_f).sort
+    origin = sorted.first
+    span = sorted.last - origin
+    unless span.finite? && span.positive? &&
+           sorted.map { |point| 1.0 + (point - origin) / span }.each_cons(2).all? { |left, right| left < right }
+      raise ArgumentError, 'x coordinates must be distinct at working precision'
+    end
 
     Arguments.vector!(y, 'y coordinates', size: x.size)
     case method

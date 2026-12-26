@@ -71,6 +71,7 @@ class LinearProgramTest < Test::Unit::TestCase
     assert_nil result
     assert_operator failed.terminationtype, :<, 0
     assert_raise(ArgumentError) { Alglib.linear_program([1, 2], constraints: { matrix: [[1]], upper: [2] }) }
+    assert_raise(ArgumentError) { Alglib.linear_program([-1], upper: [10**400]) }
   end
 
   private

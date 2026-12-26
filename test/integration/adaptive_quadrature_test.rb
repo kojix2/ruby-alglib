@@ -42,6 +42,38 @@ class AdaptiveQuadratureTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.integrate(0, Float::INFINITY) { |x| x } }
   end
 
+  def test_nonfinite_integrand_values_raise_on_the_first_evaluation
+    [Float::NAN, Float::INFINITY, -Float::INFINITY].each do |sample|
+      count = 0
+      assert_raise(ArgumentError) do
+        Alglib.integrate(0, 1) do
+          count += 1
+          flunk('invalid sample was accepted') if count > 1
+          sample
+        end
+      end
+      assert_equal 1, count
+    end
+  end
+
+  def test_numerical_overflow_returns_a_failed_report
+    calls = 0
+    integral, report = Alglib.integrate(0, 2) do
+      calls += 1
+      flunk('quadrature continued refining a nonfinite estimate') if calls > 100
+      Float::MAX
+    end
+    assert_nil integral
+    assert_equal(-8, report.terminationtype)
+    assert_equal calls, report.nfev
+
+    state = RAW.autogksingular(0, 4, 0, 0)
+    RAW.autogkintegrate(state, ->(*) { Float::MAX })
+    value, report = RAW.autogkresults(state)
+    assert_nil value
+    assert_equal(-8, report.terminationtype)
+  end
+
   def test_integrator_can_be_driven_one_step_at_a_time
     state = RAW.autogksmooth(0, 1)
     assert_kind_of RAW::AutoGKState, state
@@ -49,6 +81,7 @@ class AdaptiveQuadratureTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { RAW.autogkiteration(state, 0.0) }
     query = RAW.autogkiteration(state)
     assert_raise(ArgumentError) { RAW.autogkiteration(state) }
+    assert_raise(ArgumentError) { RAW.autogkiteration(state, Float::INFINITY) }
     while query
       x, left, right = query
       assert_in_delta x, left, 1e-14

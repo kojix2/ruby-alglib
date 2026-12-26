@@ -36,11 +36,15 @@ For endpoint singularities, create a state with `Alglib::Raw.autogksingular(a, b
 
 For stepwise evaluation, `autogkiteration(state)` returns the first request as an array of those same three arguments. Call `autogkiteration(state, value)` with each answer until it returns `nil`. A callback exception leaves its request pending, so the same state can resume with `autogkintegrate`.
 
+An integrand reply must convert to a finite double. A nonfinite reply raises `ArgumentError` and leaves the request pending. If the solver itself encounters a nonfinite estimate or result, `autogkresults` returns `[nil, report]` with `terminationtype == -8`.
+
 The Gauss quadrature generators return `[info, nodes, weights]`. The Gauss–Kronrod generators return `[info, nodes, kronrod_weights, gauss_weights]`. The tabulated Legendre rule returns `[nodes, kronrod_weights, gauss_weights, epsilon]`.
 
 ## Ordinary differential equations
 
 For stepwise evaluation, create a state with `Alglib::Raw.odesolverrkck` and pass each derivative array back to `odesolveriteration`. `odesolverresults` returns `[points, values, report]`. The report exposes `terminationtype` and `nfev`.
+
+A derivative reply must contain one finite double per state variable. A nonfinite reply raises `ArgumentError` and leaves the request pending. A nonfinite stage or result during the calculation ends the solve with `terminationtype == -8` and empty point and value arrays.
 
 ## Root finding
 

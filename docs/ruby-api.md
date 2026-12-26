@@ -34,7 +34,7 @@ end
 
 ## Interpolation and curve fitting
 
-`spline(x, y, method: :cubic)` builds a callable natural cubic spline from distinct x coordinates. Use `:linear` or `:monotone` to select those methods. `interpolate_scattered(points, values, power: 2.0)` returns a callable scalar inverse-distance interpolant and a fit report.
+`spline(x, y, method: :cubic)` builds a callable natural cubic spline from x coordinates that remain distinct at the solver's working precision. Use `:linear` or `:monotone` to select those methods. `interpolate_scattered(points, values, power: 2.0)` returns a callable scalar inverse-distance interpolant and a fit report.
 
 `fit_nonlinear_least_squares(features, targets, initial: ...)` takes a model block receiving the parameters and one feature row. Pass `gradient:` for analytic derivatives or `diff_step:` to choose the finite-difference step. Use `step_tolerance:` and `max_iterations:` to set stopping conditions. The result holds the fitted parameters.
 
@@ -71,6 +71,8 @@ solution.values.last.first # approximately Math::E
 ```
 
 Each row of `solution.values` holds the state at the corresponding point. Grids can be strictly ascending or descending. Set `initial_step:` to choose the starting step length, or leave it at `0.0` for automatic selection.
+
+Integrand and derivative values must remain finite when converted to doubles. A nonfinite callback result raises `ArgumentError`. If the calculation itself produces a nonfinite value, both methods return `[nil, report]` with `terminationtype == -8`.
 
 ## Data analysis
 

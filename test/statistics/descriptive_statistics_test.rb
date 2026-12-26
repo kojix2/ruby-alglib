@@ -102,7 +102,7 @@ class AlglibStatisticsTest < Test::Unit::TestCase
   end
 
   def test_row_ranks_match_r_with_ties
-    matrix = [[10, 20, 30], [30, 10, 10]]
+    matrix = [[10, 20, 30].freeze, [30, 10, 10].freeze].freeze
     expected = RReference.evaluate(<<~R, matrix: matrix)
       ranks <- t(apply(matrix, 1, rank)) - 1
       list(ranks = ranks, centered = sweep(ranks, 1, rowMeans(ranks)))
@@ -112,6 +112,11 @@ class AlglibStatisticsTest < Test::Unit::TestCase
     assert_equal expected.fetch('ranks'), Alglib.rank_data(matrix, 2, 3)
     assert_equal expected.fetch('centered'), Alglib.rank_data_centered(matrix)
     assert_equal expected.fetch('centered'), Alglib.rank_data_centered(matrix, 2, 3)
+    assert_not_same matrix.last, Alglib.rank_data(matrix, 1, 3).last
+    assert_not_same matrix.last, Alglib.rank_data_centered(matrix, 1, 3).last
+    assert_equal [[10, 20, 30], [30, 10, 10]], matrix
+    assert_raise(ArgumentError) { Alglib.rank_data(nil) }
+    assert_raise(ArgumentError) { Alglib.rank_data_centered(nil) }
   end
 
   private

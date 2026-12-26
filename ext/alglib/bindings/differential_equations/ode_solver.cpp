@@ -3,6 +3,7 @@
 #include "diffequations.h"
 #include "support/reverse_communication.hpp"
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <utility>
 
@@ -48,8 +49,13 @@ struct OdeProtocol
         {
             throw std::invalid_argument("the derivative must return one value for each state variable");
         }
-        auto values = real_vector(derivatives);
-        std::copy_n(values.getcontent(), count, state.dy.getcontent());
+        const auto values = real_vector(derivatives);
+        const auto *first = values.getcontent();
+        if (!std::all_of(first, first + count, [](double entry) { return std::isfinite(entry); }))
+        {
+            throw std::invalid_argument("the derivative must return finite values");
+        }
+        std::copy_n(first, count, state.dy.getcontent());
     }
 };
 

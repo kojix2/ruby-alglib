@@ -98,6 +98,13 @@ class FourierAndHartleyTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.fft([1, :unused]) }
   end
 
+  def test_ruby_fft_requires_values_representable_in_native_precision
+    large = 10**400
+    assert_raise(ArgumentError) { Alglib.fft([large]) }
+    assert_raise(ArgumentError) { Alglib.fft([Complex(0, large)]) }
+    assert_complex_values [3], Alglib.fft([Rational(3, 1)])
+  end
+
   private
 
   def assert_complex_values(expected, actual)

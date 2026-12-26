@@ -64,6 +64,8 @@ module AlglibUpstreamFixes
             SYNCHRONIZATION + FOREST_ACCUMULATOR)
     correct(sources, upstream, 'optimization.cpp', quadratic_program_changes.merge(differential_evolution_changes))
     correct(sources, upstream, 'minlp.cpp', integer_program_changes)
+    correct(sources, upstream, 'integration.cpp', adaptive_quadrature_changes)
+    correct(sources, upstream, 'diffequations.cpp', ode_changes)
   end
 
   def self.correct(sources, upstream, filename, changes, prefix = '')
@@ -166,5 +168,76 @@ module AlglibUpstreamFixes
     resume = "lbl_1:\r\nlbl_9:\r\nlbl_6:\r\n    "
     counted = resume.sub("lbl_1:\r\n", "lbl_1:\r\n    repnfevinternal += subsolver->nlpsubsolver.rcommv2.querysize;\r\n")
     { resume => [counted, 1] }
+  end
+
+  def self.adaptive_quadrature_changes
+    # A nonfinite error estimate prevents the adaptive stopping condition from succeeding.
+    stop_test = 'if( ae_fp_less_eq(state->sumerr,state->eps*state->sumabs)||state->heapused>=autogk_maxsubintervals )'
+    invalid_estimate = <<~CPP.strip
+      if( !ae_isfinite(state->sumerr, _state)||!ae_isfinite(state->sumabs, _state) )
+          {
+              state->info = -8;
+              state->r = 0.0;
+              return ae_false;
+          }
+    CPP
+    # Both halves of a singular integral must propagate their subintegrator's failure.
+    count_intervals = 'state->nintervals = state->nintervals+state->internalstate.heapused;'
+    propagate_failure = <<~CPP.strip
+      if( state->internalstate.info<0 )
+          {
+              state->terminationtype = state->internalstate.info;
+              state->v = 0.0;
+              return ae_false;
+          }
+    CPP
+    request = 'state->needf = ae_true;'
+    invalid_request = <<~CPP.strip
+      if( !ae_isfinite(state->x, _state)||!ae_isfinite(state->xminusa, _state)||!ae_isfinite(state->bminusx, _state) )
+          {
+              state->terminationtype = -8;
+              state->v = 0.0;
+              return ae_false;
+          }
+    CPP
+    {
+      stop_test => ["#{invalid_estimate}\r\n    #{stop_test}", 1],
+      count_intervals => ["#{count_intervals}\r\n    #{propagate_failure}", 2],
+      request => ["#{invalid_request}\r\n    #{request}", 3]
+    }
+  end
+
+  def self.ode_changes
+    # Check each requested stage and the final error estimate before accepting the step.
+    request = 'state->needdy = ae_true;'
+    invalid_stage = <<~CPP.strip
+      if( !ae_isfinite(state->x, _state)||!isfinitevector(&state->y, n, _state) )
+          {
+              state->repterminationtype = -8;
+              return ae_false;
+          }
+    CPP
+    estimate = "lbl_10:\r\n    \r\n    /*\r\n     * estimate error"
+    invalid_candidate = <<~CPP.strip
+      if( !isfinitevector(&state->yn, n, _state)||!isfinitevector(&state->yns, n, _state) )
+          {
+              state->repterminationtype = -8;
+              return ae_false;
+          }
+    CPP
+    next_step = 'if( ae_fp_less_eq(maxgrowpow*err,state->eps) )'
+    invalid_error = <<~CPP.strip
+      if( !ae_isfinite(err, _state) )
+          {
+              state->repterminationtype = -8;
+              return ae_false;
+          }
+    CPP
+    {
+      request => ["#{invalid_stage}\r\n    #{request}", 1],
+      estimate => [estimate.sub("lbl_10:\r\n", "lbl_10:\r\n    #{invalid_candidate}\r\n"), 1],
+      next_step => ["#{invalid_error}\r\n    #{next_step}", 1],
+      'rep->nfev = 0;' => ['rep->nfev = state->repterminationtype==-8 ? state->repnfev : 0;', 1]
+    }
   end
 end

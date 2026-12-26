@@ -5,15 +5,27 @@ module Alglib
     module_function
 
     def number!(value, name, complex: false, infinite: false)
-      valid = value.is_a?(Numeric) && (complex || value.real?)
-      valid &&= value.finite? || (infinite && value.infinite?)
+      valid = if value.is_a?(Complex)
+                complex && double_value?(value.real, infinite) && double_value?(value.imag, infinite)
+              else
+                value.is_a?(Numeric) && value.real? && double_value?(value, infinite)
+              end
       unless valid
-        type = complex ? 'numbers' : 'real numbers'
-        raise ArgumentError, "#{name} must contain #{infinite ? type + ' or infinities' : 'finite ' + type}"
+        type = complex ? 'numeric components' : 'real numbers'
+        requirement = "#{type} representable as finite doubles"
+        requirement += ' or explicit infinities' if infinite
+        raise ArgumentError, "#{name} must contain #{requirement}"
       end
 
       value
     end
+
+    def double_value?(value, infinite)
+      return infinite && value.infinite? unless value.finite?
+
+      value.abs <= Float::MAX && value.to_f.finite?
+    end
+    private_class_method :double_value?
 
     def vector!(values, name, size: nil, complex: false, empty: false, infinite: false)
       unless values.is_a?(Array) && (empty || !values.empty?) && (size.nil? || values.size == size)
@@ -61,7 +73,7 @@ module Alglib
 
     def positive!(value, name)
       number!(value, name)
-      raise ArgumentError, "#{name} must be positive" unless value.positive?
+      raise ArgumentError, "#{name} must be positive at working precision" unless value.to_f.positive?
 
       value
     end

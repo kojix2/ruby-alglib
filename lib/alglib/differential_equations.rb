@@ -10,9 +10,10 @@ module Alglib
 
     Arguments.vector!(initial, 'initial state')
     Arguments.vector!(points, 'points')
+    points = points.map(&:to_f)
     intervals = points.each_cons(2)
     unless intervals.all? { |left, right| left < right } || intervals.all? { |left, right| left > right }
-      raise ArgumentError, 'points must be strictly ascending or descending'
+      raise ArgumentError, 'points must be strictly ascending or descending at working precision'
     end
 
     Arguments.positive!(tolerance, 'tolerance')
