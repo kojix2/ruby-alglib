@@ -24,6 +24,7 @@ void bind_inverse_distance_weighting(Rice::Module raw);
 void bind_kd_tree(Rice::Module raw);
 void bind_lbfgs(Rice::Module raw);
 void bind_linear_least_squares(Rice::Module raw);
+void bind_linear_regression(Rice::Module raw);
 void bind_logistic_fitting(Rice::Module raw);
 void bind_matrix_blocks(Rice::Module raw);
 void bind_matrix_generators(Rice::Module raw);

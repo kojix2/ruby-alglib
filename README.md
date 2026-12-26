@@ -303,6 +303,7 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 - `fisherlda` returns the leading discriminant direction and `fisherldan` returns the full basis as columns. Each sample row ends with its class label.
 - `filtersma`, `filterema`, and `filterlrma` update a Ruby array with the simple, exponential, or linear-regression moving average. Pass a sample count to filter only the leading entries.
 - `clusterizercreate` initializes hierarchical and k-means clustering. Supply point rows with `clusterizersetpoints` or one triangle of a distance matrix with `clusterizersetdistances`. The hierarchical report supports cuts by cluster count, distance, or correlation, and the k-means report exposes centers and point assignments.
+- `lrbuild` and its variants fit linear regression and return `[model, report]`. Each training row ends with its dependent variable. `model.call(features)` predicts a value and `lrunpack` returns the slopes followed by the intercept. The `s` variants accept observation standard deviations and the `z` variants fix the intercept at zero.
 
 #### Random Number Generation
 
