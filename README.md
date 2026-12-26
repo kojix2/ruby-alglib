@@ -76,6 +76,16 @@ For stepwise evaluation, `autogkiteration(state)` returns the first request as a
 
 The Gauss quadrature generators return `[info, nodes, weights]`. The Gauss–Kronrod generators return `[info, nodes, kronrod_weights, gauss_weights]`. The tabulated Legendre rule returns `[nodes, kronrod_weights, gauss_weights, epsilon]`.
 
+### Ordinary differential equations
+
+```ruby
+points, solution, report = Alglib.solve_ode([1.0], [0.0, 0.5, 1.0]) do |y, _x|
+  [y.first]
+end
+```
+
+Each solution row contains the state variables at the corresponding point. Both ascending and descending grids are supported. For stepwise evaluation, use `Alglib::Raw.odesolverrkck`, pass each derivative array back to `odesolveriteration`, and read the completed solution with `odesolverresults`. The report exposes the native `terminationtype` and `nfev`.
+
 ### Supported Statistical Functions
 
 #### Special Functions (from alglib_specialfunctions.h)

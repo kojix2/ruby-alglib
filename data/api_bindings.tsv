@@ -137,6 +137,10 @@ function	minlbfgssetxrep	Alglib::Raw.minlbfgssetxrep	optimization_test.rb
 function	normalcdf	Alglib::Raw.normalcdf	special_functions_test.rb
 function	normaldistribution	Alglib::Raw.normaldistribution	special_functions_test.rb
 function	normalpdf	Alglib::Raw.normalpdf	special_functions_test.rb
+function	odesolveriteration	Alglib::Raw.odesolveriteration	ode_test.rb
+function	odesolverresults	Alglib::Raw.odesolverresults	ode_test.rb
+function	odesolverrkck	Alglib::Raw.odesolverrkck,Alglib.solve_ode	ode_test.rb
+function	odesolversolve	Alglib::Raw.odesolversolve	ode_test.rb
 function	pcabuildbasis	Alglib.pca_build_basis	dataanalysis_test.rb
 function	pearsoncorr2	Alglib.pearson_corr2	statistics_test.rb
 function	pearsoncorrm	Alglib.pearson_corr_matrix,Alglib.pearson_corr_matrix_with_size	statistics_test.rb
@@ -163,3 +167,5 @@ type	autogkreport	Alglib::Raw::AutoGKReport	integration_test.rb
 type	autogkstate	Alglib::Raw::AutoGKState	integration_test.rb
 type	hqrndstate	Alglib::Raw::HQRndState	random_test.rb
 type	minlbfgsstate	Alglib::Raw::MinLBFGSState	optimization_test.rb
+type	odesolverreport	Alglib::Raw::ODESolverReport	ode_test.rb
+type	odesolverstate	Alglib::Raw::ODESolverState	ode_test.rb
