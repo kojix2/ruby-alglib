@@ -114,6 +114,12 @@ The `pspline2build` and `pspline3build` families construct curves in two or thre
 
 `parametricrdpfixed` simplifies an ordered curve and returns `[points, original_indices, sections]`. Its optional limits are the maximum number of sections and the error tolerance. The `lstfitpiecewiselinearrdp` and `lstfitpiecewiselinearrdpfixed` variants simplify a graph and return `[x, y, sections]`.
 
+### Linear least squares and logistic curve fitting
+
+`lsfitlinear` and its weighted or constrained variants take the observations and a design matrix and return `[coefficients, report]`. Each design row contains the basis functions evaluated at one observation. Constraint rows contain the coefficient multipliers followed by their required dot product.
+
+`logisticfit4` and `logisticfit5` fit four- and five-parameter logistic curves and return `[coefficients, report]`. Pass the fitted coefficients to `logisticcalc4` or `logisticcalc5` for evaluation. The `ec` and `45x` fitting methods accept optional constraints on the left and right asymptotes. Pass `nil` for an unconstrained asymptote.
+
 ### KD-tree spatial search
 
 ```ruby

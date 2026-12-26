@@ -55,16 +55,7 @@ Array simplify_parametric(Array points, ae_int_t max_sections, double tolerance,
         result.push(0);
         return result;
     }
-    if (count && !dimension)
-    {
-        const Object first(points[0]);
-        if (first.rb_type() != RUBY_T_ARRAY)
-        {
-            throw std::invalid_argument("Row 0 is not an Array");
-        }
-        dimension = Array(first).size();
-    }
-    const auto input = dimension ? real_matrix(points, n, *dimension) : real_matrix(points);
+    const auto input = real_matrix(points, count, dimension);
     real_2d_array corners;
     integer_1d_array indices;
     ae_int_t sections = 0;

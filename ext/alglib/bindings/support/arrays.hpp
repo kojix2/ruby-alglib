@@ -2,6 +2,7 @@
 
 #include <rice/rice.hpp>
 #include <rice/stl.hpp>
+#include <optional>
 #include "ap.h"
 
 namespace ruby_alglib
@@ -25,6 +26,8 @@ alglib::complex_1d_array complex_vector(const Array &values, alglib::ae_int_t le
 alglib::complex_1d_array complex_vector_slice(const Array &values, alglib::ae_int_t offset, alglib::ae_int_t length);
 alglib::real_2d_array real_matrix(const Array &values);
 alglib::real_2d_array real_matrix(const Array &values, alglib::ae_int_t rows, alglib::ae_int_t columns);
+alglib::real_2d_array real_matrix(const Array &values, std::optional<alglib::ae_int_t> rows,
+                                 std::optional<alglib::ae_int_t> columns);
 alglib::complex_2d_array complex_matrix(const Array &values);
 alglib::complex_2d_array complex_matrix(const Array &values, alglib::ae_int_t rows, alglib::ae_int_t columns);
 alglib::integer_2d_array integer_matrix(const Array &values);

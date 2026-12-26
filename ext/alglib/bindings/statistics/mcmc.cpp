@@ -125,18 +125,7 @@ Sampler create(Array initial, double standard_deviation, Length variables)
 
 Sampler create_from_population(Array population, Length variables, Length population_size)
 {
-    if (!variables && population_size && *population_size > 0 && population.size() != 0)
-    {
-        const Object first(population[0]);
-        if (first.rb_type() != RUBY_T_ARRAY)
-        {
-            throw std::invalid_argument("Row 0 is not an Array");
-        }
-        variables = Array(first).size();
-    }
-    const auto points = variables
-        ? real_matrix(population, population_size.value_or(population.size()), *variables)
-        : real_matrix(population);
+    const auto points = real_matrix(population, population_size, variables);
     mcmcstate state;
     alglib::mcmccreatefrompopulation(variables.value_or(points.cols()), points,
                                     population_size.value_or(points.rows()), state);

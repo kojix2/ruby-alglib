@@ -260,6 +260,17 @@ function	linlsqrsetprecunit	Alglib::Raw.linlsqrsetprecunit	linear_algebra/sparse
 function	linlsqrsetxrep	Alglib::Raw.linlsqrsetxrep	linear_algebra/sparse_krylov_solvers_test.rb
 function	linlsqrsolvesparse	Alglib::Raw.linlsqrsolvesparse	linear_algebra/sparse_krylov_solvers_test.rb
 function	lngamma	Alglib::Raw.lngamma	special_functions/special_functions_test.rb
+function	logisticcalc4	Alglib::Raw.logisticcalc4	interpolation/logistic_fitting_test.rb
+function	logisticcalc5	Alglib::Raw.logisticcalc5	interpolation/logistic_fitting_test.rb
+function	logisticfit4	Alglib::Raw.logisticfit4	interpolation/logistic_fitting_test.rb
+function	logisticfit45x	Alglib::Raw.logisticfit45x	interpolation/logistic_fitting_test.rb
+function	logisticfit4ec	Alglib::Raw.logisticfit4ec	interpolation/logistic_fitting_test.rb
+function	logisticfit5	Alglib::Raw.logisticfit5	interpolation/logistic_fitting_test.rb
+function	logisticfit5ec	Alglib::Raw.logisticfit5ec	interpolation/logistic_fitting_test.rb
+function	lsfitlinear	Alglib::Raw.lsfitlinear	interpolation/linear_least_squares_test.rb
+function	lsfitlinearc	Alglib::Raw.lsfitlinearc	interpolation/linear_least_squares_test.rb
+function	lsfitlinearw	Alglib::Raw.lsfitlinearw	interpolation/linear_least_squares_test.rb
+function	lsfitlinearwc	Alglib::Raw.lsfitlinearwc	interpolation/linear_least_squares_test.rb
 function	lstfitpiecewiselinearrdp	Alglib::Raw.lstfitpiecewiselinearrdp	interpolation/curve_simplification_test.rb
 function	lstfitpiecewiselinearrdpfixed	Alglib::Raw.lstfitpiecewiselinearrdpfixed	interpolation/curve_simplification_test.rb
 function	mannwhitneyutest	Alglib::Raw.mannwhitneyutest	statistics/hypothesis_testing_test.rb
@@ -672,6 +683,7 @@ type	lincgreport	Alglib::Raw::LinCGReport	linear_algebra/sparse_krylov_solvers_t
 type	lincgstate	Alglib::Raw::LinCGState	linear_algebra/sparse_krylov_solvers_test.rb
 type	linlsqrreport	Alglib::Raw::LinLSQRReport	linear_algebra/sparse_krylov_solvers_test.rb
 type	linlsqrstate	Alglib::Raw::LinLSQRState	linear_algebra/sparse_krylov_solvers_test.rb
+type	lsfitreport	Alglib::Raw::LSFitReport	interpolation/linear_least_squares_test.rb
 type	matinvreport	Alglib::Raw::MatrixInverseReport	linear_algebra/dense_matrix_test.rb
 type	mcmcreport	Alglib::Raw::MCMCReport	statistics/mcmc_test.rb
 type	mcmcstate	Alglib::Raw::MCMCState	statistics/mcmc_test.rb

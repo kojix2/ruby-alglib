@@ -193,6 +193,21 @@ alglib::real_2d_array real_matrix(const Array &values, ae_int_t rows, ae_int_t c
     return real_matrix_block(values, MatrixBlock{rows, columns, 0, 0});
 }
 
+alglib::real_2d_array real_matrix(const Array &values, std::optional<ae_int_t> rows,
+                                 std::optional<ae_int_t> columns)
+{
+    if (!rows && !columns)
+    {
+        return real_matrix(values);
+    }
+    const auto count = rows.value_or(values.size());
+    if (!columns && count > 0 && values.size() > 0)
+    {
+        columns = matrix_row(values, 0).size();
+    }
+    return real_matrix(values, count, columns.value_or(0));
+}
+
 alglib::complex_2d_array complex_matrix(const Array &values)
 {
     return read_matrix<alglib::complex_2d_array, alglib::complex>(values);
