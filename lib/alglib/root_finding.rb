@@ -3,7 +3,7 @@
 module Alglib
   # Coefficients are ordered from the constant term to the highest degree.
   def self.polynomial_roots(coefficients)
-    Arguments.vector!(coefficients, 'coefficients')
+    coefficients = Arguments.vector!(coefficients, 'coefficients')
     if coefficients.size < 2 || coefficients.last.zero?
       raise ArgumentError, 'a polynomial must have positive degree and a nonzero leading coefficient'
     end
@@ -17,10 +17,10 @@ module Alglib
     raise ArgumentError, 'a residual block is required' unless residuals
     raise ArgumentError, 'jacobian must be callable' unless jacobian.respond_to?(:call)
 
-    Arguments.vector!(initial, 'initial point')
+    initial = Arguments.vector!(initial, 'initial point')
     equations = initial.size if equations.nil?
     Arguments.integer!(equations, 'equations', min: 1)
-    Arguments.nonnegative!(tolerance, 'tolerance')
+    tolerance = Arguments.nonnegative!(tolerance, 'tolerance')
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
     evaluate = ->(point) { Arguments.vector!(residuals.call(point), 'residuals', size: equations) }
     derivatives = ->(point) { [evaluate.call(point), jacobian.call(point)] }

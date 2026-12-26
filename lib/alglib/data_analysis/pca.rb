@@ -9,7 +9,7 @@ module Alglib
       Arguments.integer!(components, 'components', min: 1)
       basis = Raw.pcatruncatedsubspacesparse(observations, components)
     else
-      Arguments.matrix!(observations, 'observations')
+      observations = Arguments.matrix!(observations, 'observations')
       if components.nil?
         basis = Raw.pcabuildbasis(observations)
       else

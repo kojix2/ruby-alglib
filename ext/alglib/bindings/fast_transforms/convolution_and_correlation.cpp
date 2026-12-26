@@ -49,6 +49,7 @@ void transform_binary_buffer(Array left, Array right, TransformBuffer<Vector> &b
     const auto b = read_vector<Vector>(right, right_size);
     buffer.size = 0;
     transform(a, left_size, b, right_size, buffer.storage, alglib::xdefault);
+    check_transform_result(buffer.storage, size);
     buffer.size = size;
 }
 

@@ -2,6 +2,8 @@
 
 Load the library with `require 'alglib'`. The `Alglib` methods assemble common numerical workflows. Pass vectors as arrays and dense matrices as rectangular arrays of rows. Methods that take a complete vector or matrix validate its dimensions.
 
+Workflow inputs are converted to native double precision once before calculation. A custom `Numeric` value can provide `to_f`. Transforms, spline evaluation, prediction, spatial search, and t-tests raise `FloatDomainError` if they produce nonfinite results from finite inputs.
+
 Solvers with reports return `[result, report]`. When no usable result is available, they return `[nil, report]`. Malformed inputs raise Ruby exceptions. Reports retain solver-specific diagnostics.
 
 Numerical overflow is reported with `terminationtype == -8` where the solver exposes a termination code. SVD and the fitted model reports for linear regression, random forests, neural networks, and scattered interpolation expose `success?`. PCA raises `FloatDomainError` if its variances or basis contain a nonfinite value.

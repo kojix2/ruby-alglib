@@ -34,6 +34,39 @@ alglib::complex read_element<alglib::complex>(VALUE value)
     return {read_element<double>(value), 0.0};
 }
 
+bool primitive_argument(VALUE value)
+{
+    if (RB_INTEGER_TYPE_P(value) || RB_FLOAT_TYPE_P(value) || NIL_P(value) || value == Qtrue || value == Qfalse)
+    {
+        return true;
+    }
+    const auto type = rb_obj_class(value);
+    return type == rb_cString || type == rb_cSymbol;
+}
+
+template <typename Element, typename Location>
+Element read_element_at(VALUE value, Location location)
+{
+    try
+    {
+        return read_element<Element>(value);
+    }
+    catch (const Rice::Exception &error)
+    {
+        const auto type = error.class_of();
+        if ((type == rb_eTypeError || type == rb_eRangeError) && primitive_argument(value))
+        {
+            throw std::invalid_argument(location() + " conversion failed");
+        }
+        // User coercion may raise or interrupt the operation. Preserve that Ruby exception.
+        throw;
+    }
+    catch (const std::invalid_argument &error)
+    {
+        throw std::invalid_argument(location() + " conversion failed: " + error.what());
+    }
+}
+
 template <typename Vector, typename Element>
 Vector read_vector(const Array &values, ae_int_t length, ae_int_t offset = 0)
 {
@@ -45,15 +78,9 @@ Vector read_vector(const Array &values, ae_int_t length, ae_int_t offset = 0)
     result.setlength(length);
     for (ae_int_t index = 0; index < length; ++index)
     {
-        try
-        {
-            result[index] = read_element<Element>(values[offset + index].value());
-        }
-        catch (const std::exception &error)
-        {
-            throw std::invalid_argument("Element " + std::to_string(offset + index)
-                                        + " conversion failed: " + error.what());
-        }
+        result[index] = read_element_at<Element>(values[offset + index].value(), [&] {
+            return "Element " + std::to_string(offset + index);
+        });
     }
     return result;
 }
@@ -96,16 +123,9 @@ Matrix read_matrix(const Array &values, std::optional<MatrixBlock> block = std::
         }
         for (ae_int_t j = 0; j < columns; ++j)
         {
-            try
-            {
-                result[i][j] = read_element<Element>(row[column_offset + j].value());
-            }
-            catch (const std::exception &error)
-            {
-                throw std::invalid_argument("Element (" + std::to_string(row_offset + i) + ","
-                                            + std::to_string(column_offset + j)
-                                            + ") conversion failed: " + error.what());
-            }
+            result[i][j] = read_element_at<Element>(row[column_offset + j].value(), [&] {
+                return "Element (" + std::to_string(row_offset + i) + "," + std::to_string(column_offset + j) + ")";
+            });
         }
     }
     return result;

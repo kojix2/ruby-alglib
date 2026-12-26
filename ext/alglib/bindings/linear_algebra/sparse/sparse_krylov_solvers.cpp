@@ -30,12 +30,13 @@ struct LinLSQRState
     alglib::linlsqrstate native;
     ae_int_t rows = 0;
     ae_int_t columns = 0;
+    bool busy = false;
     bool active = false;
     bool solved = false;
 
     void require_available() const
     {
-        if (active)
+        if (busy)
         {
             throw std::runtime_error("the LSQR solver is active");
         }
@@ -112,19 +113,28 @@ void resize_lsqr(ae_int_t rows, ae_int_t columns, LinLSQRState &state)
     state.columns = columns;
 }
 
-struct ActiveLSQRSolve
+struct LSQRSolveGuard
 {
     LinLSQRState &state;
 
-    explicit ActiveLSQRSolve(LinLSQRState &value) : state(value) { state.active = true; }
-    ~ActiveLSQRSolve() { state.active = false; }
+    explicit LSQRSolveGuard(LinLSQRState &value) : state(value)
+    {
+        state.require_available();
+        state.busy = true;
+    }
+
+    ~LSQRSolveGuard()
+    {
+        state.active = false;
+        state.busy = false;
+    }
 };
 
 void solve_lsqr(LinLSQRState &state, const sparsematrix &matrix, Array rhs)
 {
-    state.require_available();
+    // Ruby can run during number conversion and attempt to resize this state.
+    const LSQRSolveGuard guard(state);
     const auto b = real_vector(rhs, state.rows);
-    state.require_available();
     check_matrix(matrix, state.rows, state.columns);
 
     // Other Ruby threads may inspect the iteration count or request
@@ -132,7 +142,7 @@ void solve_lsqr(LinLSQRState &state, const sparsematrix &matrix, Array rhs)
     const sparsematrix snapshot(matrix);
     state.solved = false;
     state.native.c_ptr()->repiterationscount = 0;
-    const ActiveLSQRSolve active(state);
+    state.active = true;
     without_gvl([&] { alglib::linlsqrsolvesparse(state.native, snapshot, b); });
     state.solved = true;
 }

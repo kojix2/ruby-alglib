@@ -3,6 +3,13 @@
 require_relative '../test_helper'
 
 class HypothesisTestsTest < Test::Unit::TestCase
+  def test_t_test_signals_nonfinite_results_and_overflow_during_centering
+    limit = Float::MAX
+    assert_raise(FloatDomainError) { RAW.studentttest1([limit, limit, -limit], 0) }
+    assert_raise(FloatDomainError) { Alglib.t_test([limit, limit, -limit]) }
+    assert_raise(FloatDomainError) { Alglib.t_test([limit, 1, 2], [1, 2, 3], mean: -limit) }
+  end
+
   RAW = Alglib::Raw
 
   def test_parametric_hypothesis_tests_match_r

@@ -3,6 +3,11 @@
 require_relative '../test_helper'
 
 class KDTreeTest < Test::Unit::TestCase
+  def test_ruby_tree_signals_nonfinite_distances
+    tree = Alglib.kd_tree([[0, 0], [1, 1]])
+    assert_raise(FloatDomainError) { tree.nearest([Float::MAX, Float::MAX]) }
+  end
+
   RAW = Alglib::Raw
   POINTS = [[0, 0, 10], [2, 0, 20], [1, 1, 30], [5, 0, 40]].freeze
   TAGS = [100, -20, 300, 400].freeze

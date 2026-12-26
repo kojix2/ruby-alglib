@@ -9,17 +9,17 @@ module Alglib
     raise ArgumentError, 'gradient must be callable' unless gradient.nil? || gradient.respond_to?(:call)
     raise ArgumentError, 'gradient and diff_step are mutually exclusive' if gradient && !diff_step.nil?
 
-    Arguments.matrix!(features, 'features')
-    Arguments.vector!(targets, 'targets', size: features.size)
-    Arguments.vector!(initial, 'initial parameters')
-    Arguments.nonnegative!(step_tolerance, 'step_tolerance')
+    features = Arguments.matrix!(features, 'features')
+    targets = Arguments.vector!(targets, 'targets', size: features.size)
+    initial = Arguments.vector!(initial, 'initial parameters')
+    step_tolerance = Arguments.nonnegative!(step_tolerance, 'step_tolerance')
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
     if gradient
       state = Raw.lsfitcreatefg(features, targets, initial)
       evaluate_gradient = ->(parameters, point) { [model.call(parameters, point), gradient.call(parameters, point)] }
     else
       diff_step = 1e-6 if diff_step.nil?
-      Arguments.positive!(diff_step, 'diff_step')
+      diff_step = Arguments.positive!(diff_step, 'diff_step')
       state = Raw.lsfitcreatef(features, targets, initial, diff_step)
     end
     Raw.lsfitsetcond(state, step_tolerance, max_iterations)

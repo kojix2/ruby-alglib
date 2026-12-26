@@ -16,20 +16,20 @@ module Alglib
         raise ArgumentError, 'matrix must be nonempty and square'
       end
 
-      Arguments.vector!(rhs, 'right-hand side', size: matrix.rows)
+      rhs = Arguments.vector!(rhs, 'right-hand side', size: matrix.rows)
       # The default augmented solver may return a regularized solution for a singular system.
       return solver_result(*Raw.sparsesolve(matrix, rhs, SPARSE_PIVOTED_LU))
     end
 
-    Arguments.matrix!(matrix, 'matrix', complex: true)
+    matrix = Arguments.matrix!(matrix, 'matrix', complex: true)
     order = matrix.size
     raise ArgumentError, 'matrix must be square' unless matrix.first.size == order
 
     multiple = rhs.is_a?(Array) && rhs.first.is_a?(Array)
     if multiple
-      Arguments.matrix!(rhs, 'right-hand side', rows: order, complex: true)
+      rhs = Arguments.matrix!(rhs, 'right-hand side', rows: order, complex: true)
     else
-      Arguments.vector!(rhs, 'right-hand side', size: order, complex: true)
+      rhs = Arguments.vector!(rhs, 'right-hand side', size: order, complex: true)
     end
 
     complex = Arguments.complex_values?(matrix) || Arguments.complex_values?(rhs)
@@ -44,16 +44,16 @@ module Alglib
   # Return [solution, report] for a real least-squares problem with one
   # right-hand side. The report describes the null space when rank is deficient.
   def self.least_squares(matrix, rhs, threshold: 0.0)
-    Arguments.matrix!(matrix, 'matrix')
-    Arguments.vector!(rhs, 'right-hand side', size: matrix.size)
-    Arguments.in_range!(threshold, 0.0..1.0, 'threshold')
+    matrix = Arguments.matrix!(matrix, 'matrix')
+    rhs = Arguments.vector!(rhs, 'right-hand side', size: matrix.size)
+    threshold = Arguments.in_range!(threshold, 0.0..1.0, 'threshold')
     solver_result(*Raw.rmatrixsolvels(matrix, rhs, threshold))
   end
 
   # Return [decomposition, report] for a real matrix. By default, the
   # decomposition has economy-size singular vectors and stores V transposed.
   def self.svd(matrix, vectors: :economy)
-    Arguments.matrix!(matrix, 'matrix')
+    matrix = Arguments.matrix!(matrix, 'matrix')
     mode = case vectors
            when :none then 0
            when :economy then 1
@@ -66,7 +66,7 @@ module Alglib
   end
 
   def self.sparse_matrix(matrix)
-    Arguments.matrix!(matrix, 'matrix')
+    matrix = Arguments.matrix!(matrix, 'matrix')
     Raw.sparsecreatecrsfromdense(matrix)
   end
 end

@@ -104,6 +104,58 @@ class SparseKrylovSolversTest < Test::Unit::TestCase
     assert_operator report.terminationtype, :>, 0
   end
 
+  def test_lsqr_rejects_resize_during_ruby_number_conversion
+    matrix = RAW.sparsecreatecrsfromdense([[2]])
+    state = RAW.linlsqrcreate(1, 1)
+    convert = lambda do
+      assert_raise(RuntimeError) { RAW.linlsqrcreatebuf(2, 2, state) }
+      4.0
+    end
+    value = Class.new(Numeric) { define_method(:to_f) { convert.call } }.new
+    RAW.linlsqrsolvesparse(state, matrix, [value])
+    solution, report = RAW.linlsqrresults(state)
+    assert_vector [2], solution
+    assert_operator report.terminationtype, :>, 0
+  end
+
+  def test_an_interrupted_native_solve_releases_the_state_without_publishing_results
+    size = 4_000
+    matrix = RAW.sparsecreatecrs(size, size, Array.new(size, 1))
+    size.times { |i| matrix[i, i] = 10.0**(5.0 * i / size) }
+    state = RAW.linlsqrcreate(size, size)
+    zero_rhs = Array.new(size, 0.0)
+    RAW.linlsqrsolvesparse(state, matrix, zero_rhs)
+    assert_equal zero_rhs, RAW.linlsqrresults(state).first
+
+    RAW.linlsqrsetprecunit(state)
+    RAW.linlsqrsetcond(state, 0.0, 0.0, 10_000)
+    interruption = RuntimeError.new('interrupt native solve')
+    worker = Thread.new do
+      RAW.linlsqrsolvesparse(state, matrix, Array.new(size, 1.0))
+    rescue RuntimeError => error
+      error
+    end
+
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+    while worker.alive? && RAW.linlsqrpeekiterationscount(state).zero? &&
+          Process.clock_gettime(Process::CLOCK_MONOTONIC) < deadline
+      Thread.pass
+    end
+    assert_operator RAW.linlsqrpeekiterationscount(state), :>, 0
+    worker.raise(interruption)
+    RAW.linlsqrrequesttermination(state)
+    assert_same interruption, worker.value
+    assert_raise(RuntimeError) { RAW.linlsqrresults(state) }
+
+    RAW.linlsqrsolvesparse(state, matrix, zero_rhs)
+    assert_equal zero_rhs, RAW.linlsqrresults(state).first
+  ensure
+    if worker&.alive?
+      RAW.linlsqrrequesttermination(state)
+      worker.join
+    end
+  end
+
   private
 
   def assert_success(report)

@@ -6,8 +6,8 @@ module Alglib
   # P-values for a one-sample or independent two-sample t-test. With two
   # samples, mean is the hypothesized difference between their means.
   def self.t_test(sample, other = nil, mean: 0.0, equal_variance: nil)
-    Arguments.vector!(sample, 'sample')
-    Arguments.number!(mean, 'mean')
+    sample = Arguments.vector!(sample, 'sample')
+    mean = Arguments.number!(mean, 'mean')
     raise ArgumentError, 'a t-test requires at least two observations per sample' if sample.size < 2
 
     if other.nil?
@@ -15,11 +15,13 @@ module Alglib
 
       p_values = Raw.studentttest1(sample, mean)
     else
-      Arguments.vector!(other, 'other sample')
+      other = Arguments.vector!(other, 'other sample')
       raise ArgumentError, 'a t-test requires at least two observations per sample' if other.size < 2
 
       Arguments.boolean!(equal_variance, 'equal_variance') unless equal_variance.nil?
       adjusted = mean.zero? ? sample : sample.map { |value| value - mean }
+      raise FloatDomainError, 't-test centering produced a nonfinite value' unless adjusted.all?(&:finite?)
+
       p_values = equal_variance ? Raw.studentttest2(adjusted, other) : Raw.unequalvariancettest(adjusted, other)
     end
     TTestPValues.new(*p_values.values_at('bothtails', 'lefttail', 'righttail'))

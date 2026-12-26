@@ -19,6 +19,32 @@ class ArrayArgumentsTest < Test::Unit::TestCase
     end
   end
 
+  def test_a_ruby_workflow_converts_custom_numbers_once
+    calls = 0
+    value = with_conversion do
+      calls += 1
+      calls == 1 ? 2.0 : Float::INFINITY
+    end
+    solution, report = Alglib.solve_linear([[value]], [4])
+    assert_equal [2.0], solution
+    assert_equal 1, report.terminationtype
+    assert_equal 1, calls
+  end
+
+  def test_raw_vector_and_matrix_conversion_preserve_ruby_exceptions
+    error = TypeError.new('from custom numeric conversion')
+    value = with_conversion { raise error }
+    assert_same error, assert_raise(TypeError) { RAW.samplemean([1, value]) }
+    assert_same error, assert_raise(TypeError) { RAW.rmatrixdet([[value]]) }
+  end
+
+  def test_raw_conversion_unwinds_ruby_catch_and_throw
+    value = with_conversion { throw :finish_conversion, :aborted }
+    status = catch(:finish_conversion) { RAW.samplemean([1, value]) }
+    assert_equal :aborted, status
+    assert_equal 1.0, RAW.samplemean([1])
+  end
+
   def test_real_and_complex_matrix_arguments_are_rectangular
     ragged = [[1, 2], [3]]
     %i[rmatrixdet cmatrixdet].each do |method|
@@ -56,5 +82,11 @@ class ArrayArgumentsTest < Test::Unit::TestCase
     assert_equal 3.0, Alglib.sample_mean([2.0, 4.0])
     assert_not_respond_to Alglib, :ruby_array_to_real_1d_array
     assert_not_respond_to RAW, :ruby_array_to_real_1d_array
+  end
+
+  private
+
+  def with_conversion(&convert)
+    Class.new(Numeric) { define_method(:to_f) { convert.call } }.new
   end
 end

@@ -17,6 +17,7 @@ Array transform_in_place(Array values, Length length)
     const ae_int_t size = input_length(values, length);
     auto input = read_vector<Vector>(values, size);
     transform(input, size, alglib::xdefault);
+    check_transform_result(input, size);
 
     // Keep the tail outside the transform, including the original Ruby types.
     const Array transformed = to_ruby(input, size);
@@ -45,6 +46,7 @@ Array fft_real(Array values, Length length)
     const auto input = read_vector<RealVector>(values, size);
     ComplexVector result;
     alglib::fftr1d(input, result);
+    check_transform_result(result, size);
     return to_ruby(result);
 }
 
@@ -54,6 +56,7 @@ Array fft_real_inverse(Array spectrum, Length length)
     const auto input = read_vector<ComplexVector>(spectrum, size / 2 + 1);
     RealVector result;
     alglib::fftr1dinv(input, size, result);
+    check_transform_result(result, size);
     return to_ruby(result);
 }
 
@@ -63,6 +66,7 @@ void fft_real_buffer(Array values, TransformBuffer<ComplexVector> &buffer, Lengt
     const auto input = read_vector<RealVector>(values, size);
     buffer.size = 0;
     alglib::fftr1dbuf(input, buffer.storage);
+    check_transform_result(buffer.storage, size);
     buffer.size = size;
 }
 
@@ -72,6 +76,7 @@ void fft_real_inverse_buffer(Array spectrum, TransformBuffer<RealVector> &buffer
     const auto input = read_vector<ComplexVector>(spectrum, size / 2 + 1);
     buffer.size = 0;
     alglib::fftr1dinvbuf(input, size, buffer.storage);
+    check_transform_result(buffer.storage, size);
     buffer.size = size;
 }
 }

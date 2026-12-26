@@ -2,30 +2,40 @@
 
 module Alglib
   module Arguments
+    MAX_FINITE_INTEGER = Float::MAX.to_i
+    private_constant :MAX_FINITE_INTEGER
+
     module_function
 
     def number!(value, name, complex: false, infinite: false)
-      valid = if value.is_a?(Complex)
-                complex && double_value?(value.real, infinite) && double_value?(value.imag, infinite)
-              else
-                value.is_a?(Numeric) && value.real? && double_value?(value, infinite)
-              end
-      unless valid
-        type = complex ? 'numeric components' : 'real numbers'
-        requirement = "#{type} representable as finite doubles"
-        requirement += ' or explicit infinities' if infinite
-        raise ArgumentError, "#{name} must contain #{requirement}"
-      end
+      converted = if value.is_a?(Complex)
+                    complex_double(value, infinite) if complex
+                  else
+                    real_double(value, infinite)
+                  end
+      return converted unless converted.nil?
 
-      value
+      type = complex ? 'numeric components' : 'real numbers'
+      requirement = "#{type} representable as finite doubles"
+      requirement += ' or explicit infinities' if infinite
+      raise ArgumentError, "#{name} must contain #{requirement}"
     end
 
-    def double_value?(value, infinite)
-      return infinite && value.infinite? unless value.finite?
+    def real_double(value, infinite)
+      return unless value.is_a?(Numeric) && value.real?
+      return if (value.is_a?(Integer) || value.is_a?(Rational)) && value.abs > MAX_FINITE_INTEGER
 
-      value.abs <= Float::MAX && value.to_f.finite?
+      converted = value.is_a?(Rational) ? value.to_f : Float(value)
+      converted if converted.finite? || (infinite && converted.infinite? && value.infinite?)
     end
-    private_class_method :double_value?
+    private_class_method :real_double
+
+    def complex_double(value, infinite)
+      real = real_double(value.real, infinite)
+      imaginary = real_double(value.imag, infinite)
+      Complex(real, imaginary) if real && imaginary
+    end
+    private_class_method :complex_double
 
     def vector!(values, name, size: nil, complex: false, empty: false, infinite: false)
       unless values.is_a?(Array) && (empty || !values.empty?) && (size.nil? || values.size == size)
@@ -33,8 +43,7 @@ module Alglib
         raise ArgumentError, "#{name} must be #{requirement}"
       end
 
-      values.each { |value| number!(value, name, complex: complex, infinite: infinite) }
-      values
+      values.map { |value| number!(value, name, complex: complex, infinite: infinite) }
     end
 
     def matrix!(values, name, rows: nil, columns: nil, complex: false)
@@ -46,8 +55,7 @@ module Alglib
       width = columns || values.first.size
       raise ArgumentError, "#{name} must have at least one column" if width.zero?
 
-      values.each { |row| vector!(row, "#{name} rows", size: width, complex: complex) }
-      values
+      values.map { |row| vector!(row, "#{name} rows", size: width, complex: complex) }
     end
 
     def boolean!(value, name)
@@ -65,15 +73,15 @@ module Alglib
     end
 
     def in_range!(value, range, name)
-      number!(value, name)
+      value = number!(value, name)
       raise ArgumentError, "#{name} must be in #{range}" unless range.cover?(value)
 
       value
     end
 
     def positive!(value, name)
-      number!(value, name)
-      raise ArgumentError, "#{name} must be positive at working precision" unless value.to_f.positive?
+      value = number!(value, name)
+      raise ArgumentError, "#{name} must be positive at working precision" unless value.positive?
 
       value
     end

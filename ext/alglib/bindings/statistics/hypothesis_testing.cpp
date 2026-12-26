@@ -1,6 +1,7 @@
 #include "bindings.hpp"
 #include "support/arrays.hpp"
 #include "statistics.h"
+#include <cmath>
 #include <optional>
 
 namespace ruby_alglib
@@ -21,9 +22,13 @@ ae_int_t length(const Array &input, Length n)
 template <typename Func, typename... Args>
 Hash perform_test(Func test, const Args &...args)
 {
-    Hash result;
     double bothtails, lefttail, righttail;
     test(args..., bothtails, lefttail, righttail, alglib::xdefault);
+    if (!std::isfinite(bothtails) || !std::isfinite(lefttail) || !std::isfinite(righttail))
+    {
+        throw Rice::Exception(rb_eFloatDomainError, "hypothesis test produced a nonfinite p-value");
+    }
+    Hash result;
     result["bothtails"] = bothtails;
     result["lefttail"] = lefttail;
     result["righttail"] = righttail;
@@ -64,6 +69,10 @@ double jarque_bera(Array values, Length n)
     const auto input = real_vector(values, size);
     double p = 0;
     alglib::jarqueberatest(input, size, p);
+    if (!std::isfinite(p))
+    {
+        throw Rice::Exception(rb_eFloatDomainError, "Jarque-Bera test produced a nonfinite p-value");
+    }
     return p;
 }
 }

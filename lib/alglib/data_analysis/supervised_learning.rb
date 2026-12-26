@@ -15,9 +15,13 @@ module Alglib
     # A classifier returns probabilities in classes order. A regressor
     # returns the predicted scalar.
     def call(features)
-      Arguments.vector!(features, 'features', size: @features)
+      features = Arguments.vector!(features, 'features', size: @features)
       result = @model.call(features)
-      classes.nil? && result.is_a?(Array) ? result.first : result
+      result = result.first if classes.nil? && result.is_a?(Array)
+      finite = result.is_a?(Array) ? result.all?(&:finite?) : result.finite?
+      raise FloatDomainError, 'prediction produced a nonfinite value' unless finite
+
+      result
     end
 
     def predict(features)
@@ -42,14 +46,14 @@ module Alglib
     Arguments.boolean!(intercept, 'intercept')
     samples = regression_samples(features, targets)
     model, report = intercept ? Raw.lrbuild(samples) : Raw.lrbuildz(samples)
-    [model && LinearRegression.new(model, features.first.size), report]
+    [model && LinearRegression.new(model, samples.first.size - 1), report]
   end
 
   def self.fit_logistic_regression(features, labels)
     samples, classes = classification_samples(features, labels)
     status, model, details = Raw.mnltrainh(samples, classes.size)
     report = LogisticRegressionReport.new(status, details)
-    [model && Predictor.new(model, features.first.size, classes: classes), report]
+    [model && Predictor.new(model, samples.first.size - 1, classes: classes), report]
   end
 
   def self.fit_random_forest(features, targets, task: :regression, trees: 100, seed: nil)
@@ -59,7 +63,7 @@ module Alglib
     Raw.dfbuildersetseed(builder, Seeds.native(seed))
     Raw.dfbuildersetdataset(builder, samples, classes ? classes.size : 1)
     model, report = Raw.dfbuilderbuildrandomforest(builder, trees)
-    [model && Predictor.new(model, features.first.size, classes: classes), report]
+    [model && Predictor.new(model, samples.first.size - 1, classes: classes), report]
   end
 
   # Supports one regression output or a classification target, with up
@@ -73,9 +77,9 @@ module Alglib
 
     hidden.each { |size| Arguments.integer!(size, 'hidden layer size', min: 1) }
     Arguments.integer!(restarts, 'restarts', min: 0)
-    Arguments.nonnegative!(step_tolerance, 'step_tolerance')
+    step_tolerance = Arguments.nonnegative!(step_tolerance, 'step_tolerance')
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
-    inputs = features.first.size
+    inputs = samples.first.size - 1
     outputs = classes ? classes.size : 1
     trainer = classes ? Raw.mlpcreatetrainercls(inputs, outputs) : Raw.mlpcreatetrainer(inputs, outputs)
     create = classes ? "mlpcreatec#{hidden.size}" : "mlpcreate#{hidden.size}"
@@ -96,14 +100,14 @@ module Alglib
   private_class_method :training_samples
 
   def self.regression_samples(features, targets)
-    Arguments.matrix!(features, 'features')
-    Arguments.vector!(targets, 'targets', size: features.size)
+    features = Arguments.matrix!(features, 'features')
+    targets = Arguments.vector!(targets, 'targets', size: features.size)
     features.zip(targets).map { |row, target| [*row, target] }
   end
   private_class_method :regression_samples
 
   def self.classification_samples(features, labels)
-    Arguments.matrix!(features, 'features')
+    features = Arguments.matrix!(features, 'features')
     unless labels.is_a?(Array) && labels.size == features.size && labels.none?(&:nil?)
       raise ArgumentError, 'labels must provide one class per feature row'
     end

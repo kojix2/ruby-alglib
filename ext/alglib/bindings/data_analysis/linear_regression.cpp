@@ -139,7 +139,12 @@ Array unpack(const LinearModel &model)
 
 double process(const LinearModel &model, Array features)
 {
-    return alglib::lrprocess(model.native, real_vector(features, model.variables));
+    const double value = alglib::lrprocess(model.native, real_vector(features, model.variables));
+    if (!std::isfinite(value))
+    {
+        throw Rice::Exception(rb_eFloatDomainError, "linear regression produced a nonfinite prediction");
+    }
+    return value;
 }
 
 template <auto function>

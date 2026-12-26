@@ -28,7 +28,7 @@ module Alglib
   end
 
   def self.clusterizer(points, clusters)
-    Arguments.matrix!(points, 'points')
+    points = Arguments.matrix!(points, 'points')
     Arguments.integer!(clusters, 'clusters', min: 1)
     raise ArgumentError, 'clusters cannot exceed the number of points' if clusters > points.size
 

@@ -7,7 +7,7 @@ module Alglib
     private_constant :NORMS
 
     def initialize(points, tags: nil, distance: :euclidean)
-      Arguments.matrix!(points, 'points')
+      points = Arguments.matrix!(points, 'points')
       @dimension = points.first.size
       norm = NORMS.fetch(distance) { raise ArgumentError, 'unknown distance metric' }
       indices = (0...points.size).to_a
@@ -25,19 +25,21 @@ module Alglib
     end
 
     def within_radius(point, radius:)
-      Arguments.positive!(radius, 'radius')
+      radius = Arguments.positive!(radius, 'radius')
       query(point, :kdtreetsqueryrnn, radius)
     end
 
     private
 
     def query(point, operation, limit)
-      Arguments.vector!(point, 'query point', size: @dimension)
+      point = Arguments.vector!(point, 'query point', size: @dimension)
       buffer = Raw.kdtreecreaterequestbuffer(@tree)
       return [] if Raw.public_send(operation, @tree, buffer, point, limit).zero?
 
       points = Raw.kdtreetsqueryresultsx(@tree, buffer)
       distances = Raw.kdtreetsqueryresultsdistances(@tree, buffer)
+      raise FloatDomainError, 'spatial search produced a nonfinite distance' unless distances.all?(&:finite?)
+
       indices = Raw.kdtreetsqueryresultstags(@tree, buffer)
       points.zip(distances, indices).map { |coordinates, distance, index| Neighbor.new(coordinates, distance, @tags.fetch(index)) }
     end

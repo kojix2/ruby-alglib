@@ -1,6 +1,6 @@
 #pragma once
 
-#include "support/arrays.hpp"
+#include "support/numerical_results.hpp"
 #include <type_traits>
 
 namespace ruby_alglib::fast_transforms
@@ -9,6 +9,22 @@ using alglib::ae_int_t;
 using RealVector = alglib::real_1d_array;
 using ComplexVector = alglib::complex_1d_array;
 using Length = std::optional<ae_int_t>;
+
+template <typename Vector>
+void check_transform_result(const Vector &values, ae_int_t size)
+{
+    if (size > values.length())
+    {
+        throw std::runtime_error("transform returned less data than expected");
+    }
+    for (ae_int_t i = 0; i < size; ++i)
+    {
+        if (!finite_number(values[i]))
+        {
+            throw Rice::Exception(rb_eFloatDomainError, "transform produced a nonfinite value");
+        }
+    }
+}
 
 template <typename Vector>
 Vector read_vector(Array values, ae_int_t length)

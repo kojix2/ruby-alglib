@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include <cmath>
 #include "interpolation.h"
 #include "interpolation/inputs.hpp"
 #include <array>
@@ -65,7 +66,15 @@ Spline cubic(Array x, Array y, Length n, ae_int_t lt, double lv, ae_int_t rt, do
 {
     const auto grid = read_grid(x, y, n);
     Spline result;
-    alglib::spline1dbuildcubic(grid.x, grid.y, grid.size, lt, lv, rt, rv, result.native);
+    try
+    {
+        alglib::spline1dbuildcubic(grid.x, grid.y, grid.size, lt, lv, rt, rv, result.native);
+    }
+    catch (const alglib::ap_error &error)
+    {
+        if (error.msg != "Spline1DBuildHermite: D contains infinite or NAN values!") throw;
+        throw Rice::Exception(rb_eFloatDomainError, "cubic spline construction produced a nonfinite derivative");
+    }
     result.initialized = true;
     return result;
 }
@@ -150,7 +159,12 @@ Array convert_grid(Array x, Array y, Array target, Length n, Length n2, ae_int_t
 
 double evaluate(const Spline &spline, double x)
 {
-    return alglib::spline1dcalc(spline.value(), x);
+    const double value = alglib::spline1dcalc(spline.value(), x);
+    if (std::isfinite(x) && !std::isfinite(value))
+    {
+        throw Rice::Exception(rb_eFloatDomainError, "spline evaluation produced a nonfinite value");
+    }
+    return value;
 }
 
 double integral(const Spline &spline, double x)

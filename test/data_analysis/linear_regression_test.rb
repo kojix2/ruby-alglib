@@ -96,6 +96,13 @@ class LinearRegressionTest < Test::Unit::TestCase
     end
   end
 
+  def test_prediction_signals_overflow_after_successful_training
+    model, report = Alglib.fit_linear_regression([[0], [1], [2], [3]], [0, 2, 4, 6])
+    assert_true report.success?
+    assert_in_delta 8, model.predict([4]), 1e-10
+    assert_raise(FloatDomainError) { model.predict([Float::MAX]) }
+  end
+
   private
 
   def assert_coefficients(expected, actual)

@@ -105,6 +105,23 @@ class FourierAndHartleyTest < Test::Unit::TestCase
     assert_complex_values [3], Alglib.fft([Rational(3, 1)])
   end
 
+  def test_nonfinite_transforms_raise_without_publishing_output
+    limit = Float::MAX
+    original = [Complex(limit), Complex(limit), :tail]
+    values = original.dup
+    assert_raise(FloatDomainError) { RAW.fftc1d(values, 2) }
+    assert_equal original, values
+    assert_raise(FloatDomainError) { Alglib.fft([limit, limit]) }
+    assert_raise(FloatDomainError) { Alglib.hartley_transform([limit, limit]) }
+
+    buffer = RAW::ComplexTransformBuffer.new
+    RAW.fftr1dbuf([1, 1], buffer)
+    assert_raise(FloatDomainError) { RAW.fftr1dbuf([limit, limit], buffer) }
+    assert_empty buffer.to_a
+    RAW.fftr1dbuf([1, 1], buffer)
+    assert_complex_values [2, 0], buffer.to_a
+  end
+
   private
 
   def assert_complex_values(expected, actual)

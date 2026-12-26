@@ -3,7 +3,7 @@
 module Alglib
   # Minimize cost dot x. Box bounds and bounds on matrix*x are optional.
   def self.linear_program(cost, lower: nil, upper: nil, constraints: nil)
-    Arguments.vector!(cost, 'cost')
+    cost = Arguments.vector!(cost, 'cost')
     boxes = OptimizationBounds.normalize(lower, upper, cost.size)
     linear = program_constraints(constraints, cost.size)
 
@@ -17,12 +17,12 @@ module Alglib
 
   # Minimize 1/2 x^T quadratic x + linear dot x.
   def self.quadratic_program(quadratic, linear: nil, lower: nil, upper: nil, constraints: nil)
-    Arguments.matrix!(quadratic, 'quadratic term')
+    quadratic = Arguments.matrix!(quadratic, 'quadratic term')
     size = quadratic.size
     unless quadratic.first.size == size && quadratic == quadratic.transpose
       raise ArgumentError, 'quadratic term must be a symmetric square matrix'
     end
-    Arguments.vector!(linear, 'linear term', size: size) unless linear.nil?
+    linear = Arguments.vector!(linear, 'linear term', size: size) unless linear.nil?
     boxes = OptimizationBounds.normalize(lower, upper, size)
     linear_constraints = program_constraints(constraints, size)
 

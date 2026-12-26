@@ -133,6 +133,13 @@ class SplineTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.spline(x, y, method: :unknown) }
   end
 
+  def test_ruby_spline_signals_overflow_in_construction_and_evaluation
+    limit = Float::MAX
+    assert_raise(FloatDomainError) { Alglib.spline([0, 1], [limit, -limit]) }
+    model = Alglib.spline([0, 1], [0, 2], method: :linear)
+    assert_raise(FloatDomainError) { model.call(limit) }
+  end
+
   private
 
   def assert_fit(result)

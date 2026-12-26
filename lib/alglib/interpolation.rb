@@ -11,18 +11,21 @@ module Alglib
     end
 
     def call(point)
-      Arguments.vector!(point, 'point', size: @dimensions)
-      @model.call(point).first
+      point = Arguments.vector!(point, 'point', size: @dimensions)
+      value = @model.call(point).first
+      raise FloatDomainError, 'interpolation produced a nonfinite value' unless value.finite?
+
+      value
     end
   end
 
   # A callable interpolant. Cubic splines use natural boundary conditions.
   def self.spline(x, y, method: :cubic)
-    Arguments.vector!(x, 'x coordinates')
+    x = Arguments.vector!(x, 'x coordinates')
     raise ArgumentError, 'a spline requires at least two points' if x.size < 2
 
     # ALGLIB checks whether the sorted knots stay distinct after normalization to [1, 2].
-    sorted = x.map(&:to_f).sort
+    sorted = x.sort
     origin = sorted.first
     span = sorted.last - origin
     unless span.finite? && span.positive? &&
@@ -30,7 +33,7 @@ module Alglib
       raise ArgumentError, 'x coordinates must be distinct at working precision'
     end
 
-    Arguments.vector!(y, 'y coordinates', size: x.size)
+    y = Arguments.vector!(y, 'y coordinates', size: x.size)
     case method
     when :linear then Raw.spline1dbuildlinear(x, y)
     when :cubic
@@ -42,9 +45,9 @@ module Alglib
 
   # Return [callable model, report] for scalar inverse-distance weighting.
   def self.interpolate_scattered(points, values, power: 2.0)
-    Arguments.matrix!(points, 'points')
-    Arguments.vector!(values, 'values', size: points.size)
-    Arguments.positive!(power, 'power')
+    points = Arguments.matrix!(points, 'points')
+    values = Arguments.vector!(values, 'values', size: points.size)
+    power = Arguments.positive!(power, 'power')
     samples = points.zip(values).map { |point, value| [*point, value] }
     builder = Raw.idwbuildercreate(points.first.size)
     Raw.idwbuildersetalgotextbookshepard(builder, power)

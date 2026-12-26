@@ -3,6 +3,11 @@
 require_relative '../test_helper'
 
 class ConvolutionAndCorrelationTest < Test::Unit::TestCase
+  def test_binary_transforms_raise_on_overflow
+    assert_raise(FloatDomainError) { Alglib.convolve([Float::MAX], [2]) }
+    assert_raise(FloatDomainError) { Alglib.correlate([Float::MAX], [2]) }
+  end
+
   RAW = Alglib::Raw
 
   def test_real_and_complex_convolutions_and_their_inverses
