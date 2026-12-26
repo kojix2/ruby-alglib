@@ -10,7 +10,7 @@ namespace
 using namespace neural_network;
 using alglib::real_1d_array;
 using alglib::real_2d_array;
-using alglib::sparsematrix;
+using SparseSamples = const alglib::sparsematrix &;
 
 Array gradient_result(double loss, const real_1d_array &values)
 {
@@ -32,46 +32,24 @@ Array sample_gradient(multilayerperceptron &network, Array features, Array targe
     return gradient_result(loss, gradient);
 }
 
-template <auto differentiate>
-Array dense_gradient(multilayerperceptron &network, Array samples, Length count)
+template <typename Samples, auto differentiate>
+Array batch_gradient(multilayerperceptron &network, Samples samples, Length count)
 {
-    const auto n = count.value_or(samples.size());
-    const auto data = checked_samples(shape_of(network), samples, n);
+    const auto [data, rows] = read_dataset(shape_of(network), samples, count);
     double loss;
     real_1d_array gradient;
-    differentiate(network, data, n, loss, gradient, alglib::xdefault);
+    differentiate(network, data, rows, loss, gradient, alglib::xdefault);
     return gradient_result(loss, gradient);
 }
 
-Array sparse_gradient(multilayerperceptron &network, const sparsematrix &samples, Length count)
+template <typename Samples, auto differentiate>
+Array subset_gradient(multilayerperceptron &network, Samples samples, std::optional<Array> indices, Length count)
 {
-    const auto n = count.value_or(alglib::sparsegetnrows(samples));
-    check_sparse(shape_of(network), samples, n);
+    const auto [data, rows] = read_dataset(shape_of(network), samples, count);
+    const auto subset = read_subset(indices, rows);
     double loss;
     real_1d_array gradient;
-    alglib::mlpgradbatchsparse(network, samples, n, loss, gradient);
-    return gradient_result(loss, gradient);
-}
-
-Array dense_subset_gradient(multilayerperceptron &network, Array samples, std::optional<Array> indices, Length count)
-{
-    const auto n = count.value_or(samples.size());
-    const auto data = checked_samples(shape_of(network), samples, n);
-    const auto subset = read_subset(indices, n);
-    double loss;
-    real_1d_array gradient;
-    alglib::mlpgradbatchsubset(network, data, n, subset.indices, subset.count, loss, gradient);
-    return gradient_result(loss, gradient);
-}
-
-Array sparse_subset_gradient(multilayerperceptron &network, const sparsematrix &samples, std::optional<Array> indices, Length count)
-{
-    const auto n = count.value_or(alglib::sparsegetnrows(samples));
-    check_sparse(shape_of(network), samples, n);
-    const auto subset = read_subset(indices, n);
-    double loss;
-    real_1d_array gradient;
-    alglib::mlpgradbatchsparsesubset(network, samples, n, subset.indices, subset.count, loss, gradient);
+    differentiate(network, data, rows, subset.indices, subset.count, loss, gradient, alglib::xdefault);
     return gradient_result(loss, gradient);
 }
 
@@ -83,14 +61,13 @@ Array hessian(multilayerperceptron &network, Array samples, Length count)
     {
         throw std::range_error("neural network Hessian exceeds native storage");
     }
-    const auto n = count.value_or(samples.size());
-    const auto data = checked_samples(shape_of(network), samples, n);
+    const auto [data, rows] = read_dataset(shape_of(network), samples, count);
     double loss;
     real_1d_array gradient;
     real_2d_array hessian;
     gradient.setlength(weights);
     hessian.setlength(weights, weights);
-    differentiate(network, data, n, loss, gradient, hessian, alglib::xdefault);
+    differentiate(network, data, rows, loss, gradient, hessian, alglib::xdefault);
     auto result = gradient_result(loss, gradient);
     result.push(to_ruby(hessian));
     return result;
@@ -104,11 +81,11 @@ void bind_neural_network_derivatives(Module raw)
     const auto indices = Arg("indices") = std::optional<Array>{};
     raw.define_module_function("mlpgrad", &sample_gradient<alglib::mlpgrad>, network, features, targets)
        .define_module_function("mlpgradn", &sample_gradient<alglib::mlpgradn>, network, features, targets)
-       .define_module_function("mlpgradbatch", &dense_gradient<alglib::mlpgradbatch>, network, samples, n)
-       .define_module_function("mlpgradnbatch", &dense_gradient<alglib::mlpgradnbatch>, network, samples, n)
-       .define_module_function("mlpgradbatchsparse", &sparse_gradient, network, samples, n)
-       .define_module_function("mlpgradbatchsubset", &dense_subset_gradient, network, samples, indices, n)
-       .define_module_function("mlpgradbatchsparsesubset", &sparse_subset_gradient, network, samples, indices, n)
+       .define_module_function("mlpgradbatch", &batch_gradient<Array, alglib::mlpgradbatch>, network, samples, n)
+       .define_module_function("mlpgradnbatch", &batch_gradient<Array, alglib::mlpgradnbatch>, network, samples, n)
+       .define_module_function("mlpgradbatchsparse", &batch_gradient<SparseSamples, alglib::mlpgradbatchsparse>, network, samples, n)
+       .define_module_function("mlpgradbatchsubset", &subset_gradient<Array, alglib::mlpgradbatchsubset>, network, samples, indices, n)
+       .define_module_function("mlpgradbatchsparsesubset", &subset_gradient<SparseSamples, alglib::mlpgradbatchsparsesubset>, network, samples, indices, n)
        .define_module_function("mlphessianbatch", &hessian<alglib::mlphessianbatch>, network, samples, n)
        .define_module_function("mlphessiannbatch", &hessian<alglib::mlphessiannbatch>, network, samples, n);
 }

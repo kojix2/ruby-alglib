@@ -9,59 +9,30 @@ namespace
 {
 using namespace neural_network;
 using alglib::modelerrors;
-using alglib::sparsematrix;
+using SparseSamples = const alglib::sparsematrix &;
 
-template <auto measure>
-auto dense_error(multilayerperceptron &network, Array samples, Length count)
+template <typename Samples, auto measure>
+auto error(multilayerperceptron &network, Samples samples, Length count)
 {
-    const auto n = count.value_or(samples.size());
-    const auto data = checked_samples(shape_of(network), samples, n);
-    return measure(network, data, n, alglib::xdefault);
+    const auto [data, rows] = read_dataset(shape_of(network), samples, count);
+    return measure(network, data, rows, alglib::xdefault);
 }
 
-template <auto measure>
-double sparse_error(multilayerperceptron &network, const sparsematrix &samples, Length count)
+template <typename Samples, auto measure>
+double subset_error(multilayerperceptron &network, Samples samples, std::optional<Array> indices, Length count)
 {
-    const auto n = count.value_or(alglib::sparsegetnrows(samples));
-    check_sparse(shape_of(network), samples, n);
-    return measure(network, samples, n, alglib::xdefault);
+    const auto [data, rows] = read_dataset(shape_of(network), samples, count);
+    const auto subset = read_subset(indices, rows);
+    return measure(network, data, rows, subset.indices, subset.count, alglib::xdefault);
 }
 
-template <auto measure>
-double dense_subset_error(multilayerperceptron &network, Array samples, std::optional<Array> indices, Length count)
+template <typename Samples, auto measure>
+modelerrors all_errors(multilayerperceptron &network, Samples samples, std::optional<Array> indices, Length count)
 {
-    const auto n = count.value_or(samples.size());
-    const auto data = checked_samples(shape_of(network), samples, n);
-    const auto subset = read_subset(indices, n);
-    return measure(network, data, n, subset.indices, subset.count, alglib::xdefault);
-}
-
-template <auto measure>
-double sparse_subset_error(multilayerperceptron &network, const sparsematrix &samples, std::optional<Array> indices, Length count)
-{
-    const auto n = count.value_or(alglib::sparsegetnrows(samples));
-    check_sparse(shape_of(network), samples, n);
-    const auto subset = read_subset(indices, n);
-    return measure(network, samples, n, subset.indices, subset.count, alglib::xdefault);
-}
-
-modelerrors all_errors(multilayerperceptron &network, Array samples, std::optional<Array> indices, Length count)
-{
-    const auto n = count.value_or(samples.size());
-    const auto data = checked_samples(shape_of(network), samples, n);
-    const auto subset = read_subset(indices, n);
+    const auto [data, rows] = read_dataset(shape_of(network), samples, count);
+    const auto subset = read_subset(indices, rows);
     modelerrors report;
-    alglib::mlpallerrorssubset(network, data, n, subset.indices, subset.count, report);
-    return report;
-}
-
-modelerrors all_sparse_errors(multilayerperceptron &network, const sparsematrix &samples, std::optional<Array> indices, Length count)
-{
-    const auto n = count.value_or(alglib::sparsegetnrows(samples));
-    check_sparse(shape_of(network), samples, n);
-    const auto subset = read_subset(indices, n);
-    modelerrors report;
-    alglib::mlpallerrorssparsesubset(network, samples, n, subset.indices, subset.count, report);
+    measure(network, data, rows, subset.indices, subset.count, report, alglib::xdefault);
     return report;
 }
 }
@@ -78,23 +49,23 @@ void bind_neural_network_errors(Module raw)
     const Arg network("network"), samples("samples");
     const auto n = Arg("n") = Length{};
     const auto indices = Arg("indices") = std::optional<Array>{};
-    raw.define_module_function("mlperror", &dense_error<alglib::mlperror>, network, samples, n)
-       .define_module_function("mlperrorsparse", &sparse_error<alglib::mlperrorsparse>, network, samples, n)
-       .define_module_function("mlperrorn", &dense_error<alglib::mlperrorn>, network, samples, n)
-       .define_module_function("mlpclserror", &dense_error<alglib::mlpclserror>, network, samples, n)
-       .define_module_function("mlprelclserror", &dense_error<alglib::mlprelclserror>, network, samples, n)
-       .define_module_function("mlprelclserrorsparse", &sparse_error<alglib::mlprelclserrorsparse>, network, samples, n)
-       .define_module_function("mlpavgce", &dense_error<alglib::mlpavgce>, network, samples, n)
-       .define_module_function("mlpavgcesparse", &sparse_error<alglib::mlpavgcesparse>, network, samples, n)
-       .define_module_function("mlprmserror", &dense_error<alglib::mlprmserror>, network, samples, n)
-       .define_module_function("mlprmserrorsparse", &sparse_error<alglib::mlprmserrorsparse>, network, samples, n)
-       .define_module_function("mlpavgerror", &dense_error<alglib::mlpavgerror>, network, samples, n)
-       .define_module_function("mlpavgerrorsparse", &sparse_error<alglib::mlpavgerrorsparse>, network, samples, n)
-       .define_module_function("mlpavgrelerror", &dense_error<alglib::mlpavgrelerror>, network, samples, n)
-       .define_module_function("mlpavgrelerrorsparse", &sparse_error<alglib::mlpavgrelerrorsparse>, network, samples, n)
-       .define_module_function("mlperrorsubset", &dense_subset_error<alglib::mlperrorsubset>, network, samples, indices, n)
-       .define_module_function("mlperrorsparsesubset", &sparse_subset_error<alglib::mlperrorsparsesubset>, network, samples, indices, n)
-       .define_module_function("mlpallerrorssubset", &all_errors, network, samples, indices, n)
-       .define_module_function("mlpallerrorssparsesubset", &all_sparse_errors, network, samples, indices, n);
+    raw.define_module_function("mlperror", &error<Array, alglib::mlperror>, network, samples, n)
+       .define_module_function("mlperrorsparse", &error<SparseSamples, alglib::mlperrorsparse>, network, samples, n)
+       .define_module_function("mlperrorn", &error<Array, alglib::mlperrorn>, network, samples, n)
+       .define_module_function("mlpclserror", &error<Array, alglib::mlpclserror>, network, samples, n)
+       .define_module_function("mlprelclserror", &error<Array, alglib::mlprelclserror>, network, samples, n)
+       .define_module_function("mlprelclserrorsparse", &error<SparseSamples, alglib::mlprelclserrorsparse>, network, samples, n)
+       .define_module_function("mlpavgce", &error<Array, alglib::mlpavgce>, network, samples, n)
+       .define_module_function("mlpavgcesparse", &error<SparseSamples, alglib::mlpavgcesparse>, network, samples, n)
+       .define_module_function("mlprmserror", &error<Array, alglib::mlprmserror>, network, samples, n)
+       .define_module_function("mlprmserrorsparse", &error<SparseSamples, alglib::mlprmserrorsparse>, network, samples, n)
+       .define_module_function("mlpavgerror", &error<Array, alglib::mlpavgerror>, network, samples, n)
+       .define_module_function("mlpavgerrorsparse", &error<SparseSamples, alglib::mlpavgerrorsparse>, network, samples, n)
+       .define_module_function("mlpavgrelerror", &error<Array, alglib::mlpavgrelerror>, network, samples, n)
+       .define_module_function("mlpavgrelerrorsparse", &error<SparseSamples, alglib::mlpavgrelerrorsparse>, network, samples, n)
+       .define_module_function("mlperrorsubset", &subset_error<Array, alglib::mlperrorsubset>, network, samples, indices, n)
+       .define_module_function("mlperrorsparsesubset", &subset_error<SparseSamples, alglib::mlperrorsparsesubset>, network, samples, indices, n)
+       .define_module_function("mlpallerrorssubset", &all_errors<Array, alglib::mlpallerrorssubset>, network, samples, indices, n)
+       .define_module_function("mlpallerrorssparsesubset", &all_errors<SparseSamples, alglib::mlpallerrorssparsesubset>, network, samples, indices, n);
 }
 }

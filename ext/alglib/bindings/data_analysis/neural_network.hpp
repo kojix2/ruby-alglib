@@ -29,7 +29,16 @@ alglib::real_2d_array read_samples(const Shape &shape, Rice::Array samples, ae_i
 bool has_valid_labels(const Shape &shape, const alglib::real_2d_array &samples);
 void check_labels(const Shape &shape, const alglib::real_2d_array &samples);
 alglib::real_2d_array checked_samples(const Shape &shape, Rice::Array samples, ae_int_t rows);
-void check_sparse(const Shape &shape, const alglib::sparsematrix &samples, ae_int_t rows);
+
+template <typename Matrix>
+struct Dataset
+{
+    Matrix values;
+    ae_int_t rows;
+};
+
+Dataset<alglib::real_2d_array> read_dataset(const Shape &shape, Rice::Array samples, Length count);
+Dataset<const alglib::sparsematrix &> read_dataset(const Shape &shape, const alglib::sparsematrix &samples, Length count);
 
 struct SampleSubset
 {

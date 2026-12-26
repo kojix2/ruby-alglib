@@ -99,9 +99,17 @@ alglib::real_2d_array checked_samples(const Shape &shape, Rice::Array samples, a
     return data;
 }
 
-void check_sparse(const Shape &shape, const alglib::sparsematrix &samples, ae_int_t rows)
+Dataset<alglib::real_2d_array> read_dataset(const Shape &shape, Rice::Array samples, Length count)
 {
-    if (!alglib::sparseiscrs(samples) || rows < 0 || rows > alglib::sparsegetnrows(samples) ||
+    const auto rows = count.value_or(samples.size());
+    return {checked_samples(shape, samples, rows), rows};
+}
+
+Dataset<const alglib::sparsematrix &> read_dataset(const Shape &shape, const alglib::sparsematrix &samples, Length count)
+{
+    const auto available = alglib::sparsegetnrows(samples);
+    const auto rows = count.value_or(available);
+    if (!alglib::sparseiscrs(samples) || rows < 0 || rows > available ||
         alglib::sparsegetncols(samples) < shape.columns())
     {
         throw std::invalid_argument("neural network data must be an initialized CRS matrix of the requested size");
@@ -124,6 +132,7 @@ void check_sparse(const Shape &shape, const alglib::sparsematrix &samples, ae_in
             }
         }
     }
+    return {samples, rows};
 }
 
 SampleSubset read_subset(std::optional<Rice::Array> indices, ae_int_t rows)

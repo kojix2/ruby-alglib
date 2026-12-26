@@ -48,19 +48,11 @@ Shape shape_of(const Trainer &trainer)
     return {state.nin, state.nout, !state.rcpar};
 }
 
-void set_dataset(Trainer &trainer, Array samples, Length count)
+template <typename Samples, auto set>
+void set_dataset(Trainer &trainer, Samples samples, Length count)
 {
-    const auto n = count.value_or(samples.size());
-    const auto data = checked_samples(shape_of(trainer), samples, n);
-    alglib::mlpsetdataset(trainer.native, data, n);
-    trainer.step = Trainer::Step::idle;
-}
-
-void set_sparse_dataset(Trainer &trainer, const sparsematrix &samples, Length count)
-{
-    const auto n = count.value_or(alglib::sparsegetnrows(samples));
-    check_sparse(shape_of(trainer), samples, n);
-    alglib::mlpsetsparsedataset(trainer.native, samples, n);
+    const auto [data, rows] = read_dataset(shape_of(trainer), samples, count);
+    set(trainer.native, data, rows, alglib::xdefault);
     trainer.step = Trainer::Step::idle;
 }
 
@@ -143,8 +135,8 @@ void bind_neural_network_trainer(Module raw)
     const auto restarts = Arg("restarts") = ae_int_t{0};
     raw.define_module_function("mlpcreatetrainer", &create<alglib::mlpcreatetrainer>, inputs, outputs)
        .define_module_function("mlpcreatetrainercls", &create<alglib::mlpcreatetrainercls>, inputs, Arg("classes"))
-       .define_module_function("mlpsetdataset", &set_dataset, trainer, samples, n)
-       .define_module_function("mlpsetsparsedataset", &set_sparse_dataset, trainer, samples, n)
+       .define_module_function("mlpsetdataset", &set_dataset<Array, alglib::mlpsetdataset>, trainer, samples, n)
+       .define_module_function("mlpsetsparsedataset", &set_dataset<const sparsematrix &, alglib::mlpsetsparsedataset>, trainer, samples, n)
        .define_module_function("mlpsetdecay", &configure<alglib::mlpsetdecay, double>, trainer, Arg("decay"))
        .define_module_function("mlpsetcond", &configure<alglib::mlpsetcond, double, ae_int_t>,
                                trainer, Arg("weight_step"), Arg("max_iterations"))
