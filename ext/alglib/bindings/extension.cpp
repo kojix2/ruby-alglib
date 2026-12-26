@@ -28,6 +28,7 @@ extern "C" void Init_native()
     bind_singular_values(raw);
     bind_bidiagonal_reduction(raw);
     bind_eigenvalues(raw);
+    bind_eigen_subspace(raw);
     bind_matrix_blocks(raw);
     bind_matrix_products(raw);
     bind_matrix_updates(raw);

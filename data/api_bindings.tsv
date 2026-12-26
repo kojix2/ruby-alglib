@@ -106,6 +106,18 @@ function	cov2	Alglib::Raw.cov2,Alglib.cov2	statistics/raw_descriptive_statistics
 function	covm	Alglib::Raw.covm,Alglib.cov_matrix	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	covm2	Alglib::Raw.covm2,Alglib.cov_matrix2	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	dawsonintegral	Alglib::Raw.dawsonintegral	special_functions/special_functions_test.rb
+function	eigsubspacecreate	Alglib::Raw.eigsubspacecreate	linear_algebra/eigen_subspace_test.rb
+function	eigsubspacecreatebuf	Alglib::Raw.eigsubspacecreatebuf	linear_algebra/eigen_subspace_test.rb
+function	eigsubspaceooccontinue	Alglib::Raw.eigsubspaceooccontinue	linear_algebra/eigen_subspace_test.rb
+function	eigsubspaceoocgetrequestdata	Alglib::Raw.eigsubspaceoocgetrequestdata	linear_algebra/eigen_subspace_test.rb
+function	eigsubspaceoocgetrequestinfo	Alglib::Raw.eigsubspaceoocgetrequestinfo	linear_algebra/eigen_subspace_test.rb
+function	eigsubspaceoocsendresult	Alglib::Raw.eigsubspaceoocsendresult	linear_algebra/eigen_subspace_test.rb
+function	eigsubspaceoocstart	Alglib::Raw.eigsubspaceoocstart	linear_algebra/eigen_subspace_test.rb
+function	eigsubspaceoocstop	Alglib::Raw.eigsubspaceoocstop	linear_algebra/eigen_subspace_test.rb
+function	eigsubspacesetcond	Alglib::Raw.eigsubspacesetcond	linear_algebra/eigen_subspace_test.rb
+function	eigsubspacesetwarmstart	Alglib::Raw.eigsubspacesetwarmstart	linear_algebra/eigen_subspace_test.rb
+function	eigsubspacesolvedenses	Alglib::Raw.eigsubspacesolvedenses	linear_algebra/eigen_subspace_test.rb
+function	eigsubspacesolvesparses	Alglib::Raw.eigsubspacesolvesparses	linear_algebra/eigen_subspace_test.rb
 function	ellipticintegrale	Alglib::Raw.ellipticintegrale	special_functions/special_functions_test.rb
 function	ellipticintegralk	Alglib::Raw.ellipticintegralk	special_functions/special_functions_test.rb
 function	ellipticintegralkhighprecision	Alglib::Raw.ellipticintegralkhighprecision	special_functions/special_functions_test.rb
@@ -573,6 +585,8 @@ type	barycentricfitreport	Alglib::Raw::BarycentricFitReport	interpolation/baryce
 type	barycentricinterpolant	Alglib::Raw::BarycentricInterpolant	interpolation/barycentric_test.rb
 type	densesolverlsreport	Alglib::Raw::DenseLeastSquaresReport	linear_algebra/dense_solvers_test.rb
 type	densesolverreport	Alglib::Raw::DenseSolverReport	linear_algebra/dense_solvers_test.rb
+type	eigsubspacereport	Alglib::Raw::EigenSubspaceReport	linear_algebra/eigen_subspace_test.rb
+type	eigsubspacestate	Alglib::Raw::EigenSubspaceState	linear_algebra/eigen_subspace_test.rb
 type	hqrndstate	Alglib::Raw::HQRndState	random/hqrnd_test.rb
 type	kdtree	Alglib::Raw::KDTree	spatial_search/kd_tree_test.rb
 type	kdtreerequestbuffer	Alglib::Raw::KDTreeRequestBuffer	spatial_search/kd_tree_test.rb

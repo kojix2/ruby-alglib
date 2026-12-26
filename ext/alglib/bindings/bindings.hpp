@@ -12,6 +12,7 @@ void bind_dense_matrix(Rice::Module raw);
 void bind_dense_solvers(Rice::Module raw);
 void bind_descriptive_statistics(Rice::Module raw);
 void bind_eigenvalues(Rice::Module raw);
+void bind_eigen_subspace(Rice::Module raw);
 void bind_fast_transforms(Rice::Module raw);
 void bind_gauss_quadrature(Rice::Module raw);
 void bind_hqrnd(Rice::Module raw);
