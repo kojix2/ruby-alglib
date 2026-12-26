@@ -17,6 +17,7 @@ void bind_hqrnd(Rice::Module raw);
 void bind_hypothesis_testing(Rice::Module raw);
 void bind_kd_tree(Rice::Module raw);
 void bind_lbfgs(Rice::Module raw);
+void bind_matrix_blocks(Rice::Module raw);
 void bind_matrix_generators(Rice::Module raw);
 void bind_nonlinear_equations(Rice::Module raw);
 void bind_norm_estimator(Rice::Module raw);

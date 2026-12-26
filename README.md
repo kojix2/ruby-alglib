@@ -141,6 +141,8 @@ The symmetric and Hermitian eigenvalue routines return `[success, eigenvalues, e
 
 The matrix generators return real orthogonal, complex unitary, and general or symmetric/Hermitian matrices with a requested condition number. The left and right generator products update the input matrix. To estimate a CRS matrix's spectral norm, create a `NormEstimatorState`, call `normestimatorestimatesparse`, and read the estimate with `normestimatorresults`.
 
+The low-level matrix copy, transpose, and rank-one update routines use ALGLIB's zero-based offsets. They write only the selected block of the supplied Ruby array and return that array. Offsets and dimensions are checked before calling the native routine.
+
 ### Dense linear systems
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.

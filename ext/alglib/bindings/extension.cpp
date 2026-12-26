@@ -27,6 +27,7 @@ extern "C" void Init_native()
     bind_orthogonal_reductions(raw);
     bind_singular_values(raw);
     bind_eigenvalues(raw);
+    bind_matrix_blocks(raw);
     bind_matrix_generators(raw);
     bind_polynomial_roots(raw);
     bind_descriptive_statistics(raw);

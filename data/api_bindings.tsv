@@ -37,6 +37,7 @@ function	chebyshevcoefficients	Alglib::Raw.chebyshevcoefficients	special_functio
 function	chebyshevsum	Alglib::Raw.chebyshevsum	special_functions/special_functions_test.rb
 function	chisquarecdistribution	Alglib::Raw.chisquarecdistribution	special_functions/special_functions_test.rb
 function	chisquaredistribution	Alglib::Raw.chisquaredistribution	special_functions/special_functions_test.rb
+function	cmatrixcopy	Alglib::Raw.cmatrixcopy	linear_algebra/matrix_blocks_test.rb
 function	cmatrixdet	Alglib::Raw.cmatrixdet	linear_algebra/dense_matrix_test.rb
 function	cmatrixinverse	Alglib::Raw.cmatrixinverse	linear_algebra/dense_matrix_test.rb
 function	cmatrixlq	Alglib::Raw.cmatrixlq	linear_algebra/orthogonal_reductions_test.rb
@@ -56,6 +57,7 @@ function	cmatrixmixedsolvem	Alglib::Raw.cmatrixmixedsolvem	linear_algebra/dense_
 function	cmatrixqr	Alglib::Raw.cmatrixqr	linear_algebra/orthogonal_reductions_test.rb
 function	cmatrixqrunpackq	Alglib::Raw.cmatrixqrunpackq	linear_algebra/orthogonal_reductions_test.rb
 function	cmatrixqrunpackr	Alglib::Raw.cmatrixqrunpackr	linear_algebra/orthogonal_reductions_test.rb
+function	cmatrixrank1	Alglib::Raw.cmatrixrank1	linear_algebra/matrix_blocks_test.rb
 function	cmatrixrcond1	Alglib::Raw.cmatrixrcond1	linear_algebra/condition_numbers_test.rb
 function	cmatrixrcondinf	Alglib::Raw.cmatrixrcondinf	linear_algebra/condition_numbers_test.rb
 function	cmatrixrndcond	Alglib::Raw.cmatrixrndcond	linear_algebra/matrix_generators_test.rb
@@ -66,6 +68,7 @@ function	cmatrixsolve	Alglib::Raw.cmatrixsolve	linear_algebra/dense_solvers_test
 function	cmatrixsolvefast	Alglib::Raw.cmatrixsolvefast	linear_algebra/dense_solvers_test.rb
 function	cmatrixsolvem	Alglib::Raw.cmatrixsolvem	linear_algebra/dense_solvers_test.rb
 function	cmatrixsolvemfast	Alglib::Raw.cmatrixsolvemfast	linear_algebra/dense_solvers_test.rb
+function	cmatrixtranspose	Alglib::Raw.cmatrixtranspose	linear_algebra/matrix_blocks_test.rb
 function	cmatrixtrinverse	Alglib::Raw.cmatrixtrinverse	linear_algebra/dense_matrix_test.rb
 function	cmatrixtrrcond1	Alglib::Raw.cmatrixtrrcond1	linear_algebra/condition_numbers_test.rb
 function	cmatrixtrrcondinf	Alglib::Raw.cmatrixtrrcondinf	linear_algebra/condition_numbers_test.rb
@@ -297,8 +300,12 @@ function	polynomialsolve	Alglib::Raw.polynomialsolve	linear_algebra/polynomial_r
 function	psi	Alglib::Raw.psi	special_functions/special_functions_test.rb
 function	rankdata	Alglib::Raw.rankdata,Alglib.rank_data	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	rankdatacentered	Alglib::Raw.rankdatacentered,Alglib.rank_data_centered	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
+function	rmatrixcopy	Alglib::Raw.rmatrixcopy	linear_algebra/matrix_blocks_test.rb
 function	rmatrixdet	Alglib::Raw.rmatrixdet	linear_algebra/dense_matrix_test.rb
+function	rmatrixenforcesymmetricity	Alglib::Raw.rmatrixenforcesymmetricity	linear_algebra/matrix_blocks_test.rb
 function	rmatrixevd	Alglib::Raw.rmatrixevd	linear_algebra/eigenvalues_test.rb
+function	rmatrixgencopy	Alglib::Raw.rmatrixgencopy	linear_algebra/matrix_blocks_test.rb
+function	rmatrixger	Alglib::Raw.rmatrixger	linear_algebra/matrix_blocks_test.rb
 function	rmatrixhessenberg	Alglib::Raw.rmatrixhessenberg	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixhessenbergunpackh	Alglib::Raw.rmatrixhessenbergunpackh	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixhessenbergunpackq	Alglib::Raw.rmatrixhessenbergunpackq	linear_algebra/orthogonal_reductions_test.rb
@@ -320,6 +327,7 @@ function	rmatrixmixedsolvem	Alglib::Raw.rmatrixmixedsolvem	linear_algebra/dense_
 function	rmatrixqr	Alglib::Raw.rmatrixqr	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixqrunpackq	Alglib::Raw.rmatrixqrunpackq	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixqrunpackr	Alglib::Raw.rmatrixqrunpackr	linear_algebra/orthogonal_reductions_test.rb
+function	rmatrixrank1	Alglib::Raw.rmatrixrank1	linear_algebra/matrix_blocks_test.rb
 function	rmatrixrcond1	Alglib::Raw.rmatrixrcond1	linear_algebra/condition_numbers_test.rb
 function	rmatrixrcond2	Alglib::Raw.rmatrixrcond2	linear_algebra/condition_numbers_test.rb
 function	rmatrixrcond2rect	Alglib::Raw.rmatrixrcond2rect	linear_algebra/condition_numbers_test.rb
@@ -335,10 +343,12 @@ function	rmatrixsolvels	Alglib::Raw.rmatrixsolvels	linear_algebra/dense_solvers_
 function	rmatrixsolvem	Alglib::Raw.rmatrixsolvem	linear_algebra/dense_solvers_test.rb
 function	rmatrixsolvemfast	Alglib::Raw.rmatrixsolvemfast	linear_algebra/dense_solvers_test.rb
 function	rmatrixsvd	Alglib::Raw.rmatrixsvd	linear_algebra/singular_values_test.rb
+function	rmatrixtranspose	Alglib::Raw.rmatrixtranspose	linear_algebra/matrix_blocks_test.rb
 function	rmatrixtrinverse	Alglib::Raw.rmatrixtrinverse	linear_algebra/dense_matrix_test.rb
 function	rmatrixtrrcond1	Alglib::Raw.rmatrixtrrcond1	linear_algebra/condition_numbers_test.rb
 function	rmatrixtrrcond2	Alglib::Raw.rmatrixtrrcond2	linear_algebra/condition_numbers_test.rb
 function	rmatrixtrrcondinf	Alglib::Raw.rmatrixtrrcondinf	linear_algebra/condition_numbers_test.rb
+function	rvectorcopy	Alglib::Raw.rvectorcopy	linear_algebra/matrix_blocks_test.rb
 function	sampleadev	Alglib::Raw.sampleadev,Alglib.sample_adev	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	samplekurtosis	Alglib::Raw.samplekurtosis,Alglib.sample_kurtosis	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	samplemean	Alglib::Raw.samplemean,Alglib.sample_mean	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb

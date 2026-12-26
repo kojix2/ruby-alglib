@@ -8,15 +8,28 @@ namespace ruby_alglib
 {
 using Rice::Array;
 
+struct MatrixBlock
+{
+    alglib::ae_int_t rows;
+    alglib::ae_int_t columns;
+    alglib::ae_int_t row;
+    alglib::ae_int_t column;
+};
+
 alglib::real_1d_array real_vector(const Array &values);
 alglib::real_1d_array real_vector(const Array &values, alglib::ae_int_t length);
 alglib::real_1d_array real_vector_slice(const Array &values, alglib::ae_int_t offset, alglib::ae_int_t length);
 alglib::integer_1d_array integer_vector(const Array &values, alglib::ae_int_t length);
 alglib::complex_1d_array complex_vector(const Array &values, alglib::ae_int_t length);
+alglib::complex_1d_array complex_vector_slice(const Array &values, alglib::ae_int_t offset, alglib::ae_int_t length);
 alglib::real_2d_array real_matrix(const Array &values);
 alglib::real_2d_array real_matrix(const Array &values, alglib::ae_int_t rows, alglib::ae_int_t columns);
 alglib::complex_2d_array complex_matrix(const Array &values);
 alglib::complex_2d_array complex_matrix(const Array &values, alglib::ae_int_t rows, alglib::ae_int_t columns);
+alglib::real_2d_array real_matrix_block(const Array &values, MatrixBlock block);
+alglib::complex_2d_array complex_matrix_block(const Array &values, MatrixBlock block);
+
+void check_matrix_block(const Array &values, MatrixBlock block);
 
 Array to_ruby(const alglib::real_1d_array &values);
 Array to_ruby(const alglib::real_1d_array &values, alglib::ae_int_t length);

@@ -58,23 +58,29 @@ Array matrix_row(const Array &values, ae_int_t index)
     return Array(row);
 }
 
-using MatrixSize = std::pair<ae_int_t, ae_int_t>;
-
 template <typename Matrix, typename Element>
-Matrix read_matrix(const Array &values, std::optional<MatrixSize> prefix = std::nullopt)
+Matrix read_matrix(const Array &values, std::optional<MatrixBlock> block = std::nullopt)
 {
-    const ae_int_t rows = prefix ? prefix->first : values.size();
-    const ae_int_t columns = prefix ? prefix->second : (rows == 0 ? 0 : matrix_row(values, 0).size());
-    if (rows < 0 || rows > values.size() || columns < 0)
+    ae_int_t rows = values.size();
+    ae_int_t columns, row_offset = 0, column_offset = 0;
+    if (block)
     {
-        throw std::invalid_argument("requested matrix dimensions exceed the input size");
+        check_matrix_block(values, *block);
+        rows = block->rows;
+        columns = block->columns;
+        row_offset = block->row;
+        column_offset = block->column;
+    }
+    else
+    {
+        columns = rows == 0 ? 0 : matrix_row(values, 0).size();
     }
     Matrix result;
     result.setlength(rows, columns);
     for (ae_int_t i = 0; i < rows; ++i)
     {
-        const Array row = matrix_row(values, i);
-        if (prefix ? row.size() < columns : row.size() != columns)
+        const Array row = matrix_row(values, row_offset + i);
+        if (!block && row.size() != columns)
         {
             throw std::invalid_argument("Row " + std::to_string(i) + " size mismatch");
         }
@@ -82,11 +88,12 @@ Matrix read_matrix(const Array &values, std::optional<MatrixSize> prefix = std::
         {
             try
             {
-                result[i][j] = read_element<Element>(row[j].value());
+                result[i][j] = read_element<Element>(row[column_offset + j].value());
             }
             catch (const std::exception &error)
             {
-                throw std::invalid_argument("Element (" + std::to_string(i) + "," + std::to_string(j)
+                throw std::invalid_argument("Element (" + std::to_string(row_offset + i) + ","
+                                            + std::to_string(column_offset + j)
                                             + ") conversion failed: " + error.what());
             }
         }
@@ -155,6 +162,11 @@ alglib::complex_1d_array complex_vector(const Array &values, ae_int_t length)
     return read_vector<alglib::complex_1d_array, alglib::complex>(values, length);
 }
 
+alglib::complex_1d_array complex_vector_slice(const Array &values, ae_int_t offset, ae_int_t length)
+{
+    return read_vector<alglib::complex_1d_array, alglib::complex>(values, length, offset);
+}
+
 alglib::real_2d_array real_matrix(const Array &values)
 {
     return read_matrix<alglib::real_2d_array, double>(values);
@@ -162,7 +174,7 @@ alglib::real_2d_array real_matrix(const Array &values)
 
 alglib::real_2d_array real_matrix(const Array &values, ae_int_t rows, ae_int_t columns)
 {
-    return read_matrix<alglib::real_2d_array, double>(values, MatrixSize{rows, columns});
+    return real_matrix_block(values, MatrixBlock{rows, columns, 0, 0});
 }
 
 alglib::complex_2d_array complex_matrix(const Array &values)
@@ -172,7 +184,34 @@ alglib::complex_2d_array complex_matrix(const Array &values)
 
 alglib::complex_2d_array complex_matrix(const Array &values, ae_int_t rows, ae_int_t columns)
 {
-    return read_matrix<alglib::complex_2d_array, alglib::complex>(values, MatrixSize{rows, columns});
+    return complex_matrix_block(values, MatrixBlock{rows, columns, 0, 0});
+}
+
+alglib::real_2d_array real_matrix_block(const Array &values, MatrixBlock block)
+{
+    return read_matrix<alglib::real_2d_array, double>(values, block);
+}
+
+alglib::complex_2d_array complex_matrix_block(const Array &values, MatrixBlock block)
+{
+    return read_matrix<alglib::complex_2d_array, alglib::complex>(values, block);
+}
+
+void check_matrix_block(const Array &values, MatrixBlock block)
+{
+    if (block.row < 0 || block.row > values.size() || block.rows < 0 ||
+        block.rows > values.size() - block.row || block.column < 0 || block.columns < 0)
+    {
+        throw std::invalid_argument("requested matrix block exceeds the input size");
+    }
+    for (ae_int_t i = 0; i < block.rows; ++i)
+    {
+        const Array row = matrix_row(values, block.row + i);
+        if (block.column > row.size() || block.columns > row.size() - block.column)
+        {
+            throw std::invalid_argument("requested matrix block exceeds row " + std::to_string(block.row + i));
+        }
+    }
 }
 
 Array to_ruby(const alglib::real_1d_array &values)
