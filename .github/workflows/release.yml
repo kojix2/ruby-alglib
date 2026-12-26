@@ -15,10 +15,10 @@ jobs:
     outputs:
       filename: ${{ steps.package.outputs.filename }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '4.1'
           bundler-cache: true
@@ -36,7 +36,7 @@ jobs:
           filename="alglib4-$version.gem"
           gem build --strict alglib4.gemspec --output "pkg/$filename"
           printf 'filename=%s\n' "$filename" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@v7
         with:
           name: source-gem
           path: pkg/${{ steps.package.outputs.filename }}
@@ -54,13 +54,13 @@ jobs:
           - os: ubuntu-latest
             ruby: '4.1'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@v8
         with:
           name: source-gem
           path: pkg
@@ -79,14 +79,14 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '4.1'
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+      - uses: actions/download-artifact@v8
         with:
           name: source-gem
           path: pkg
-      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
       - name: Publish verified gem
         env:
           GEM_FILENAME: ${{ needs.build.outputs.filename }}
