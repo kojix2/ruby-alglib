@@ -119,6 +119,8 @@ function	cov2	Alglib::Raw.cov2,Alglib.cov2	statistics/raw_descriptive_statistics
 function	covm	Alglib::Raw.covm,Alglib.cov_matrix	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	covm2	Alglib::Raw.covm2,Alglib.cov_matrix2	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	dawsonintegral	Alglib::Raw.dawsonintegral	special_functions/special_functions_test.rb
+function	dsoptimalsplit2	Alglib::Raw.dsoptimalsplit2	data_analysis/decision_splits_test.rb
+function	dsoptimalsplit2fast	Alglib::Raw.dsoptimalsplit2fast	data_analysis/decision_splits_test.rb
 function	eigsubspacecreate	Alglib::Raw.eigsubspacecreate	linear_algebra/eigen_subspace_test.rb
 function	eigsubspacecreatebuf	Alglib::Raw.eigsubspacecreatebuf	linear_algebra/eigen_subspace_test.rb
 function	eigsubspaceooccontinue	Alglib::Raw.eigsubspaceooccontinue	linear_algebra/eigen_subspace_test.rb
@@ -376,6 +378,17 @@ function	minlbfgsrestartfrom	Alglib::Raw.minlbfgsrestartfrom	optimization/lbfgs_
 function	minlbfgsresults	Alglib::Raw.minlbfgsresults	optimization/lbfgs_test.rb
 function	minlbfgssetcond	Alglib::Raw.minlbfgssetcond	optimization/lbfgs_test.rb
 function	minlbfgssetxrep	Alglib::Raw.minlbfgssetxrep	optimization/lbfgs_test.rb
+function	mnlavgce	Alglib::Raw.mnlavgce	data_analysis/multinomial_logit_test.rb
+function	mnlavgerror	Alglib::Raw.mnlavgerror	data_analysis/multinomial_logit_test.rb
+function	mnlavgrelerror	Alglib::Raw.mnlavgrelerror	data_analysis/multinomial_logit_test.rb
+function	mnlclserror	Alglib::Raw.mnlclserror	data_analysis/multinomial_logit_test.rb
+function	mnlpack	Alglib::Raw.mnlpack	data_analysis/multinomial_logit_test.rb
+function	mnlprocess	Alglib::Raw.mnlprocess	data_analysis/multinomial_logit_test.rb
+function	mnlprocessi	Alglib::Raw.mnlprocessi	data_analysis/multinomial_logit_test.rb
+function	mnlrelclserror	Alglib::Raw.mnlrelclserror	data_analysis/multinomial_logit_test.rb
+function	mnlrmserror	Alglib::Raw.mnlrmserror	data_analysis/multinomial_logit_test.rb
+function	mnltrainh	Alglib::Raw.mnltrainh	data_analysis/multinomial_logit_test.rb
+function	mnlunpack	Alglib::Raw.mnlunpack	data_analysis/multinomial_logit_test.rb
 function	nleqcreatelm	Alglib::Raw.nleqcreatelm	optimization/nonlinear_equations_test.rb
 function	nleqiteration	Alglib::Raw.nleqiteration	optimization/nonlinear_equations_test.rb
 function	nleqrestartfrom	Alglib::Raw.nleqrestartfrom	optimization/nonlinear_equations_test.rb
@@ -865,6 +878,7 @@ type	lincgstate	Alglib::Raw::LinCGState	linear_algebra/sparse_krylov_solvers_tes
 type	linearmodel	Alglib::Raw::LinearModel	data_analysis/linear_regression_test.rb
 type	linlsqrreport	Alglib::Raw::LinLSQRReport	linear_algebra/sparse_krylov_solvers_test.rb
 type	linlsqrstate	Alglib::Raw::LinLSQRState	linear_algebra/sparse_krylov_solvers_test.rb
+type	logitmodel	Alglib::Raw::LogitModel	data_analysis/multinomial_logit_test.rb
 type	lrreport	Alglib::Raw::LRReport	data_analysis/linear_regression_test.rb
 type	lsfitreport	Alglib::Raw::LSFitReport	interpolation/linear_least_squares_test.rb
 type	lsfitstate	Alglib::Raw::LSFitState	interpolation/nonlinear_least_squares_test.rb
@@ -872,6 +886,7 @@ type	matinvreport	Alglib::Raw::MatrixInverseReport	linear_algebra/dense_matrix_t
 type	mcmcreport	Alglib::Raw::MCMCReport	statistics/mcmc_test.rb
 type	mcmcstate	Alglib::Raw::MCMCState	statistics/mcmc_test.rb
 type	minlbfgsstate	Alglib::Raw::MinLBFGSState	optimization/lbfgs_test.rb
+type	mnlreport	Alglib::Raw::MNLReport	data_analysis/multinomial_logit_test.rb
 type	nleqreport	Alglib::Raw::NLEQReport	optimization/nonlinear_equations_test.rb
 type	nleqstate	Alglib::Raw::NLEQState	optimization/nonlinear_equations_test.rb
 type	normestimatorstate	Alglib::Raw::NormEstimatorState	linear_algebra/norm_estimator_test.rb

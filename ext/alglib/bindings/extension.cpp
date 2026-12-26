@@ -56,6 +56,8 @@ extern "C" void Init_native()
     bind_fisher_discriminant(raw);
     bind_clustering(raw);
     bind_linear_regression(raw);
+    bind_multinomial_logit(raw);
+    bind_decision_splits(raw);
     bind_time_series_filters(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);

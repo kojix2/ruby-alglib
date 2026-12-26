@@ -304,6 +304,8 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 - `filtersma`, `filterema`, and `filterlrma` update a Ruby array with the simple, exponential, or linear-regression moving average. Pass a sample count to filter only the leading entries.
 - `clusterizercreate` initializes hierarchical and k-means clustering. Supply point rows with `clusterizersetpoints` or one triangle of a distance matrix with `clusterizersetdistances`. The hierarchical report supports cuts by cluster count, distance, or correlation, and the k-means report exposes centers and point assignments.
 - `lrbuild` and its variants fit linear regression and return `[model, report]`. Each training row ends with its dependent variable. `model.call(features)` predicts a value and `lrunpack` returns the slopes followed by the intercept. The `s` variants accept observation standard deviations and the `z` variants fix the intercept at zero.
+- `mnltrainh` fits a multinomial logistic model and returns `[status, model, report]`. `model.call(features)` returns class probabilities. `mnlpack` and `mnlunpack` work with the coefficient matrix, and the `mnl` error methods evaluate predictions on labeled samples.
+- `dsoptimalsplit2` finds a binary threshold and its class probabilities. `dsoptimalsplit2fast` returns its training and cross-validation errors followed by the sorted attribute and label arrays.
 
 #### Random Number Generation
 
