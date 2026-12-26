@@ -15,6 +15,16 @@ Element read_element(VALUE value)
 }
 
 template <>
+bool read_element<bool>(VALUE value)
+{
+    if (value != Qtrue && value != Qfalse)
+    {
+        throw std::invalid_argument("expected true or false");
+    }
+    return value == Qtrue;
+}
+
+template <>
 alglib::complex read_element<alglib::complex>(VALUE value)
 {
     if (RB_TYPE_P(value, RUBY_T_COMPLEX))
@@ -103,6 +113,7 @@ Matrix read_matrix(const Array &values, std::optional<MatrixBlock> block = std::
 
 double ruby_value(double value) { return value; }
 ae_int_t ruby_value(ae_int_t value) { return value; }
+bool ruby_value(bool value) { return value; }
 std::complex<double> ruby_value(const alglib::complex &value) { return {value.x, value.y}; }
 
 template <typename Vector>
@@ -155,6 +166,11 @@ alglib::real_1d_array real_vector_slice(const Array &values, ae_int_t offset, ae
 alglib::integer_1d_array integer_vector(const Array &values, ae_int_t length)
 {
     return read_vector<alglib::integer_1d_array, ae_int_t>(values, length);
+}
+
+alglib::boolean_1d_array boolean_vector(const Array &values, ae_int_t length)
+{
+    return read_vector<alglib::boolean_1d_array, bool>(values, length);
 }
 
 alglib::complex_1d_array complex_vector(const Array &values, ae_int_t length)
@@ -214,6 +230,21 @@ void check_matrix_block(const Array &values, MatrixBlock block)
     }
 }
 
+alglib::integer_2d_array integer_matrix(const Array &values)
+{
+    return read_matrix<alglib::integer_2d_array, ae_int_t>(values);
+}
+
+alglib::boolean_2d_array boolean_matrix(const Array &values)
+{
+    return read_matrix<alglib::boolean_2d_array, bool>(values);
+}
+
+alglib::boolean_2d_array boolean_matrix(const Array &values, ae_int_t rows, ae_int_t columns)
+{
+    return read_matrix<alglib::boolean_2d_array, bool>(values, MatrixBlock{rows, columns, 0, 0});
+}
+
 Array to_ruby(const alglib::real_1d_array &values)
 {
     return to_ruby(values, values.length());
@@ -225,6 +256,11 @@ Array to_ruby(const alglib::real_1d_array &values, ae_int_t length)
 }
 
 Array to_ruby(const alglib::integer_1d_array &values)
+{
+    return write_vector(values, values.length());
+}
+
+Array to_ruby(const alglib::boolean_1d_array &values)
 {
     return write_vector(values, values.length());
 }
@@ -245,6 +281,16 @@ Array to_ruby(const alglib::real_2d_array &values)
 }
 
 Array to_ruby(const alglib::complex_2d_array &values)
+{
+    return write_matrix(values);
+}
+
+Array to_ruby(const alglib::integer_2d_array &values)
+{
+    return write_matrix(values);
+}
+
+Array to_ruby(const alglib::boolean_2d_array &values)
 {
     return write_matrix(values);
 }

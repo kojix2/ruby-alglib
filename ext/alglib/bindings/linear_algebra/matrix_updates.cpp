@@ -10,7 +10,6 @@ using namespace Rice;
 namespace
 {
 using namespace dense_inputs;
-using alglib::boolean_1d_array;
 using alglib::real_1d_array;
 
 struct CholeskyUpdateBuffer
@@ -61,26 +60,6 @@ Array update_outer_product(Array input, Array u, Array v, Length n)
         const auto right = real_vector(v, order);
         alglib::rmatrixinvupdateuv(matrix, order, left, right);
     });
-}
-
-boolean_1d_array boolean_vector(const Array &values, ae_int_t size)
-{
-    if (size > values.size())
-    {
-        throw std::invalid_argument("fix array is shorter than the matrix order");
-    }
-    boolean_1d_array result;
-    result.setlength(size);
-    for (ae_int_t i = 0; i < size; ++i)
-    {
-        const auto entry = values[i].value();
-        if (entry != Qtrue && entry != Qfalse)
-        {
-            throw std::invalid_argument("fix array entries must be true or false");
-        }
-        result[i] = entry == Qtrue;
-    }
-    return result;
 }
 
 template <typename Update>
