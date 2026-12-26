@@ -16,7 +16,7 @@ Gem::Specification.new do |spec|
   spec.files         = Dir['ext/alglib/{extconf,upstream_fixes}.rb', 'ext/alglib/bindings/**/*.{cpp,hpp,inc}',
                            "vendor/alglib/#{Alglib::UPSTREAM_VERSION}/src/*.{cpp,h}",
                            "vendor/alglib/#{Alglib::UPSTREAM_VERSION}/*.txt",
-                           'lib/**/*.rb', 'LICENSE', 'README.md']
+                           'lib/**/*.rb', 'docs/**/*.md', 'LICENSE', 'README.md']
   spec.require_paths = ['lib']
   spec.extensions    = ['ext/alglib/extconf.rb']
 
