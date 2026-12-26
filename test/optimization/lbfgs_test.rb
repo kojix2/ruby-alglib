@@ -106,6 +106,11 @@ class OptimizationTest < Test::Unit::TestCase
     assert_equal 1, report.badgradnum.length
     raw.minlbfgsoptguardnonc1test0results(state).each { |details| assert_kind_of raw::OptGuardNonC1Test0Report, details }
     raw.minlbfgsoptguardnonc1test1results(state).each { |details| assert_kind_of raw::OptGuardNonC1Test1Report, details }
+    state.continuity_details.each do |details|
+      assert_kind_of raw::OptGuardNonC0Report, details
+      assert_false details.positive
+      assert_kind_of Array, details.f
+    end
   end
 
   private

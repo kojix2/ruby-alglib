@@ -37,11 +37,25 @@ void set_cholesky(Lbfgs &optimizer, Array matrix, bool upper)
         function(native.state, real_matrix(matrix, n, n), upper, alglib::xdefault);
     });
 }
+
+Array continuity_details(Lbfgs &optimizer)
+{
+    return optimizer.read_completed([](auto &native) {
+        auto &monitor = native.state.c_ptr()->smonitor;
+        alglib::optguardnonc0report short_step(&monitor.nonc0strrep);
+        alglib::optguardnonc0report long_step(&monitor.nonc0lngrep);
+        Array result;
+        result.push(alglib::optguardnonc0report(short_step), true);
+        result.push(alglib::optguardnonc0report(long_step), true);
+        return result;
+    });
+}
 }
 
 void bind_lbfgs(Module raw)
 {
-    define_class_under<Lbfgs>(raw, "MinLBFGSState");
+    define_class_under<Lbfgs>(raw, "MinLBFGSState")
+        .define_method("continuity_details", &continuity_details);
     define_report<minlbfgsreport>(raw, "MinLBFGSReport");
     const Arg state("state"), initial("initial"), memory("memory"), epsg("epsg"), epsf("epsf"), epsx("epsx");
     const Arg maxits("max_iterations"), output("output"), teststep("test_step");

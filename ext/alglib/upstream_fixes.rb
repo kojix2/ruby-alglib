@@ -62,7 +62,7 @@ module AlglibUpstreamFixes
     correct(sources, upstream, 'interpolation.cpp', interpolation_changes, SYNCHRONIZATION + IDW_ACCUMULATOR)
     correct(sources, upstream, 'dataanalysis.cpp', forest_changes.merge(neural_network_changes),
             SYNCHRONIZATION + FOREST_ACCUMULATOR)
-    correct(sources, upstream, 'optimization.cpp', quadratic_program_changes)
+    correct(sources, upstream, 'optimization.cpp', quadratic_program_changes.merge(differential_evolution_changes))
   end
 
   def self.correct(sources, upstream, filename, changes, prefix = '')
@@ -143,6 +143,20 @@ module AlglibUpstreamFixes
       cqm => [cqm.sub('&state->xs', '&modxs'), 5],
       sparse => [sparse.sub('&state->xs', '&modxs'), 5],
       linear => [linear.sub('&state->xs', '&modxs'), 5]
+    }
+  end
+
+  def self.differential_evolution_changes
+    # GDEMO receives the termination flag but does not check it.
+    stop = "if( userterminationneeded )\r\n    {\r\n        state->repterminationtype = 8;\r\n        goto lbl_9;\r\n    }\r\n    "
+    before_iteration = "lbl_7:\r\n    if( iteridx>state->epochscnt-1 )"
+    before_update = "lbl_2:\r\n    for(i=0; i<=state->offspring.cnt-1; i++)"
+    after_report = "lbl_3:\r\n    state->repiterationscount = state->repiterationscount+1;\r\n" \
+                   '    if( (state->stoponsmallf&&m==1)'
+    {
+      before_iteration => [before_iteration.sub('if( iteridx', "#{stop}if( iteridx"), 1],
+      before_update => [before_update.sub('for(i=0', "#{stop}for(i=0"), 1],
+      after_report => [after_report.sub('if( (state->stoponsmallf', "#{stop}if( (state->stoponsmallf"), 1]
     }
   end
 end
