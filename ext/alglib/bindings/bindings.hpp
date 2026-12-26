@@ -7,6 +7,7 @@ namespace ruby_alglib
 void bind_adaptive_quadrature(Rice::Module raw);
 void bind_barycentric(Rice::Module raw);
 void bind_bidiagonal_reduction(Rice::Module raw);
+void bind_clustering(Rice::Module raw);
 void bind_condition_numbers(Rice::Module raw);
 void bind_curve_simplification(Rice::Module raw);
 void bind_dense_matrix(Rice::Module raw);

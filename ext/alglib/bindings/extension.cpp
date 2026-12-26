@@ -54,6 +54,7 @@ extern "C" void Init_native()
     bind_norm_estimator(raw);
     bind_pca(raw);
     bind_fisher_discriminant(raw);
+    bind_clustering(raw);
     bind_time_series_filters(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);

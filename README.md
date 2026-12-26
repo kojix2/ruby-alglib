@@ -302,6 +302,7 @@ Core descriptive statistics, correlation, and hypothesis tests are also availabl
 - `Alglib::Raw.pcatruncatedsubspacesparse(matrix, components)` accepts a `SparseMatrix`. Both truncated methods return `s2` variances and `v` basis vectors as columns.
 - `fisherlda` returns the leading discriminant direction and `fisherldan` returns the full basis as columns. Each sample row ends with its class label.
 - `filtersma`, `filterema`, and `filterlrma` update a Ruby array with the simple, exponential, or linear-regression moving average. Pass a sample count to filter only the leading entries.
+- `clusterizercreate` initializes hierarchical and k-means clustering. Supply point rows with `clusterizersetpoints` or one triangle of a distance matrix with `clusterizersetdistances`. The hierarchical report supports cuts by cluster count, distance, or correlation, and the k-means report exposes centers and point assignments.
 
 #### Random Number Generation
 
