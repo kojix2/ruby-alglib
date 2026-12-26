@@ -61,6 +61,7 @@ module Alglib
 
   # Coefficients are stored in feature order, followed by the intercept.
   def self.fit_linear_regression(features, targets, intercept: true)
+    Arguments.boolean!(intercept, 'intercept')
     samples = Arguments.samples!(features, targets)
     model, report = intercept ? Raw.lrbuild(samples) : Raw.lrbuildz(samples)
     [LinearRegression.new(model, features.first.size), report]

@@ -107,6 +107,18 @@ class SpecialFunctionsTest < Test::Unit::TestCase
     end
   end
 
+  def test_ruby_distribution_quantiles_match_r
+    p = 0.975
+    reference = RReference.evaluate('list(normal = qnorm(p), student = qt(p, 8))', p: p)
+    assert_in_delta reference.fetch('normal'), Alglib.normal_quantile(p), 1e-10
+    assert_in_delta reference.fetch('student'), Alglib.student_t_quantile(p, degrees_of_freedom: 8), 1e-10
+    assert_in_delta p, Alglib.student_t_cdf(reference.fetch('student'), degrees_of_freedom: 8), 1e-10
+    assert_equal Float::INFINITY, Alglib.normal_quantile(1)
+    assert_equal(-Float::INFINITY, Alglib.student_t_quantile(0, degrees_of_freedom: 8))
+    assert_equal 1.0, Alglib.student_t_cdf(Float::INFINITY, degrees_of_freedom: 8)
+    assert_raise(ArgumentError) { Alglib.student_t_quantile(1.1, degrees_of_freedom: 8) }
+  end
+
   def test_polynomial_degrees_and_series_sizes_are_checked
     assert_raise(ArgumentError) { Alglib::Raw.laguerrecoefficients(-1) }
     assert_raise(ArgumentError) { Alglib::Raw.legendresum([1, 2], 2, 0.5) }

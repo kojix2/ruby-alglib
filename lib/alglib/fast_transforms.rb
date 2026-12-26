@@ -26,10 +26,12 @@ module Alglib
 
   def self.hartley_transform(values, inverse: false)
     Arguments.vector!(values, 'values')
+    Arguments.boolean!(inverse, 'inverse')
     inverse ? Raw.fhtr1dinv(values.dup) : Raw.fhtr1d(values.dup)
   end
 
   def self.binary_transform(operation, signal, other, circular)
+    Arguments.boolean!(circular, 'circular')
     Arguments.vector!(signal, 'signal', complex: true)
     Arguments.vector!(other, 'second input', complex: true)
     kind = Arguments.complex_values?(signal) || Arguments.complex_values?(other) ? 'c' : 'r'

@@ -38,6 +38,12 @@ module Alglib
       values
     end
 
+    def boolean!(value, name)
+      raise ArgumentError, "#{name} must be true or false" unless value.equal?(true) || value.equal?(false)
+
+      value
+    end
+
     def integer!(value, name, min:)
       unless value.is_a?(Integer) && value >= min
         raise ArgumentError, "#{name} must be an integer greater than or equal to #{min}"

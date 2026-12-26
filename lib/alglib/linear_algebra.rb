@@ -2,7 +2,9 @@
 
 module Alglib
   SVD = Struct.new(:u, :singular_values, :vt)
-  SVDReport = Struct.new(:success?)
+  SVDReport = Struct.new(:converged) do
+    alias success? converged
+  end
 
   # Return [solution, report] for A*x = b. A dense right-hand side may
   # contain several columns. Sparse systems use pivoted LU and take one real right-hand side.

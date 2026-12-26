@@ -1,6 +1,18 @@
 # frozen_string_literal: true
 
 module Alglib
+  class ScatteredInterpolant
+    def initialize(model, dimensions)
+      @model = model
+      @dimensions = dimensions
+    end
+
+    def call(point)
+      Arguments.vector!(point, 'point', size: @dimensions)
+      @model.call(point).first
+    end
+  end
+
   # A callable interpolant. Cubic splines use natural boundary conditions.
   def self.spline(x, y, method: :cubic)
     Arguments.vector!(x, 'x coordinates')
@@ -22,7 +34,8 @@ module Alglib
     builder = Raw.idwbuildercreate(points.first.size)
     Raw.idwbuildersetalgotextbookshepard(builder, power)
     Raw.idwbuildersetpoints(builder, samples)
-    Raw.idwfit(builder)
+    model, report = Raw.idwfit(builder)
+    [ScatteredInterpolant.new(model, points.first.size), report]
   end
 
   # The model block receives (parameters, feature_row). An optional gradient

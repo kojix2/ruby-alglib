@@ -27,6 +27,22 @@ class HypothesisTestsTest < Test::Unit::TestCase
     assert_in_delta expected.fetch('pearson'), RAW.pearsoncorrelationsignificance(0.4, 18).fetch('bothtails'), DELTA
   end
 
+  def test_ruby_t_test_with_a_nonzero_hypothesized_difference
+    x = [1, 3, 4, 7, 9, 10]
+    y = [2, 4, 7, 8, 9, 11]
+    reference = RReference.evaluate(<<~R, x: x, y: y)
+      list(one = t.test(x, mu = 4)$p.value,
+           welch = t.test(x, y, mu = 1.5)$p.value,
+           pooled = t.test(x, y, mu = 1.5, var.equal = TRUE)$p.value)
+    R
+
+    assert_in_delta reference.fetch('one'), Alglib.t_test(x, mean: 4).fetch('bothtails'), DELTA
+    assert_in_delta reference.fetch('welch'), Alglib.t_test(x, y, mean: 1.5).fetch('bothtails'), DELTA
+    assert_in_delta reference.fetch('pooled'),
+                    Alglib.t_test(x, y, mean: 1.5, equal_variance: true).fetch('bothtails'), DELTA
+    assert_raise(ArgumentError) { Alglib.t_test([1]) }
+  end
+
   def test_exact_sign_and_rank_tests_detect_a_large_difference
     positive = [1, 2, 3, 4, 5, 6, 7, 8]
     sign = RAW.onesamplesigntest(positive + [:unused], 0, positive.size)

@@ -125,7 +125,8 @@ class InverseDistanceWeightingTest < Test::Unit::TestCase
     points = [[0].freeze, [2].freeze].freeze
     values = [0, 8].freeze
     model, report = Alglib.interpolate_scattered(points, values)
-    assert_vector [4], model.call([1])
+    assert_in_delta 4, model.call([1]), 1e-10
+    assert_raise(ArgumentError) { model.call([1, 2]) }
     assert_in_delta 0, report.rmserror, 1e-10
     assert_raise(ArgumentError) { Alglib.interpolate_scattered(points, [0]) }
   end

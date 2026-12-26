@@ -278,10 +278,10 @@ function	inverf	Alglib::Raw.inverf	special_functions/special_functions_test.rb
 function	invfdistribution	Alglib::Raw.invfdistribution	special_functions/special_functions_test.rb
 function	invincompletebeta	Alglib::Raw.invincompletebeta	special_functions/special_functions_test.rb
 function	invincompletegammac	Alglib::Raw.invincompletegammac	special_functions/special_functions_test.rb
-function	invnormalcdf	Alglib::Raw.invnormalcdf	special_functions/special_functions_test.rb
+function	invnormalcdf	Alglib::Raw.invnormalcdf,Alglib.normal_quantile	special_functions/special_functions_test.rb
 function	invnormaldistribution	Alglib::Raw.invnormaldistribution	special_functions/special_functions_test.rb
 function	invpoissondistribution	Alglib::Raw.invpoissondistribution	special_functions/special_functions_test.rb
-function	invstudenttdistribution	Alglib::Raw.invstudenttdistribution	special_functions/special_functions_test.rb
+function	invstudenttdistribution	Alglib::Raw.invstudenttdistribution,Alglib.student_t_quantile	special_functions/special_functions_test.rb
 function	jacobianellipticfunctions	Alglib::Raw.jacobianellipticfunctions	special_functions/special_functions_test.rb
 function	jarqueberatest	Alglib::Raw.jarqueberatest	statistics/hypothesis_testing_test.rb
 function	kdtreebuild	Alglib::Raw.kdtreebuild	spatial_search/kd_tree_test.rb
@@ -1361,10 +1361,10 @@ function	ssasetmemorylimit	Alglib::Raw.ssasetmemorylimit	data_analysis/singular_
 function	ssasetpoweruplength	Alglib::Raw.ssasetpoweruplength	data_analysis/singular_spectrum_analysis_test.rb
 function	ssasetseed	Alglib::Raw.ssasetseed	data_analysis/singular_spectrum_analysis_test.rb
 function	ssasetwindow	Alglib::Raw.ssasetwindow	data_analysis/singular_spectrum_analysis_test.rb
-function	studenttdistribution	Alglib::Raw.studenttdistribution	special_functions/special_functions_test.rb
-function	studentttest1	Alglib::Raw.studentttest1	statistics/hypothesis_testing_test.rb
-function	studentttest2	Alglib::Raw.studentttest2	statistics/hypothesis_testing_test.rb
-function	unequalvariancettest	Alglib::Raw.unequalvariancettest	statistics/hypothesis_testing_test.rb
+function	studenttdistribution	Alglib::Raw.studenttdistribution,Alglib.student_t_cdf	special_functions/special_functions_test.rb
+function	studentttest1	Alglib::Raw.studentttest1,Alglib.t_test	statistics/hypothesis_testing_test.rb
+function	studentttest2	Alglib::Raw.studentttest2,Alglib.t_test	statistics/hypothesis_testing_test.rb
+function	unequalvariancettest	Alglib::Raw.unequalvariancettest,Alglib.t_test	statistics/hypothesis_testing_test.rb
 function	wilcoxonsignedranktest	Alglib::Raw.wilcoxonsignedranktest	statistics/hypothesis_testing_test.rb
 function	xdebugb1appendcopy	Alglib::Raw.xdebugb1appendcopy	support/xdebug_test.rb
 function	xdebugb1count	Alglib::Raw.xdebugb1count	support/xdebug_test.rb
