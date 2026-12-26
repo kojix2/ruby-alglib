@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/vector_optimizer.hpp"
 
 namespace ruby_alglib
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace vector_optimizer;
+using namespace linear_constraint_inputs;
 using alglib::minnsstate;
 using alglib::minnsreport;
 using Nonsmooth = ReverseCommunication<vector_optimizer::Protocol<minnsstate, alglib::minnsiteration>>;
@@ -59,7 +61,7 @@ void bind_nonsmooth(Module raw)
     raw.define_module_function("minnscreate", &create_analytic, initial, n)
        .define_module_function("minnscreatef", &create_numerical, initial, Arg("diff_step"), n)
        .define_module_function("minnssetbc", &configure_bounds<Nonsmooth, alglib::minnssetbc>, state, Arg("lower"), Arg("upper"))
-       .define_module_function("minnssetlc", &set_signed_linear<Nonsmooth, static_cast<SignedLinear>(alglib::minnssetlc)>,
+       .define_module_function("minnssetlc", &set_linear_signed<Nonsmooth, static_cast<SignedLinear>(alglib::minnssetlc)>,
                                state, Arg("matrix"), Arg("types"), Arg("count") = Length{})
        .define_module_function("minnssetnlc", &set_nonlinear, state, Arg("equalities"), Arg("inequalities"))
        .define_module_function("minnssetcond", &configure<Nonsmooth, alglib::minnssetcond, double, ae_int_t>,

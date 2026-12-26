@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
 
 namespace ruby_alglib
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace vector_optimizer;
+using namespace linear_constraint_inputs;
 using alglib::minlmstate;
 using alglib::minlmreport;
 using LevenbergMarquardt = ReverseCommunication<batched_optimizer::Protocol<minlmstate, alglib::minlmiteration>>;
@@ -55,7 +57,7 @@ void bind_levenberg_marquardt(Module raw)
        .define_module_function("minlmsetstpmax", &configure<LevenbergMarquardt, alglib::minlmsetstpmax, double>, state, Arg("max_step"))
        .define_module_function("minlmsetscale", &configure_vector<LevenbergMarquardt, alglib::minlmsetscale>, state, Arg("scale"))
        .define_module_function("minlmsetbc", &configure_bounds<LevenbergMarquardt, alglib::minlmsetbc>, state, Arg("lower"), Arg("upper"))
-       .define_module_function("minlmsetlc", &set_signed_linear<LevenbergMarquardt, static_cast<SignedLinear>(alglib::minlmsetlc)>,
+       .define_module_function("minlmsetlc", &set_linear_signed<LevenbergMarquardt, static_cast<SignedLinear>(alglib::minlmsetlc)>,
                                state, Arg("matrix"), Arg("types"), Arg("count") = Length{})
        .define_module_function("minlmsetacctype", &configure<LevenbergMarquardt, alglib::minlmsetacctype, ae_int_t>,
                                state, Arg("acceleration"))

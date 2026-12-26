@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "linear_algebra/sparse_inputs.hpp"
 #include "optimization/quadratic_program.hpp"
 
 namespace ruby_alglib
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace mathematical_program;
+using alglib::sparsematrix;
 using alglib::minqpreport;
 using alglib::qpxproblem;
 

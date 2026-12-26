@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/scalar_optimizer.hpp"
 
 namespace ruby_alglib
@@ -8,20 +9,13 @@ using namespace Rice;
 namespace
 {
 using namespace scalar_optimizer;
+using namespace linear_constraint_inputs;
 using alglib::minbleicstate;
 using alglib::minbleicreport;
 using LinearConstraints = ReverseCommunication<Protocol<minbleicstate, alglib::minbleiciteration>>;
+using SignedLinear = void (*)(minbleicstate &, const alglib::real_2d_array &, const alglib::integer_1d_array &,
+                              ae_int_t, alglib::xparams);
 using Smoothness = void (*)(minbleicstate &, ae_int_t, alglib::xparams);
-
-void set_linear_constraints(LinearConstraints &solver, Array coefficients, Array types, Length count)
-{
-    solver.configure([&](auto &native) {
-        const auto rows = count.value_or(coefficients.size());
-        const auto matrix = real_matrix(coefficients, rows, native.variables + 1);
-        const auto kinds = integer_vector(types, rows);
-        alglib::minbleicsetlc(native.state, matrix, kinds, rows);
-    });
-}
 }
 
 void bind_linear_constraints(Module raw)
@@ -52,7 +46,8 @@ void bind_linear_constraints(Module raw)
        .define_module_function("minbleicsetprecdiag", &configure_vector<LinearConstraints, alglib::minbleicsetprecdiag>, state, Arg("diagonal"))
        .define_module_function("minbleicsetbc", &configure_bounds<LinearConstraints, alglib::minbleicsetbc>,
                                state, Arg("lower"), Arg("upper"))
-       .define_module_function("minbleicsetlc", &set_linear_constraints, state, Arg("coefficients"), Arg("types"), Arg("count") = Length{})
+       .define_module_function("minbleicsetlc", &set_linear_signed<LinearConstraints, static_cast<SignedLinear>(alglib::minbleicsetlc)>,
+                               state, Arg("coefficients"), Arg("types"), Arg("count") = Length{})
        .define_module_function("minbleicsetbarrierwidth", &configure<LinearConstraints, alglib::minbleicsetbarrierwidth, double>, state, Arg("width"))
        .define_module_function("minbleicsetbarrierdecay", &configure<LinearConstraints, alglib::minbleicsetbarrierdecay, double>, state, Arg("decay"))
        .define_module_function("minbleiciteration", &iterate<LinearConstraints>, state, Arg("reply") = Object(Qnil))

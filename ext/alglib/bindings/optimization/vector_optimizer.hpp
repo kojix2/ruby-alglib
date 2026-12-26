@@ -1,7 +1,6 @@
 #pragma once
 
 #include "optimization/scalar_optimizer.hpp"
-#include "linear_algebra/sparse_inputs.hpp"
 #include <algorithm>
 #include <limits>
 
@@ -10,7 +9,6 @@ namespace ruby_alglib::vector_optimizer
 using namespace scalar_optimizer;
 using alglib::integer_1d_array;
 using alglib::real_2d_array;
-using alglib::sparsematrix;
 constexpr auto element_limit = std::numeric_limits<ae_int_t>::max() / static_cast<ae_int_t>(sizeof(double));
 
 inline Array require_array(Object input, ae_int_t size, const char *message)
@@ -175,85 +173,6 @@ void optimize(Solver &solver, Object evaluation, Object jacobian, Object progres
             return (jacobian.is_nil() ? evaluation : jacobian).call("call", point);
         }
         return values_only(evaluation.call("call", point));
-    });
-}
-
-template <typename Solver, auto function>
-void set_signed_linear(Solver &solver, Array matrix, Array kinds, Length count)
-{
-    solver.configure([&](auto &native) {
-        const auto rows = count.value_or(matrix.size());
-        function(native.state, real_matrix(matrix, rows, native.variables + 1),
-                 integer_vector(kinds, rows), rows, alglib::xdefault);
-    });
-}
-
-template <typename Solver, auto function>
-void set_dense_linear(Solver &solver, Array matrix, Array lower, Array upper, Length count)
-{
-    solver.configure([&](auto &native) {
-        const auto rows = count.value_or(matrix.size());
-        function(native.state, real_matrix(matrix, rows, native.variables),
-                 real_vector(lower, rows), real_vector(upper, rows), rows, alglib::xdefault);
-    });
-}
-
-template <typename Solver, auto function>
-void set_sparse_linear(Solver &solver, const sparsematrix &matrix, Array lower, Array upper, Length count)
-{
-    solver.configure([&](auto &native) {
-        const auto rows = count.value_or(alglib::sparsegetnrows(matrix));
-        if (rows > 0)
-        {
-            require_initialized_crs(matrix);
-        }
-        function(native.state, matrix, real_vector(lower, rows), real_vector(upper, rows), rows, alglib::xdefault);
-    });
-}
-
-template <typename Solver, auto function>
-void set_mixed_linear(Solver &solver, const sparsematrix &sparse, Array dense, Array lower, Array upper,
-                      Length sparse_count, Length dense_count)
-{
-    solver.configure([&](auto &native) {
-        const auto sparse_rows = sparse_count.value_or(alglib::sparsegetnrows(sparse));
-        const auto dense_rows = dense_count.value_or(dense.size());
-        if (sparse_rows < 0 || dense_rows < 0 || sparse_rows > element_limit - dense_rows)
-        {
-            throw std::invalid_argument("invalid number of linear constraints");
-        }
-        if (sparse_rows > 0)
-        {
-            require_initialized_crs(sparse);
-        }
-        const auto rows = sparse_rows + dense_rows;
-        function(native.state, sparse, sparse_rows, real_matrix(dense, dense_rows, native.variables), dense_rows,
-                 real_vector(lower, rows), real_vector(upper, rows), alglib::xdefault);
-    });
-}
-
-template <typename Solver, auto function>
-void append_dense_linear(Solver &solver, Array coefficients, double lower, double upper)
-{
-    solver.configure([&](auto &native) {
-        function(native.state, real_vector(coefficients, native.variables), lower, upper, alglib::xdefault);
-    });
-}
-
-template <typename Solver, auto function>
-void append_sparse_linear(Solver &solver, Array indices, Array coefficients, double lower, double upper, Length count)
-{
-    solver.configure([&](auto &native) {
-        const auto n = count.value_or(indices.size());
-        const auto index = integer_vector(indices, n);
-        for (ae_int_t i = 0; i < n; ++i)
-        {
-            if (index[i] < 0 || index[i] >= native.variables)
-            {
-                throw std::invalid_argument("constraint coefficient index is outside the optimization dimension");
-            }
-        }
-        function(native.state, index, real_vector(coefficients, n), n, lower, upper, alglib::xdefault);
     });
 }
 }

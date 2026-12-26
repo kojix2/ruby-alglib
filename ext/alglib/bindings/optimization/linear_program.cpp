@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/mathematical_program.hpp"
 
 namespace ruby_alglib
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace mathematical_program;
+using namespace linear_constraint_inputs;
 using alglib::minlpreport;
 using alglib::minlpstate;
 using LinearProgram = Program<minlpstate>;

@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/quadratic_program.hpp"
 
 namespace ruby_alglib
@@ -7,7 +8,9 @@ using namespace Rice;
 
 namespace
 {
+using alglib::sparsematrix;
 using namespace mathematical_program;
+using namespace linear_constraint_inputs;
 using alglib::integer_1d_array;
 using alglib::minqpstate;
 using SignedLinear = void (*)(minqpstate &, const real_2d_array &, const integer_1d_array &, ae_int_t, alglib::xparams);
@@ -46,24 +49,6 @@ void set_mixed_signed(QuadraticProgram &program, const sparsematrix &sparse, Arr
         configure<QuadraticProgram, alglib::minqpsetlcmixed>(program, sparse, from_sparse, sparse_rows,
                                                           values, from_dense, dense_rows);
     }
-}
-
-void set_mixed(QuadraticProgram &program, const sparsematrix &sparse, Array dense, Array lower, Array upper,
-               Length sparse_count, Length dense_count)
-{
-    const auto sparse_rows = sparse_count.value_or(alglib::sparsegetnrows(sparse));
-    const auto dense_rows = dense_count.value_or(dense.size());
-    if (sparse_rows < 0 || dense_rows < 0 || sparse_rows > element_limit - dense_rows)
-    {
-        throw std::invalid_argument("invalid number of linear constraints");
-    }
-    if (sparse_rows > 0)
-    {
-        require_initialized_crs(sparse);
-    }
-    const auto count = sparse_rows + dense_rows;
-    configure<QuadraticProgram, alglib::minqpsetlc2mixed>(program, sparse, sparse_rows,
-        real_matrix(dense, dense_rows, program.variables), dense_rows, real_vector(lower, count), real_vector(upper, count));
 }
 
 ae_int_t add_quadratic_sparse(QuadraticProgram &program, const sparsematrix &matrix, bool upper, Array linear,
@@ -132,7 +117,7 @@ void bind_quadratic_program_constraints(Module raw)
                                state, matrix, lower, upper, count)
        .define_module_function("minqpsetlc2", &set_linear_sparse<QuadraticProgram, alglib::minqpsetlc2>,
                                state, matrix, lower, upper, count)
-       .define_module_function("minqpsetlc2mixed", &set_mixed, state, sparse, dense, lower, upper, n_sparse, n_dense)
+       .define_module_function("minqpsetlc2mixed", &set_linear_mixed<QuadraticProgram, alglib::minqpsetlc2mixed>, state, sparse, dense, lower, upper, n_sparse, n_dense)
        .define_module_function("minqpaddlc2dense", &add_linear_dense<QuadraticProgram, alglib::minqpaddlc2dense>,
                                state, coefficients, lower, upper)
        .define_module_function("minqpaddlc2", &add_linear_sparse<QuadraticProgram, alglib::minqpaddlc2>,

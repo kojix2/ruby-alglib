@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "linear_algebra/sparse_inputs.hpp"
 #include "optimization/mathematical_program.hpp"
 #include "support/default_parameters.hpp"
 #include <cmath>
@@ -11,7 +12,7 @@ namespace
 {
 using mathematical_program::ae_int_t;
 using mathematical_program::Length;
-using mathematical_program::sparsematrix;
+using alglib::sparsematrix;
 using alglib::lptestproblem;
 
 lptestproblem create(ae_int_t n, std::optional<double> target)

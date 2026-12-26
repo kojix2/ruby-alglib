@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
 
 namespace ruby_alglib
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace vector_optimizer;
+using namespace linear_constraint_inputs;
 using alglib::mindfstate;
 using alglib::mindfreport;
 using DerivativeFree = ReverseCommunication<batched_optimizer::Protocol<mindfstate, alglib::mindfiteration>>;
@@ -49,7 +51,7 @@ void bind_derivative_free(Module raw)
     const auto population = Arg("population") = ae_int_t{0};
     raw.define_module_function("mindfcreate", &create_derivative_free, Arg("initial"), Arg("n") = Length{})
        .define_module_function("mindfsetbc", &configure_bounds<DerivativeFree, alglib::mindfsetbc>, state, lower, upper)
-       .define_module_function("mindfsetlc2dense", &set_dense_linear<DerivativeFree, static_cast<DenseLinear>(alglib::mindfsetlc2dense)>,
+       .define_module_function("mindfsetlc2dense", &set_linear_dense<DerivativeFree, static_cast<DenseLinear>(alglib::mindfsetlc2dense)>,
                                state, Arg("matrix"), lower, upper, count)
        .define_module_function("mindfsetnlc2", &set_nonlinear, state, lower, upper, count)
        .define_module_function("mindfsetcondfx", &configure<DerivativeFree, alglib::mindfsetcondfx, double, double>,

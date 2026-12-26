@@ -1,3 +1,4 @@
+#include "linear_algebra/sparse_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
 #include <vector>
 
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace vector_optimizer;
+using alglib::sparsematrix;
 using alglib_impl::rcommv2_buffers;
 using alglib_impl::rcommv2_callbacks;
 using alglib_impl::rcommv2_request;

@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/vector_optimizer.hpp"
 
 namespace ruby_alglib
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace vector_optimizer;
+using namespace linear_constraint_inputs;
 using alglib::minmostate;
 using alglib::minmoreport;
 using Multiobjective = ReverseCommunication<vector_optimizer::Protocol<minmostate, alglib::minmoiteration>>;
@@ -82,17 +84,17 @@ void bind_multiobjective(Module raw)
        .define_module_function("minmosetalgonbi", &configure<Multiobjective, alglib::minmosetalgonbi, ae_int_t, bool>,
                                state, Arg("front_size"), Arg("polish"))
        .define_module_function("minmosetbc", &configure_bounds<Multiobjective, alglib::minmosetbc>, state, lower, upper)
-       .define_module_function("minmosetlc2dense", &set_dense_linear<Multiobjective, static_cast<DenseLinear>(alglib::minmosetlc2dense)>,
+       .define_module_function("minmosetlc2dense", &set_linear_dense<Multiobjective, static_cast<DenseLinear>(alglib::minmosetlc2dense)>,
                                state, matrix, lower, upper, count)
-       .define_module_function("minmosetlc2", &set_sparse_linear<Multiobjective, alglib::minmosetlc2>,
+       .define_module_function("minmosetlc2", &set_linear_sparse<Multiobjective, alglib::minmosetlc2>,
                                state, matrix, lower, upper, count)
-       .define_module_function("minmosetlc2mixed", &set_mixed_linear<Multiobjective, alglib::minmosetlc2mixed>,
+       .define_module_function("minmosetlc2mixed", &set_linear_mixed<Multiobjective, alglib::minmosetlc2mixed>,
                                state, sparse, dense, lower, upper, Arg("sparse_count") = Length{}, Arg("dense_count") = Length{})
-       .define_module_function("minmoaddlc2dense", &append_dense_linear<Multiobjective, alglib::minmoaddlc2dense>,
+       .define_module_function("minmoaddlc2dense", &add_linear_dense<Multiobjective, alglib::minmoaddlc2dense>,
                                state, coefficients, lower, upper)
-       .define_module_function("minmoaddlc2", &append_sparse_linear<Multiobjective, alglib::minmoaddlc2>,
+       .define_module_function("minmoaddlc2", &add_linear_sparse<Multiobjective, alglib::minmoaddlc2>,
                                state, Arg("indices"), coefficients, lower, upper, count)
-       .define_module_function("minmoaddlc2sparsefromdense", &append_dense_linear<Multiobjective, alglib::minmoaddlc2sparsefromdense>,
+       .define_module_function("minmoaddlc2sparsefromdense", &add_linear_dense<Multiobjective, alglib::minmoaddlc2sparsefromdense>,
                                state, coefficients, lower, upper)
        .define_module_function("minmosetnlc2", &set_nonlinear, state, lower, upper, count)
        .define_module_function("minmosetcond", &configure<Multiobjective, alglib::minmosetcond, double, ae_int_t>,

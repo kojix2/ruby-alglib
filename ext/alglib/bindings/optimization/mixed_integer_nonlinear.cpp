@@ -1,5 +1,6 @@
 #include "bindings.hpp"
 #include "minlp.h"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
 
 namespace ruby_alglib
@@ -9,6 +10,7 @@ using namespace Rice;
 namespace
 {
 using namespace vector_optimizer;
+using namespace linear_constraint_inputs;
 using alglib::minlpsolverreport;
 using alglib::minlpsolverstate;
 using MixedInteger = ReverseCommunication<batched_optimizer::Protocol<minlpsolverstate, alglib::minlpsolveriteration>>;
@@ -73,18 +75,18 @@ void bind_mixed_integer_nonlinear(Module raw)
     const auto count = Arg("count") = Length{};
     raw.define_module_function("minlpsolvercreate", &create_integer, initial, Arg("n") = Length{}, Arg("sparse_jacobian") = false)
        .define_module_function("minlpsolversetbc", &configure_bounds<MixedInteger, alglib::minlpsolversetbc>, state, lower, upper)
-       .define_module_function("minlpsolversetlc2dense", &set_dense_linear<MixedInteger, static_cast<DenseLinear>(alglib::minlpsolversetlc2dense)>,
+       .define_module_function("minlpsolversetlc2dense", &set_linear_dense<MixedInteger, static_cast<DenseLinear>(alglib::minlpsolversetlc2dense)>,
                                state, matrix, lower, upper, count)
-       .define_module_function("minlpsolversetlc2", &set_sparse_linear<MixedInteger, alglib::minlpsolversetlc2>,
+       .define_module_function("minlpsolversetlc2", &set_linear_sparse<MixedInteger, alglib::minlpsolversetlc2>,
                                state, matrix, lower, upper, count)
-       .define_module_function("minlpsolversetlc2mixed", &set_mixed_linear<MixedInteger, alglib::minlpsolversetlc2mixed>,
+       .define_module_function("minlpsolversetlc2mixed", &set_linear_mixed<MixedInteger, alglib::minlpsolversetlc2mixed>,
                                state, Arg("sparse"), Arg("dense"), lower, upper,
                                Arg("sparse_count") = Length{}, Arg("dense_count") = Length{})
-       .define_module_function("minlpsolveraddlc2dense", &append_dense_linear<MixedInteger, alglib::minlpsolveraddlc2dense>,
+       .define_module_function("minlpsolveraddlc2dense", &add_linear_dense<MixedInteger, alglib::minlpsolveraddlc2dense>,
                                state, coefficients, lower, upper)
-       .define_module_function("minlpsolveraddlc2", &append_sparse_linear<MixedInteger, alglib::minlpsolveraddlc2>,
+       .define_module_function("minlpsolveraddlc2", &add_linear_sparse<MixedInteger, alglib::minlpsolveraddlc2>,
                                state, indices, coefficients, lower, upper, count)
-       .define_module_function("minlpsolveraddlc2sparsefromdense", &append_dense_linear<MixedInteger, alglib::minlpsolveraddlc2sparsefromdense>,
+       .define_module_function("minlpsolveraddlc2sparsefromdense", &add_linear_dense<MixedInteger, alglib::minlpsolveraddlc2sparsefromdense>,
                                state, coefficients, lower, upper)
        .define_module_function("minlpsolversetnlc2", &set_nonlinear, state, lower, upper, count)
        .define_module_function("minlpsolveraddnlc2", &configure<MixedInteger, alglib::minlpsolveraddnlc2, double, double>,

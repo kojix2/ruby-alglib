@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
 
 namespace ruby_alglib
@@ -8,6 +9,7 @@ using namespace Rice;
 namespace
 {
 using namespace vector_optimizer;
+using namespace linear_constraint_inputs;
 using alglib::minnlcreport;
 using alglib::minnlcstate;
 using NonlinearConstraints = ReverseCommunication<batched_optimizer::Protocol<minnlcstate, alglib::minnlciteration>>;
@@ -115,20 +117,20 @@ void bind_nonlinear_constraints(Module raw)
        .define_module_function("minnlccreatebuf", &create_analytic_buffer, state, initial, n, sparse)
        .define_module_function("minnlccreatefbuf", &create_numerical_buffer, state, initial, diff, n)
        .define_module_function("minnlcsetbc", &configure_bounds<NonlinearConstraints, alglib::minnlcsetbc>, state, lower, upper)
-       .define_module_function("minnlcsetlc", &set_signed_linear<NonlinearConstraints, static_cast<SignedLinear>(alglib::minnlcsetlc)>,
+       .define_module_function("minnlcsetlc", &set_linear_signed<NonlinearConstraints, static_cast<SignedLinear>(alglib::minnlcsetlc)>,
                                state, matrix, Arg("types"), count)
-       .define_module_function("minnlcsetlc2dense", &set_dense_linear<NonlinearConstraints, static_cast<DenseLinear>(alglib::minnlcsetlc2dense)>,
+       .define_module_function("minnlcsetlc2dense", &set_linear_dense<NonlinearConstraints, static_cast<DenseLinear>(alglib::minnlcsetlc2dense)>,
                                state, matrix, lower, upper, count)
-       .define_module_function("minnlcsetlc2", &set_sparse_linear<NonlinearConstraints, alglib::minnlcsetlc2>,
+       .define_module_function("minnlcsetlc2", &set_linear_sparse<NonlinearConstraints, alglib::minnlcsetlc2>,
                                state, matrix, lower, upper, count)
-       .define_module_function("minnlcsetlc2mixed", &set_mixed_linear<NonlinearConstraints, alglib::minnlcsetlc2mixed>,
+       .define_module_function("minnlcsetlc2mixed", &set_linear_mixed<NonlinearConstraints, alglib::minnlcsetlc2mixed>,
                                state, Arg("sparse"), Arg("dense"), lower, upper,
                                Arg("sparse_count") = Length{}, Arg("dense_count") = Length{})
-       .define_module_function("minnlcaddlc2dense", &append_dense_linear<NonlinearConstraints, alglib::minnlcaddlc2dense>,
+       .define_module_function("minnlcaddlc2dense", &add_linear_dense<NonlinearConstraints, alglib::minnlcaddlc2dense>,
                                state, coefficients, lower, upper)
-       .define_module_function("minnlcaddlc2", &append_sparse_linear<NonlinearConstraints, alglib::minnlcaddlc2>,
+       .define_module_function("minnlcaddlc2", &add_linear_sparse<NonlinearConstraints, alglib::minnlcaddlc2>,
                                state, Arg("indices"), coefficients, lower, upper, count)
-       .define_module_function("minnlcaddlc2sparsefromdense", &append_dense_linear<NonlinearConstraints, alglib::minnlcaddlc2sparsefromdense>,
+       .define_module_function("minnlcaddlc2sparsefromdense", &add_linear_dense<NonlinearConstraints, alglib::minnlcaddlc2sparsefromdense>,
                                state, coefficients, lower, upper)
        .define_module_function("minnlcsetnlc", &set_nonlinear_signed, state, Arg("equalities"), Arg("inequalities"))
        .define_module_function("minnlcsetnlc2", &set_nonlinear, state, lower, upper, count)
