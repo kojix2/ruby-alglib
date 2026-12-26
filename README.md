@@ -181,6 +181,12 @@ In out-of-core mode, call `sparsesolveroocstart` with the right-hand side, then 
 
 For positive definite systems, use `lincgcreate`, `lincgsolvesparse`, and `lincgresults`. For rectangular least-squares systems, use `linlsqrcreate`, `linlsqrsolvesparse`, and `linlsqrresults`. A running LSQR solve uses a copy of the sparse matrix so another Ruby thread can read its iteration count or request termination.
 
+### Nonlinear equations
+
+Create an LM state with `nleqcreatelm(equations, initial)`. Pass two callables to `nleqsolve`. The merit callback returns the sum of squared residuals and the Jacobian callback returns `[residuals, jacobian]`. Retrieve `[solution, report]` with `nleqresults` or supply a reusable output array to `nleqresultsbuf`.
+
+`nleqiteration` also accepts replies directly. It returns `[:merit, x]`, `[:jacobian, x]`, `[:progress, x, merit]`, or `nil` when finished. Advance a progress notification without a reply. Restart the state at a new point with `nleqrestartfrom`.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.

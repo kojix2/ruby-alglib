@@ -31,6 +31,7 @@ extern "C" void Init_native()
     bind_hypothesis_testing(raw);
     bind_kd_tree(raw);
     bind_lbfgs(raw);
+    bind_nonlinear_equations(raw);
     bind_ode_solver(raw);
     bind_sparse_matrix(raw);
     bind_sparse_arithmetic(raw);

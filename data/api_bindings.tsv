@@ -222,6 +222,15 @@ function	minlbfgsrestartfrom	Alglib::Raw.minlbfgsrestartfrom	optimization/lbfgs_
 function	minlbfgsresults	Alglib::Raw.minlbfgsresults	optimization/lbfgs_test.rb
 function	minlbfgssetcond	Alglib::Raw.minlbfgssetcond	optimization/lbfgs_test.rb
 function	minlbfgssetxrep	Alglib::Raw.minlbfgssetxrep	optimization/lbfgs_test.rb
+function	nleqcreatelm	Alglib::Raw.nleqcreatelm	optimization/nonlinear_equations_test.rb
+function	nleqiteration	Alglib::Raw.nleqiteration	optimization/nonlinear_equations_test.rb
+function	nleqrestartfrom	Alglib::Raw.nleqrestartfrom	optimization/nonlinear_equations_test.rb
+function	nleqresults	Alglib::Raw.nleqresults	optimization/nonlinear_equations_test.rb
+function	nleqresultsbuf	Alglib::Raw.nleqresultsbuf	optimization/nonlinear_equations_test.rb
+function	nleqsetcond	Alglib::Raw.nleqsetcond	optimization/nonlinear_equations_test.rb
+function	nleqsetstpmax	Alglib::Raw.nleqsetstpmax	optimization/nonlinear_equations_test.rb
+function	nleqsetxrep	Alglib::Raw.nleqsetxrep	optimization/nonlinear_equations_test.rb
+function	nleqsolve	Alglib::Raw.nleqsolve	optimization/nonlinear_equations_test.rb
 function	normalcdf	Alglib::Raw.normalcdf	special_functions/special_functions_test.rb
 function	normaldistribution	Alglib::Raw.normaldistribution	special_functions/special_functions_test.rb
 function	normalpdf	Alglib::Raw.normalpdf	special_functions/special_functions_test.rb
@@ -462,6 +471,8 @@ type	linlsqrreport	Alglib::Raw::LinLSQRReport	linear_algebra/sparse_krylov_solve
 type	linlsqrstate	Alglib::Raw::LinLSQRState	linear_algebra/sparse_krylov_solvers_test.rb
 type	matinvreport	Alglib::Raw::MatrixInverseReport	linear_algebra/dense_matrix_test.rb
 type	minlbfgsstate	Alglib::Raw::MinLBFGSState	optimization/lbfgs_test.rb
+type	nleqreport	Alglib::Raw::NLEQReport	optimization/nonlinear_equations_test.rb
+type	nleqstate	Alglib::Raw::NLEQState	optimization/nonlinear_equations_test.rb
 type	odesolverreport	Alglib::Raw::ODESolverReport	differential_equations/ode_solver_test.rb
 type	odesolverstate	Alglib::Raw::ODESolverState	differential_equations/ode_solver_test.rb
 type	polynomialfitreport	Alglib::Raw::PolynomialFitReport	interpolation/barycentric_test.rb

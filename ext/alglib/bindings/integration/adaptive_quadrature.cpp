@@ -34,6 +34,10 @@ struct IntegralProtocol
 
     static void reply(NativeState &state, Object value)
     {
+        if (value.is_nil())
+        {
+            throw std::invalid_argument("a value is required for the outstanding request");
+        }
         state.f = Rice::detail::From_Ruby<double>().convert(value.value());
     }
 };
