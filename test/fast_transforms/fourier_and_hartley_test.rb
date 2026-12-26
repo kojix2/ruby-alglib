@@ -90,6 +90,14 @@ class FourierAndHartleyTest < Test::Unit::TestCase
     assert_raise(FrozenError) { RAW.fhtr1d([1].freeze) }
   end
 
+  def test_ruby_hartley_preserves_inputs
+    input = [1, 2].freeze
+    transformed = Alglib.hartley_transform(input)
+    assert_complex_values [3, -1], transformed
+    assert_complex_values input, Alglib.hartley_transform(transformed.freeze, inverse: true)
+    assert_raise(ArgumentError) { Alglib.fft([1, :unused]) }
+  end
+
   private
 
   def assert_complex_values(expected, actual)

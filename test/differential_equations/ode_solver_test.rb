@@ -84,6 +84,11 @@ class OdeTest < Test::Unit::TestCase
     assert_in_delta Math.exp(1), RAW.odesolverresults(state)[1].last.first, 1e-6
   end
 
+  def test_ruby_solver_rejects_a_nonmonotonic_grid
+    assert_raise(ArgumentError) { Alglib.solve_ode([1], [0, 1, 0.5]) { |y, _t| y } }
+    assert_raise(ArgumentError) { Alglib.solve_ode([1], [0, 0]) { |y, _t| y } }
+  end
+
   private
 
   def assert_solution(expected, expected_grid, actual_grid, actual)

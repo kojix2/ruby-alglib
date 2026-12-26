@@ -37,6 +37,18 @@ class KDTreeTest < Test::Unit::TestCase
     assert_in_delta 2.0, RAW.kdtreequeryresultsdistancesi(@tree)[1], 1e-12
   end
 
+  def test_ruby_tree_returns_tagged_neighbors_with_distances
+    index = Alglib.kd_tree(POINTS.map { |row| row.take(2) }, tags: %i[a b c d])
+    neighbors = index.nearest([0, 0], count: 2)
+    assert_equal %i[a c], neighbors.map(&:tag)
+    assert_equal [[0, 0], [1, 1]], neighbors.map(&:point)
+    assert_in_delta Math.sqrt(2), neighbors.last.distance, 1e-12
+    assert_equal %i[a c], index.within_radius([0, 0], radius: 1.5).map(&:tag)
+    assert_empty index.within_radius([3, 3], radius: 0.5)
+    assert_raise(ArgumentError) { index.nearest([0, 0, 1]) }
+    assert_raise(ArgumentError) { index.nearest([0, 0], count: 0) }
+  end
+
   def test_radius_and_box_queries
     assert_equal 2, RAW.kdtreequeryrnn(@tree, [0, 0], 1.5)
     assert_equal [100, 300], RAW.kdtreequeryresultstags(@tree)

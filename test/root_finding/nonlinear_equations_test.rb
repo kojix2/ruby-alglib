@@ -78,6 +78,18 @@ class NonlinearEquationsTest < Test::Unit::TestCase
     assert_solution [2, 3], *RAW.nleqresults(state)
   end
 
+  def test_ruby_solver_reports_a_root_or_no_solution
+    derivatives = ->((x, y)) { [[2 * x, 0], [0, 1], [1, 1]] }
+    residuals = ->((x, y)) { [x**2 - 4, y - 3, x + y - 5] }
+    point, report = Alglib.solve_nonlinear([1, 0], equations: 3, jacobian: derivatives, &residuals)
+    assert_solution [2, 3], point, report
+
+    point, report = Alglib.solve_nonlinear([1, 0], equations: 3, jacobian: derivatives, max_iterations: 1, &residuals)
+    assert_nil point
+    assert_equal 5, report.terminationtype
+    assert_raise(ArgumentError) { Alglib.solve_nonlinear([1, 0], jacobian: derivatives, &residuals) }
+  end
+
   private
 
   def jacobian(point)

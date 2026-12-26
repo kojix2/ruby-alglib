@@ -5,8 +5,10 @@ module Alglib
   def self.integrate(left, right, &integrand)
     raise ArgumentError, 'an integrand block is required' unless integrand
 
+    Arguments.number!(left, 'left endpoint')
+    Arguments.number!(right, 'right endpoint')
     state = Raw.autogksmooth(left, right)
     Raw.autogkintegrate(state, ->(x, _left_distance, _right_distance) { integrand.call(x) })
-    Raw.autogkresults(state)
+    Arguments.solver_result(*Raw.autogkresults(state))
   end
 end

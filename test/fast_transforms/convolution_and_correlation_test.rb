@@ -33,6 +33,19 @@ class ConvolutionAndCorrelationTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { RAW.corrc1d([1, 2], [3], 3) }
   end
 
+  def test_ruby_convolution_and_correlation_dispatch_by_type_and_shape
+    signal = [1, 2, 3].freeze
+    other = [1, -1].freeze
+    assert_vector [1, 1, 1, -3], Alglib.convolve(signal, other)
+    assert_vector convolution(signal, other, circular: true), Alglib.convolve(signal, other, circular: true)
+    assert_vector correlation(signal, other, circular: false), Alglib.correlate(signal, other)
+
+    complex = [Complex(1, 1), 2]
+    assert_vector correlation(complex, other, circular: true), Alglib.correlate(complex, other, circular: true)
+    assert_vector convolution(complex, other, circular: false), Alglib.convolve(complex, other)
+    assert_raise(ArgumentError) { Alglib.convolve(signal, [1, :tail]) }
+  end
+
   private
 
   def check_convolutions(kind, signal, response, buffer_class)

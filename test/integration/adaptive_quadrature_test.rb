@@ -38,6 +38,10 @@ class AdaptiveQuadratureTest < Test::Unit::TestCase
     assert_in_delta expected, value, 1e-10
   end
 
+  def test_ruby_integrate_requires_finite_endpoints
+    assert_raise(ArgumentError) { Alglib.integrate(0, Float::INFINITY) { |x| x } }
+  end
+
   def test_integrator_can_be_driven_one_step_at_a_time
     state = RAW.autogksmooth(0, 1)
     assert_kind_of RAW::AutoGKState, state

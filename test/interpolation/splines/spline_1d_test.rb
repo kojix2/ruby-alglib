@@ -117,6 +117,18 @@ class SplineTest < Test::Unit::TestCase
     end
   end
 
+  def test_ruby_spline_uses_natural_boundary_conditions_and_accepts_linear_models
+    x = [0, 1, 3, 4].freeze
+    y = [1, -1, 2, 4].freeze
+    points = [0.5, 2.0, 3.5]
+    model = Alglib.spline(x, y)
+    reference = RReference.evaluate('splinefun(x, y, method = "natural")(points)', x: x, y: y, points: points)
+    assert_vector reference, points.map { |point| model.call(point) }
+    assert_in_delta 0, Alglib.spline(x, y, method: :linear).call(0.5), 1e-10
+    assert_raise(ArgumentError) { Alglib.spline(x, y.take(2)) }
+    assert_raise(ArgumentError) { Alglib.spline(x, y, method: :unknown) }
+  end
+
   private
 
   def assert_fit(result)

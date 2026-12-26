@@ -50,6 +50,19 @@ module Alglib
       value
     end
 
+    def positive!(value, name)
+      number!(value, name)
+      raise ArgumentError, "#{name} must be positive" unless value.positive?
+
+      value
+    end
+
+    def samples!(features, targets)
+      matrix!(features, 'features')
+      vector!(targets, 'targets', size: features.size)
+      features.zip(targets).map { |row, target| [*row, target] }
+    end
+
     def complex_values?(values)
       values.any? { |value| value.is_a?(Array) ? complex_values?(value) : value.is_a?(Complex) }
     end
