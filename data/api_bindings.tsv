@@ -238,6 +238,12 @@ function	sparseappendcompressedrow	Alglib::Raw.sparseappendcompressedrow	linear_
 function	sparseappendelement	Alglib::Raw.sparseappendelement	linear_algebra/sparse_matrix_test.rb
 function	sparseappendemptyrow	Alglib::Raw.sparseappendemptyrow	linear_algebra/sparse_matrix_test.rb
 function	sparseappendmatrix	Alglib::Raw.sparseappendmatrix	linear_algebra/sparse_matrix_test.rb
+function	sparsecholesky	Alglib::Raw.sparsecholesky	linear_algebra/sparse_factorization_test.rb
+function	sparsecholeskyanalyze	Alglib::Raw.sparsecholeskyanalyze	linear_algebra/sparse_factorization_test.rb
+function	sparsecholeskyfactorize	Alglib::Raw.sparsecholeskyfactorize	linear_algebra/sparse_factorization_test.rb
+function	sparsecholeskyp	Alglib::Raw.sparsecholeskyp	linear_algebra/sparse_factorization_test.rb
+function	sparsecholeskyreload	Alglib::Raw.sparsecholeskyreload	linear_algebra/sparse_factorization_test.rb
+function	sparsecholeskyskyline	Alglib::Raw.sparsecholeskyskyline	linear_algebra/sparse_factorization_test.rb
 function	sparseconvertto	Alglib::Raw.sparseconvertto	linear_algebra/sparse_matrix_test.rb
 function	sparseconverttocrs	Alglib::Raw.sparseconverttocrs	linear_algebra/sparse_matrix_test.rb
 function	sparseconverttohash	Alglib::Raw.sparseconverttohash	linear_algebra/sparse_matrix_test.rb
@@ -285,6 +291,7 @@ function	sparsegetuppercount	Alglib::Raw.sparsegetuppercount	linear_algebra/spar
 function	sparseiscrs	Alglib::Raw.sparseiscrs	linear_algebra/sparse_matrix_test.rb
 function	sparseishash	Alglib::Raw.sparseishash	linear_algebra/sparse_matrix_test.rb
 function	sparseissks	Alglib::Raw.sparseissks	linear_algebra/sparse_matrix_test.rb
+function	sparselu	Alglib::Raw.sparselu	linear_algebra/sparse_factorization_test.rb
 function	sparsemergepatterns	Alglib::Raw.sparsemergepatterns	linear_algebra/sparse_matrix_test.rb
 function	sparsemm	Alglib::Raw.sparsemm	linear_algebra/sparse_arithmetic_test.rb
 function	sparsemm2	Alglib::Raw.sparsemm2	linear_algebra/sparse_arithmetic_test.rb
@@ -369,6 +376,8 @@ type	minlbfgsstate	Alglib::Raw::MinLBFGSState	optimization/lbfgs_test.rb
 type	odesolverreport	Alglib::Raw::ODESolverReport	differential_equations/ode_solver_test.rb
 type	odesolverstate	Alglib::Raw::ODESolverState	differential_equations/ode_solver_test.rb
 type	polynomialfitreport	Alglib::Raw::PolynomialFitReport	interpolation/barycentric_test.rb
+type	sparsebuffers	Alglib::Raw::SparseBuffers	linear_algebra/sparse_factorization_test.rb
+type	sparsedecompositionanalysis	Alglib::Raw::SparseDecompositionAnalysis	linear_algebra/sparse_factorization_test.rb
 type	sparsematrix	Alglib::Raw::SparseMatrix	linear_algebra/sparse_matrix_test.rb
 type	spline1dfitreport	Alglib::Raw::Spline1DFitReport	interpolation/spline_1d_test.rb
 type	spline1dinterpolant	Alglib::Raw::Spline1DInterpolant	interpolation/spline_1d_test.rb

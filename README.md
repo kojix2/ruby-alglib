@@ -149,6 +149,12 @@ Copy and creation methods return a `SparseMatrix`. Buffered variants take a dest
 
 Use `sparsemv` or `sparsemm` to multiply a CRS or SKS matrix by a Ruby vector or matrix. The `sparsemtv` and `sparsemtm` variants multiply by its transpose. `sparsegemv` updates a subvector of its output array, and `sparsetrsv` replaces the leading entries of the right-hand side with the solution. The row and column scaling methods update the sparse matrix.
 
+### Sparse factorizations
+
+`sparselu` overwrites a CRS matrix with its compact LU factors and returns `[nonsingular, row_pivots, column_pivots]`. `sparsecholesky` and `sparsecholeskyskyline` overwrite the factorized triangle, and `sparsecholeskyp` also returns pivots as `[success, pivots]`.
+
+`sparsecholeskyanalyze` returns `[success, analysis]`. Use `sparsecholeskyfactorize` to obtain `[success, factor, diagonal, pivots]` from that analysis. A failed analysis or factorization returns `nil` for unavailable outputs. `sparsecholeskyreload` reuses the analysis when the numerical entries change and the stored positions of the selected triangle match.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.

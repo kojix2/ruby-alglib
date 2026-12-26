@@ -17,6 +17,7 @@ void bind_lbfgs(Rice::Module raw);
 void bind_ode_solver(Rice::Module raw);
 void bind_pca(Rice::Module raw);
 void bind_sparse_arithmetic(Rice::Module raw);
+void bind_sparse_factorization(Rice::Module raw);
 void bind_sparse_matrix(Rice::Module raw);
 void bind_special_functions(Rice::Module raw);
 void bind_spline_1d(Rice::Module raw);
