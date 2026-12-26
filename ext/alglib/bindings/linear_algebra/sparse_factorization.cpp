@@ -46,7 +46,10 @@ Pattern triangle_pattern(const sparsematrix &matrix, bool upper)
             pattern.emplace_back(row, column);
         }
     }
-    std::sort(pattern.begin(), pattern.end());
+    if (upper || !alglib::sparseiscrs(matrix))
+    {
+        std::sort(pattern.begin(), pattern.end());
+    }
     return pattern;
 }
 

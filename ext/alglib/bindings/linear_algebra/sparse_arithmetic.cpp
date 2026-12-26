@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "linear_algebra/sparse_inputs.hpp"
 #include "support/arrays.hpp"
 #include "linalg.h"
 #include <optional>
@@ -149,6 +150,7 @@ Array triangular_solve(const sparsematrix &matrix, bool upper, bool unit, ae_int
     auto values = real_vector(input, size);
     if (!unit && size == alglib::sparsegetnrows(matrix))
     {
+        require_initialized_crs(matrix);
         for (ae_int_t i = 0; i < size; ++i)
         {
             if (alglib::sparsegetdiagonal(matrix, i) == 0)

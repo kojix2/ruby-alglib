@@ -292,6 +292,7 @@ function	sparseiscrs	Alglib::Raw.sparseiscrs	linear_algebra/sparse_matrix_test.r
 function	sparseishash	Alglib::Raw.sparseishash	linear_algebra/sparse_matrix_test.rb
 function	sparseissks	Alglib::Raw.sparseissks	linear_algebra/sparse_matrix_test.rb
 function	sparselu	Alglib::Raw.sparselu	linear_algebra/sparse_factorization_test.rb
+function	sparselusolve	Alglib::Raw.sparselusolve	linear_algebra/sparse_direct_solvers_test.rb
 function	sparsemergepatterns	Alglib::Raw.sparsemergepatterns	linear_algebra/sparse_matrix_test.rb
 function	sparsemm	Alglib::Raw.sparsemm	linear_algebra/sparse_arithmetic_test.rb
 function	sparsemm2	Alglib::Raw.sparsemm2	linear_algebra/sparse_arithmetic_test.rb
@@ -308,6 +309,11 @@ function	sparsescale	Alglib::Raw.sparsescale	linear_algebra/sparse_arithmetic_te
 function	sparseset	Alglib::Raw.sparseset	linear_algebra/sparse_matrix_test.rb
 function	sparsesmm	Alglib::Raw.sparsesmm	linear_algebra/sparse_arithmetic_test.rb
 function	sparsesmv	Alglib::Raw.sparsesmv	linear_algebra/sparse_arithmetic_test.rb
+function	sparsesolve	Alglib::Raw.sparsesolve	linear_algebra/sparse_direct_solvers_test.rb
+function	sparsesolvelsreg	Alglib::Raw.sparsesolvelsreg	linear_algebra/sparse_direct_solvers_test.rb
+function	sparsespdcholeskysolve	Alglib::Raw.sparsespdcholeskysolve	linear_algebra/sparse_direct_solvers_test.rb
+function	sparsespdsolve	Alglib::Raw.sparsespdsolve	linear_algebra/sparse_direct_solvers_test.rb
+function	sparsespdsolvesks	Alglib::Raw.sparsespdsolvesks	linear_algebra/sparse_direct_solvers_test.rb
 function	sparseswap	Alglib::Raw.sparseswap	linear_algebra/sparse_matrix_test.rb
 function	sparsesymmpermtbl	Alglib::Raw.sparsesymmpermtbl	linear_algebra/sparse_matrix_test.rb
 function	sparsesymmpermtblbuf	Alglib::Raw.sparsesymmpermtblbuf	linear_algebra/sparse_matrix_test.rb
@@ -379,5 +385,6 @@ type	polynomialfitreport	Alglib::Raw::PolynomialFitReport	interpolation/barycent
 type	sparsebuffers	Alglib::Raw::SparseBuffers	linear_algebra/sparse_factorization_test.rb
 type	sparsedecompositionanalysis	Alglib::Raw::SparseDecompositionAnalysis	linear_algebra/sparse_factorization_test.rb
 type	sparsematrix	Alglib::Raw::SparseMatrix	linear_algebra/sparse_matrix_test.rb
+type	sparsesolverreport	Alglib::Raw::SparseSolverReport	linear_algebra/sparse_direct_solvers_test.rb
 type	spline1dfitreport	Alglib::Raw::Spline1DFitReport	interpolation/spline_1d_test.rb
 type	spline1dinterpolant	Alglib::Raw::Spline1DInterpolant	interpolation/spline_1d_test.rb

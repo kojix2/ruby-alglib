@@ -47,6 +47,9 @@ class SparseMatrixTest < Test::Unit::TestCase
   def test_crs_builders_keep_explicit_storage_and_dense_prefixes
     matrix = RAW.sparsecreatecrs(2, 3, [1, 2])
     assert_raise(RuntimeError) { RAW.sparseenumerate(matrix) }
+    assert_raise(RuntimeError) { RAW.sparsegetdiagonal(matrix, 0) }
+    assert_raise(RuntimeError) { RAW.sparsegetrow(matrix, 0) }
+    assert_raise(RuntimeError) { RAW.sparsegetcompressedrow(matrix, 0) }
     [[0, 2, 6], [1, 0, 2], [1, 2, 0]].each { |i, j, value| matrix[i, j] = value }
     assert_true RAW.sparseiscrs(matrix)
     assert_equal 1, RAW.sparsegetmatrixtype(matrix)

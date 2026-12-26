@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "linear_algebra/sparse_inputs.hpp"
 #include "support/arrays.hpp"
 #include "support/default_parameters.hpp"
 #include "linalg.h"
@@ -178,6 +179,7 @@ void append_compressed_row(sparsematrix &matrix, Array columns, Array values, Le
 
 Array get_row(const sparsematrix &matrix, ae_int_t row)
 {
+    require_initialized_crs(matrix);
     real_1d_array values;
     alglib::sparsegetrow(matrix, row, values);
     return to_ruby(values);
@@ -185,6 +187,7 @@ Array get_row(const sparsematrix &matrix, ae_int_t row)
 
 Array get_compressed_row(const sparsematrix &matrix, ae_int_t row)
 {
+    require_initialized_crs(matrix);
     integer_1d_array columns;
     real_1d_array values;
     ae_int_t count;
@@ -199,6 +202,12 @@ Array get_compressed_row(const sparsematrix &matrix, ae_int_t row)
     result.push(indices);
     result.push(to_ruby(values, count));
     return result;
+}
+
+double get_diagonal(const sparsematrix &matrix, ae_int_t index)
+{
+    require_initialized_crs(matrix);
+    return alglib::sparsegetdiagonal(matrix, index);
 }
 
 Array enumerate(const sparsematrix &matrix)
@@ -312,7 +321,7 @@ void bind_sparse_matrix(Module raw)
                                matrix, Arg("row"), Arg("column"), Arg("value"))
        .define_module_function("sparseexists", with_default_parameters<alglib::sparseexists>(),
                                matrix, Arg("row"), Arg("column"))
-       .define_module_function("sparsegetdiagonal", with_default_parameters<alglib::sparsegetdiagonal>(), matrix, Arg("index"))
+       .define_module_function("sparsegetdiagonal", &get_diagonal, matrix, Arg("index"))
        .define_module_function("sparsegetrow", &get_row, matrix, Arg("row"))
        .define_module_function("sparsegetcompressedrow", &get_compressed_row, matrix, Arg("row"))
        .define_module_function("sparseenumerate", &enumerate, matrix)

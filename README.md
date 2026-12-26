@@ -155,6 +155,18 @@ Use `sparsemv` or `sparsemm` to multiply a CRS or SKS matrix by a Ruby vector or
 
 `sparsecholeskyanalyze` returns `[success, analysis]`. Use `sparsecholeskyfactorize` to obtain `[success, factor, diagonal, pivots]` from that analysis. A failed analysis or factorization returns `nil` for unavailable outputs. `sparsecholeskyreload` reuses the analysis when the numerical entries change and the stored positions of the selected triangle match.
 
+### Direct sparse solvers
+
+```ruby
+raw = Alglib::Raw
+matrix = raw.sparsecreatecrsfromdense([[4, 2], [2, 10]])
+solution, report = raw.sparsespdsolve(matrix, true, [0, -18])
+solution                  # => [1.0, -2.0]
+report.terminationtype    # => 1
+```
+
+`sparsesolve` solves a general square system and `sparsesolvelsreg` solves a regularized least-squares problem. Reuse compact factors with `sparselusolve` or `sparsespdcholeskysolve` for additional right-hand sides. These methods return `[solution, report]`. Inspect `report.terminationtype` before using the solution.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.
