@@ -2,7 +2,11 @@
 
 Load the library with `require 'alglib'`. The `Alglib` methods assemble common numerical workflows. Pass vectors as arrays and dense matrices as rectangular arrays of rows. Methods that take a complete vector or matrix validate its dimensions.
 
-Workflow inputs are converted to native double precision once before calculation. A custom `Numeric` value can provide `to_f`. Transforms, spline evaluation, prediction, spatial search, and t-tests raise `FloatDomainError` if they produce nonfinite results from finite inputs.
+Real-valued inputs accept `Integer`, `Float`, `Rational`, and `BigDecimal`. Load the `bigdecimal` gem to construct `BigDecimal` values. A custom real `Numeric` value can provide `to_f`. Dense linear solves, FFTs, convolution, and correlation also accept `Complex` with supported real components. Integer parameters such as dimensions, iteration counts, and seeds require `Integer`.
+
+ALGLIB computes in native double precision. Real floating-point results are `Float`, and complex results have `Float` components. Nonfinite values generally raise `ArgumentError`. Methods with open bounds can take explicit infinities. `normal_quantile` and `student_t_quantile` return infinities at probabilities `0` and `1` and raise `FloatDomainError` if a positive tail probability rounds to zero.
+
+Transforms, spline evaluation, prediction, spatial search, and t-tests raise `FloatDomainError` if they produce nonfinite results from finite inputs.
 
 Solvers with reports return `[result, report]`. When no usable result is available, they return `[nil, report]`. Malformed inputs raise Ruby exceptions. Reports retain solver-specific diagnostics.
 

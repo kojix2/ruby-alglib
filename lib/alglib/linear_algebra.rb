@@ -46,7 +46,7 @@ module Alglib
   def self.least_squares(matrix, rhs, threshold: 0.0)
     matrix = Arguments.matrix!(matrix, 'matrix')
     rhs = Arguments.vector!(rhs, 'right-hand side', size: matrix.size)
-    threshold = Arguments.in_range!(threshold, 0.0..1.0, 'threshold')
+    threshold = Arguments.in_range!(threshold, 0..1, 'threshold')
     solver_result(*Raw.rmatrixsolvels(matrix, rhs, threshold))
   end
 

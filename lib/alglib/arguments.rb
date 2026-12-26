@@ -73,10 +73,15 @@ module Alglib
     end
 
     def in_range!(value, range, name)
-      value = number!(value, name)
-      raise ArgumentError, "#{name} must be in #{range}" unless range.cover?(value)
+      converted = number!(value, name)
+      comparable = exact_real?(value) ? value : converted
+      raise ArgumentError, "#{name} must be in #{range}" unless range.cover?(comparable) && range.cover?(converted)
 
-      value
+      converted
+    end
+
+    def exact_real?(value)
+      value.is_a?(Integer) || value.is_a?(Rational) || (defined?(::BigDecimal) && value.is_a?(::BigDecimal))
     end
 
     def positive!(value, name)
