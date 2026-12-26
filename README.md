@@ -205,6 +205,19 @@ Create an LM state with `nleqcreatelm(equations, initial)`. Pass two callables t
 
 `nleqiteration` also accepts replies directly. It returns `[:merit, x]`, `[:jacobian, x]`, `[:progress, x, merit]`, or `nil` when finished. Advance a progress notification without a reply. Restart the state at a new point with `nleqrestartfrom`.
 
+### Markov chain Monte Carlo
+
+```ruby
+raw = Alglib::Raw
+state = raw.mcmccreate1([0.0], 0.5)
+raw.mcmcsetalgogaussian(state, 4, 1000, [[1.0]], true)
+raw.mcmcsetseed(state, 1234)
+raw.mcmcrun(state, ->(x) { -0.5 * x.first**2 })
+samples, count, report = raw.mcmcresults(state)
+```
+
+Each sample row contains the walker coordinates followed by its log likelihood. `mcmcsetxrep` enables the optional progress callback. Read `mcmcresults` or request termination from that callback. Use `mcmcrestart` to start a new sampling session from the current walker population. The stepwise interface returns `[:log_likelihood, point]` or `[:progress, point, value]` and returns `nil` at completion. Supply the computed likelihood to the next call after a likelihood request.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.

@@ -60,6 +60,42 @@ public:
         phase = Phase::Ready;
     }
 
+    template <typename Initialize>
+    bool restart_if(Initialize initialize)
+    {
+        BusyGuard guard(busy);
+        if (phase == Phase::Waiting)
+        {
+            throw std::runtime_error("the solver has an outstanding request");
+        }
+        if (!initialize(native))
+        {
+            return false;
+        }
+        phase = Phase::Ready;
+        return true;
+    }
+
+    // Called between native steps, including from a Ruby callback.
+    template <typename Action>
+    void notify(Action action)
+    {
+        if (phase == Phase::Waiting)
+        {
+            action(native);
+        }
+    }
+
+    template <typename Predicate>
+    const NativeState &snapshot(Predicate allowed_request) const
+    {
+        if (phase == Phase::Finished || (phase == Phase::Waiting && allowed_request(native)))
+        {
+            return native;
+        }
+        throw std::runtime_error("results are available at a progress notification or after completion");
+    }
+
     const NativeState &completed() const
     {
         if (busy || phase != Phase::Finished)

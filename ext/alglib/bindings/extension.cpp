@@ -40,6 +40,7 @@ extern "C" void Init_native()
     bind_gauss_quadrature(raw);
     bind_hqrnd(raw);
     bind_hypothesis_testing(raw);
+    bind_mcmc(raw);
     bind_kd_tree(raw);
     bind_lbfgs(raw);
     bind_nonlinear_equations(raw);
