@@ -24,6 +24,8 @@ extern "C" void Init_native()
     bind_condition_numbers(raw);
     bind_dense_matrix(raw);
     bind_dense_solvers(raw);
+    bind_orthogonal_reductions(raw);
+    bind_singular_values(raw);
     bind_polynomial_roots(raw);
     bind_descriptive_statistics(raw);
     bind_fast_transforms(raw);

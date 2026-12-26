@@ -28,10 +28,10 @@ Matrix read_matrix(Array values)
 inline double ruby_number(double value) { return value; }
 inline std::complex<double> ruby_number(const alglib::complex &value) { return {value.x, value.y}; }
 
-inline ae_int_t dimension(Length size, ae_int_t limit)
+inline ae_int_t dimension(Length size, ae_int_t limit, ae_int_t minimum = 1)
 {
     const ae_int_t result = size.value_or(limit);
-    if (result <= 0 || result > limit)
+    if (result < minimum || result > limit)
     {
         throw std::invalid_argument("requested matrix dimensions exceed the input size or are empty");
     }
@@ -39,13 +39,13 @@ inline ae_int_t dimension(Length size, ae_int_t limit)
 }
 
 template <typename Matrix>
-ae_int_t square_dimension(const Matrix &matrix, Length size)
+ae_int_t square_dimension(const Matrix &matrix, Length size, ae_int_t minimum = 1)
 {
     if (!size && matrix.rows() != matrix.cols())
     {
         throw std::invalid_argument("the matrix must be square when n is omitted");
     }
-    return dimension(size, std::min(matrix.rows(), matrix.cols()));
+    return dimension(size, std::min(matrix.rows(), matrix.cols()), minimum);
 }
 
 template <typename Matrix>

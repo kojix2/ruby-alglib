@@ -135,6 +135,8 @@ The LU, Cholesky, and inverse methods update the supplied matrix. Inverse method
 
 The `rcond` methods return reciprocal condition numbers. Use the variants for general, triangular, symmetric or Hermitian positive definite, LU-factorized, and Cholesky-factorized matrices. `rmatrixrcond2rect` uses the singular values of a rectangular matrix.
 
+The real and complex QR and LQ builders overwrite the supplied arrays with compact factors and return reflector coefficients. Use the matching `unpackq`, `unpackr`, or `unpackl` operations to get the individual factors. `rmatrixsvd` returns `[success, values, u, vt]`; the vector modes select no vectors, economy bases, or full bases. The Hessenberg and real Schur methods expose orthogonal similarity transformations.
+
 ### Dense linear systems
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.
