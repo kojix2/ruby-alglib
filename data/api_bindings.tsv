@@ -135,6 +135,11 @@ function	fftr1dinv	Alglib::Raw.fftr1dinv	fast_transforms/fft_test.rb
 function	fftr1dinvbuf	Alglib::Raw.fftr1dinvbuf	fast_transforms/fast_transforms_test.rb
 function	fhtr1d	Alglib::Raw.fhtr1d	fast_transforms/fast_transforms_test.rb
 function	fhtr1dinv	Alglib::Raw.fhtr1dinv	fast_transforms/fast_transforms_test.rb
+function	fitspherels	Alglib::Raw.fitspherels	interpolation/sphere_fitting_test.rb
+function	fitspheremc	Alglib::Raw.fitspheremc	interpolation/sphere_fitting_test.rb
+function	fitspheremi	Alglib::Raw.fitspheremi	interpolation/sphere_fitting_test.rb
+function	fitspheremz	Alglib::Raw.fitspheremz	interpolation/sphere_fitting_test.rb
+function	fitspherex	Alglib::Raw.fitspherex	interpolation/sphere_fitting_test.rb
 function	fresnelintegral	Alglib::Raw.fresnelintegral	special_functions/special_functions_test.rb
 function	fromchebyshev	Alglib::Raw.fromchebyshev	special_functions/special_functions_test.rb
 function	ftest	Alglib::Raw.ftest	statistics/hypothesis_testing_test.rb
@@ -336,6 +341,10 @@ function	normestimatorcreate	Alglib::Raw.normestimatorcreate	linear_algebra/norm
 function	normestimatorestimatesparse	Alglib::Raw.normestimatorestimatesparse	linear_algebra/norm_estimator_test.rb
 function	normestimatorresults	Alglib::Raw.normestimatorresults	linear_algebra/norm_estimator_test.rb
 function	normestimatorsetseed	Alglib::Raw.normestimatorsetseed	linear_algebra/norm_estimator_test.rb
+function	nsfitspheremcc	Alglib::Raw.nsfitspheremcc	interpolation/sphere_fitting_test.rb
+function	nsfitspheremic	Alglib::Raw.nsfitspheremic	interpolation/sphere_fitting_test.rb
+function	nsfitspheremzc	Alglib::Raw.nsfitspheremzc	interpolation/sphere_fitting_test.rb
+function	nsfitspherex	Alglib::Raw.nsfitspherex	interpolation/sphere_fitting_test.rb
 function	odesolveriteration	Alglib::Raw.odesolveriteration	differential_equations/ode_solver_test.rb
 function	odesolverresults	Alglib::Raw.odesolverresults	differential_equations/ode_solver_test.rb
 function	odesolverrkck	Alglib::Raw.odesolverrkck,Alglib.solve_ode	differential_equations/ode_solver_test.rb

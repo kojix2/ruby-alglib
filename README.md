@@ -122,6 +122,10 @@ For nonlinear least squares, create a fitter with `lsfitcreatef` to use finite d
 
 `logisticfit4` and `logisticfit5` fit four- and five-parameter logistic curves and return `[coefficients, report]`. Pass the fitted coefficients to `logisticcalc4` or `logisticcalc5` for evaluation. The `ec` and `45x` fitting methods accept optional constraints on the left and right asymptotes. Pass `nil` for an unconstrained asymptote.
 
+### Sphere fitting
+
+Pass one point per row to `fitspherels`, `fitspheremc`, or `fitspheremi` to fit a least-squares, circumscribed, or inscribed sphere. Each returns `[center, radius]`. The minimum-zone method `fitspheremz` returns `[center, inner_radius, outer_radius]`. `fitspherex` exposes the choice of method and the optimizer settings.
+
 ### KD-tree spatial search
 
 ```ruby

@@ -60,5 +60,6 @@ extern "C" void Init_native()
     bind_linear_least_squares(raw);
     bind_nonlinear_least_squares(raw);
     bind_logistic_fitting(raw);
+    bind_sphere_fitting(raw);
     bind_xdebug(raw);
 }
