@@ -455,6 +455,7 @@ function	mlpavgerrorsparse	Alglib::Raw.mlpavgerrorsparse	data_analysis/neural_ne
 function	mlpavgrelerror	Alglib::Raw.mlpavgrelerror	data_analysis/neural_network_errors_test.rb
 function	mlpavgrelerrorsparse	Alglib::Raw.mlpavgrelerrorsparse	data_analysis/neural_network_errors_test.rb
 function	mlpclserror	Alglib::Raw.mlpclserror	data_analysis/neural_network_errors_test.rb
+function	mlpcontinuetraining	Alglib::Raw.mlpcontinuetraining	data_analysis/neural_network_trainer_test.rb
 function	mlpcopy	Alglib::Raw.mlpcopy	data_analysis/neural_network_test.rb
 function	mlpcopytunableparameters	Alglib::Raw.mlpcopytunableparameters	data_analysis/neural_network_test.rb
 function	mlpcreate0	Alglib::Raw.mlpcreate0	data_analysis/neural_network_test.rb
@@ -469,6 +470,8 @@ function	mlpcreatec2	Alglib::Raw.mlpcreatec2	data_analysis/neural_network_test.r
 function	mlpcreater0	Alglib::Raw.mlpcreater0	data_analysis/neural_network_test.rb
 function	mlpcreater1	Alglib::Raw.mlpcreater1	data_analysis/neural_network_test.rb
 function	mlpcreater2	Alglib::Raw.mlpcreater2	data_analysis/neural_network_test.rb
+function	mlpcreatetrainer	Alglib::Raw.mlpcreatetrainer	data_analysis/neural_network_trainer_test.rb
+function	mlpcreatetrainercls	Alglib::Raw.mlpcreatetrainercls	data_analysis/neural_network_trainer_test.rb
 function	mlperror	Alglib::Raw.mlperror	data_analysis/neural_network_errors_test.rb
 function	mlperrorn	Alglib::Raw.mlperrorn	data_analysis/neural_network_errors_test.rb
 function	mlperrorsparse	Alglib::Raw.mlperrorsparse	data_analysis/neural_network_errors_test.rb
@@ -494,6 +497,9 @@ function	mlphessianbatch	Alglib::Raw.mlphessianbatch	data_analysis/neural_networ
 function	mlphessiannbatch	Alglib::Raw.mlphessiannbatch	data_analysis/neural_network_derivatives_test.rb
 function	mlpinitpreprocessor	Alglib::Raw.mlpinitpreprocessor	data_analysis/neural_network_test.rb
 function	mlpissoftmax	Alglib::Raw.mlpissoftmax	data_analysis/neural_network_test.rb
+function	mlpkfoldcv	Alglib::Raw.mlpkfoldcv	data_analysis/neural_network_trainer_test.rb
+function	mlpkfoldcvlbfgs	Alglib::Raw.mlpkfoldcvlbfgs	data_analysis/neural_network_training_test.rb
+function	mlpkfoldcvlm	Alglib::Raw.mlpkfoldcvlm	data_analysis/neural_network_training_test.rb
 function	mlpprocess	Alglib::Raw.mlpprocess	data_analysis/neural_network_test.rb
 function	mlpprocessi	Alglib::Raw.mlpprocessi	data_analysis/neural_network_test.rb
 function	mlpproperties	Alglib::Raw.mlpproperties	data_analysis/neural_network_test.rb
@@ -504,10 +510,20 @@ function	mlprelclserrorsparse	Alglib::Raw.mlprelclserrorsparse	data_analysis/neu
 function	mlprmserror	Alglib::Raw.mlprmserror	data_analysis/neural_network_errors_test.rb
 function	mlprmserrorsparse	Alglib::Raw.mlprmserrorsparse	data_analysis/neural_network_errors_test.rb
 function	mlpserialize	Alglib::Raw.mlpserialize	data_analysis/neural_network_test.rb
+function	mlpsetalgobatch	Alglib::Raw.mlpsetalgobatch	data_analysis/neural_network_trainer_test.rb
+function	mlpsetcond	Alglib::Raw.mlpsetcond	data_analysis/neural_network_trainer_test.rb
+function	mlpsetdataset	Alglib::Raw.mlpsetdataset	data_analysis/neural_network_trainer_test.rb
+function	mlpsetdecay	Alglib::Raw.mlpsetdecay	data_analysis/neural_network_trainer_test.rb
 function	mlpsetinputscaling	Alglib::Raw.mlpsetinputscaling	data_analysis/neural_network_test.rb
 function	mlpsetneuroninfo	Alglib::Raw.mlpsetneuroninfo	data_analysis/neural_network_test.rb
 function	mlpsetoutputscaling	Alglib::Raw.mlpsetoutputscaling	data_analysis/neural_network_test.rb
+function	mlpsetsparsedataset	Alglib::Raw.mlpsetsparsedataset	data_analysis/neural_network_trainer_test.rb
 function	mlpsetweight	Alglib::Raw.mlpsetweight	data_analysis/neural_network_test.rb
+function	mlpstarttraining	Alglib::Raw.mlpstarttraining	data_analysis/neural_network_trainer_test.rb
+function	mlptraines	Alglib::Raw.mlptraines	data_analysis/neural_network_training_test.rb
+function	mlptrainlbfgs	Alglib::Raw.mlptrainlbfgs	data_analysis/neural_network_training_test.rb
+function	mlptrainlm	Alglib::Raw.mlptrainlm	data_analysis/neural_network_training_test.rb
+function	mlptrainnetwork	Alglib::Raw.mlptrainnetwork	data_analysis/neural_network_trainer_test.rb
 function	mlpunserialize	Alglib::Raw.mlpunserialize	data_analysis/neural_network_test.rb
 function	mnlavgce	Alglib::Raw.mnlavgce	data_analysis/multinomial_logit_test.rb
 function	mnlavgerror	Alglib::Raw.mnlavgerror	data_analysis/multinomial_logit_test.rb
@@ -1048,6 +1064,9 @@ type	mcmcstate	Alglib::Raw::MCMCState	statistics/mcmc_test.rb
 type	mcpdreport	Alglib::Raw::MCPDReport	data_analysis/markov_chain_test.rb
 type	mcpdstate	Alglib::Raw::MCPDState	data_analysis/markov_chain_test.rb
 type	minlbfgsstate	Alglib::Raw::MinLBFGSState	optimization/lbfgs_test.rb
+type	mlpcvreport	Alglib::Raw::MLPCVReport	data_analysis/neural_network_trainer_test.rb
+type	mlpreport	Alglib::Raw::MLPReport	data_analysis/neural_network_trainer_test.rb
+type	mlptrainer	Alglib::Raw::MLPTrainer	data_analysis/neural_network_trainer_test.rb
 type	mnlreport	Alglib::Raw::MNLReport	data_analysis/multinomial_logit_test.rb
 type	modelerrors	Alglib::Raw::ModelErrors	data_analysis/neural_network_errors_test.rb
 type	multilayerperceptron	Alglib::Raw::MultilayerPerceptron	data_analysis/neural_network_test.rb
