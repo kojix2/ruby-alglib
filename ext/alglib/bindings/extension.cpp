@@ -56,6 +56,8 @@ extern "C" void Init_native()
     bind_special_functions(raw);
     bind_spline_1d(raw);
     bind_spline_2d(raw);
+    bind_spline_2d_boundaries(raw);
+    bind_spline_2d_fitting(raw);
     bind_spline_3d(raw);
     bind_parametric_splines(raw);
     bind_curve_simplification(raw);

@@ -661,6 +661,20 @@ function	spline2dbuildbilinearmissing	Alglib::Raw.spline2dbuildbilinearmissing	i
 function	spline2dbuildbilinearmissingbuf	Alglib::Raw.spline2dbuildbilinearmissingbuf	interpolation/spline_2d_test.rb
 function	spline2dbuildbilinearv	Alglib::Raw.spline2dbuildbilinearv	interpolation/spline_2d_test.rb
 function	spline2dbuildbilinearvbuf	Alglib::Raw.spline2dbuildbilinearvbuf	interpolation/spline_2d_test.rb
+function	spline2dbuildclampedv	Alglib::Raw.spline2dbuildclampedv	interpolation/spline_2d_boundaries_test.rb
+function	spline2dbuildercreate	Alglib::Raw.spline2dbuildercreate	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetalgoblocklls	Alglib::Raw.spline2dbuildersetalgoblocklls	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetalgofastddm	Alglib::Raw.spline2dbuildersetalgofastddm	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetalgonaivells	Alglib::Raw.spline2dbuildersetalgonaivells	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetarea	Alglib::Raw.spline2dbuildersetarea	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetareaauto	Alglib::Raw.spline2dbuildersetareaauto	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetconstterm	Alglib::Raw.spline2dbuildersetconstterm	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetgrid	Alglib::Raw.spline2dbuildersetgrid	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetlinterm	Alglib::Raw.spline2dbuildersetlinterm	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetpoints	Alglib::Raw.spline2dbuildersetpoints	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetuserterm	Alglib::Raw.spline2dbuildersetuserterm	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildersetzeroterm	Alglib::Raw.spline2dbuildersetzeroterm	interpolation/spline_2d_fitting_test.rb
+function	spline2dbuildhermitev	Alglib::Raw.spline2dbuildhermitev	interpolation/spline_2d_boundaries_test.rb
 function	spline2dcalc	Alglib::Raw.spline2dcalc	interpolation/spline_2d_test.rb
 function	spline2dcalcv	Alglib::Raw.spline2dcalcv	interpolation/spline_2d_test.rb
 function	spline2dcalcvbuf	Alglib::Raw.spline2dcalcvbuf	interpolation/spline_2d_test.rb
@@ -670,6 +684,7 @@ function	spline2ddiff	Alglib::Raw.spline2ddiff	interpolation/spline_2d_test.rb
 function	spline2ddiff2	Alglib::Raw.spline2ddiff2	interpolation/spline_2d_test.rb
 function	spline2ddiff2vi	Alglib::Raw.spline2ddiff2vi	interpolation/spline_2d_test.rb
 function	spline2ddiffvi	Alglib::Raw.spline2ddiffvi	interpolation/spline_2d_test.rb
+function	spline2dfit	Alglib::Raw.spline2dfit	interpolation/spline_2d_fitting_test.rb
 function	spline2dlintransf	Alglib::Raw.spline2dlintransf	interpolation/spline_2d_test.rb
 function	spline2dlintransxy	Alglib::Raw.spline2dlintransxy	interpolation/spline_2d_test.rb
 function	spline2dresamplebicubic	Alglib::Raw.spline2dresamplebicubic	interpolation/spline_2d_test.rb
@@ -766,6 +781,8 @@ type	sparsesolverreport	Alglib::Raw::SparseSolverReport	linear_algebra/sparse_di
 type	sparsesolverstate	Alglib::Raw::SparseSolverState	linear_algebra/sparse_iterative_solvers_test.rb
 type	spline1dfitreport	Alglib::Raw::Spline1DFitReport	interpolation/spline_1d_test.rb
 type	spline1dinterpolant	Alglib::Raw::Spline1DInterpolant	interpolation/spline_1d_test.rb
+type	spline2dbuilder	Alglib::Raw::Spline2DBuilder	interpolation/spline_2d_fitting_test.rb
+type	spline2dfitreport	Alglib::Raw::Spline2DFitReport	interpolation/spline_2d_fitting_test.rb
 type	spline2dinterpolant	Alglib::Raw::Spline2DInterpolant	interpolation/spline_2d_test.rb
 type	spline3dinterpolant	Alglib::Raw::Spline3DInterpolant	interpolation/spline_3d_test.rb
 type	xdebugrecord1	Alglib::Raw::XDebugRecord1	support/xdebug_test.rb
