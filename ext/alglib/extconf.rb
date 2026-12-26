@@ -20,6 +20,7 @@ wrapper_files = %w[
   ruby_alglib_integration.cpp
   ruby_alglib_ode.cpp
   ruby_alglib_optimization.cpp
+  ruby_alglib_spline.cpp
 ]
 
 alglib_sources = (Dir.glob(File.join(alglib_source_dir, '*.cpp')) - wrapper_files.map { |f| File.join(alglib_source_dir, f) })

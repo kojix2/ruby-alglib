@@ -86,6 +86,18 @@ end
 
 Each solution row contains the state variables at the corresponding point. Both ascending and descending grids are supported. For stepwise evaluation, use `Alglib::Raw.odesolverrkck`, pass each derivative array back to `odesolveriteration`, and read the completed solution with `odesolverresults`. The report exposes the native `terminationtype` and `nfev`.
 
+### One-dimensional splines
+
+```ruby
+model = Alglib::Raw.spline1dbuildcubic([0, 1, 2], [0, 1, 4])
+model.call(1.5) # => 2.25
+Alglib::Raw.spline1ddiff(model, 1.5) # => [2.25, 3.0, 2.0]
+```
+
+The builders return a `Spline1DInterpolant`. The linear and Hermite buffer variants reuse an instance passed as an output argument. The cubic grid methods return arrays of values or derivatives in the order of the requested points. To transfer a model, use `spline1dserialize` and `spline1dunserialize` with the ALGLIB text format.
+
+The fitting methods return `[model, report]`. The two legacy penalized variants return `[info, model, report]` and retain the original ALGLIB status code.
+
 ### Supported Statistical Functions
 
 #### Special Functions (from alglib_specialfunctions.h)
