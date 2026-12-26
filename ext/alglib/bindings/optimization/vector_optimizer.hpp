@@ -1,80 +1,13 @@
 #pragma once
 
-#include "optimization/scalar_optimizer.hpp"
+#include "optimization/iterative_optimizer.hpp"
+#include "optimization/vector_evaluation.hpp"
 #include <algorithm>
-#include <limits>
 
 namespace ruby_alglib::vector_optimizer
 {
-using namespace scalar_optimizer;
-using alglib::integer_1d_array;
-using alglib::real_2d_array;
-constexpr auto element_limit = std::numeric_limits<ae_int_t>::max() / static_cast<ae_int_t>(sizeof(double));
-
-inline Array require_array(Object input, ae_int_t size, const char *message)
-{
-    if (!RB_TYPE_P(input.value(), RUBY_T_ARRAY) || Array(input).size() != size)
-    {
-        throw std::invalid_argument(message);
-    }
-    return Array(input);
-}
-
-inline real_1d_array finite_values(Object response, ae_int_t size)
-{
-    const auto values = require_array(response, size, "the evaluation must return one value per function");
-    auto result = real_vector(values);
-    for (ae_int_t i = 0; i < size; ++i)
-    {
-        if (!std::isfinite(result[i]))
-        {
-            throw std::invalid_argument("evaluation values must be finite");
-        }
-    }
-    return result;
-}
-
-struct Evaluation
-{
-    real_1d_array values;
-    real_2d_array jacobian;
-};
-
-inline Evaluation finite_jacobian(Object response, ae_int_t variables, ae_int_t functions)
-{
-    const auto pair = require_array(response, 2, "the evaluation must return [values, jacobian]");
-    const auto values = finite_values(pair[0], functions);
-    const auto rows = require_array(pair[1], functions, "the Jacobian needs one row per function");
-    const auto jacobian = real_matrix(rows);
-    if (jacobian.cols() != variables)
-    {
-        throw std::invalid_argument("the Jacobian needs one column per variable");
-    }
-    for (ae_int_t i = 0; i < functions; ++i)
-    {
-        for (ae_int_t j = 0; j < variables; ++j)
-        {
-            if (!std::isfinite(jacobian[i][j]))
-            {
-                throw std::invalid_argument("Jacobian entries must be finite");
-            }
-        }
-    }
-    return {values, jacobian};
-}
-
-inline Object values_only(Object response)
-{
-    if (RB_TYPE_P(response.value(), RUBY_T_ARRAY))
-    {
-        const Array values(response);
-        if (values.size() == 2 && RB_TYPE_P(values[0].value(), RUBY_T_ARRAY))
-        {
-            return values[0];
-        }
-    }
-    return response;
-}
+using namespace iterative_optimizer;
+using namespace vector_evaluation;
 
 template <typename Native, auto iteration>
 struct Protocol
@@ -152,22 +85,9 @@ struct Protocol
 template <typename Solver>
 void optimize(Solver &solver, Object evaluation, Object jacobian, Object progress)
 {
-    if (!evaluation.respond_to("call") || (!jacobian.is_nil() && !jacobian.respond_to("call")) ||
-        (!progress.is_nil() && !progress.respond_to("call")))
-    {
-        throw std::invalid_argument("evaluation and optional Jacobian and progress arguments must respond to call");
-    }
-    solver.drive([&](Object request) -> Object {
-        const Array query(request);
+    check_callbacks(evaluation, jacobian, progress);
+    drive_with_progress(solver, progress, [&](const Array &query) {
         const Object point = query[1];
-        if (query[0].value() == Symbol("progress").value())
-        {
-            if (!progress.is_nil())
-            {
-                progress.call("call", point, Object(query[2]));
-            }
-            return Object(Qnil);
-        }
         if (query[0].value() == Symbol("jacobian").value())
         {
             return (jacobian.is_nil() ? evaluation : jacobian).call("call", point);

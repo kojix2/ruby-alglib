@@ -1,7 +1,7 @@
 #include "bindings.hpp"
 #include "minlp.h"
-#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 
 namespace ruby_alglib
 {
@@ -9,8 +9,9 @@ using namespace Rice;
 
 namespace
 {
-using namespace vector_optimizer;
+using namespace iterative_optimizer;
 using namespace linear_constraint_inputs;
+using alglib::real_2d_array;
 using alglib::minlpsolverreport;
 using alglib::minlpsolverstate;
 using MixedInteger = ReverseCommunication<batched_optimizer::Protocol<minlpsolverstate, alglib::minlpsolveriteration>>;

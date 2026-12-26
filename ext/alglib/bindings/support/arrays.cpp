@@ -116,13 +116,18 @@ ae_int_t ruby_value(ae_int_t value) { return value; }
 bool ruby_value(bool value) { return value; }
 std::complex<double> ruby_value(const alglib::complex &value) { return {value.x, value.y}; }
 
-template <typename Vector>
-Array write_vector(const Vector &values, ae_int_t length)
+void check_output_length(ae_int_t length, ae_int_t available)
 {
-    if (length < 0 || length > values.length())
+    if (length < 0 || length > available)
     {
         throw std::length_error("requested output prefix exceeds the native vector length");
     }
+}
+
+template <typename Vector>
+Array write_vector(const Vector &values, ae_int_t length)
+{
+    check_output_length(length, values.length());
     Array result(static_cast<long>(length));
     for (ae_int_t index = 0; index < length; ++index)
     {
@@ -210,18 +215,24 @@ alglib::real_2d_array real_matrix(const Array &values, std::optional<ae_int_t> r
 
 Array write_vector_buffer(Array output, const alglib::real_1d_array &values)
 {
+    return write_vector_buffer(output, values, values.length());
+}
+
+Array write_vector_buffer(Array output, const alglib::real_1d_array &values, ae_int_t length)
+{
+    check_output_length(length, values.length());
     Array result;
-    if (output.size() > values.length())
+    if (output.size() > length)
     {
         result = Array(Rice::detail::protect(rb_ary_dup, output.value()));
-        for (ae_int_t i = 0; i < values.length(); ++i)
+        for (ae_int_t i = 0; i < length; ++i)
         {
             result[i] = values[i];
         }
     }
     else
     {
-        result = to_ruby(values);
+        result = to_ruby(values, length);
     }
     Rice::detail::protect(rb_ary_replace, output.value(), result.value());
     return output;

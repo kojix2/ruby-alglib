@@ -1,6 +1,6 @@
 #include "bindings.hpp"
-#include "optimization/linear_constraint_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
+#include "optimization/linear_constraint_inputs.hpp"
 
 namespace ruby_alglib
 {
@@ -8,8 +8,10 @@ using namespace Rice;
 
 namespace
 {
-using namespace vector_optimizer;
+using namespace iterative_optimizer;
 using namespace linear_constraint_inputs;
+using alglib::integer_1d_array;
+using alglib::real_2d_array;
 using alglib::minlmstate;
 using alglib::minlmreport;
 using LevenbergMarquardt = ReverseCommunication<batched_optimizer::Protocol<minlmstate, alglib::minlmiteration>>;

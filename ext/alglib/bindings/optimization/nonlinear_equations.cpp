@@ -181,24 +181,8 @@ Array result(NonlinearSolver &solver, std::optional<Array> output)
     real_1d_array values;
     nleqreport report;
     function(state.state, values, report, alglib::xdefault);
-    const Array calculated = to_ruby(values, state.variables);
-    Array solution = calculated;
-    if (output)
-    {
-        Array updated = calculated;
-        if (output->size() > calculated.size())
-        {
-            updated = Array(Rice::detail::protect(rb_ary_dup, output->value()));
-            for (ae_int_t i = 0; i < state.variables; ++i)
-            {
-                updated[i] = calculated[i];
-            }
-        }
-        Rice::detail::protect(rb_ary_replace, output->value(), updated.value());
-        solution = *output;
-    }
     Array result;
-    result.push(solution);
+    result.push(output ? write_vector_buffer(*output, values, state.variables) : to_ruby(values, state.variables));
     result.push(std::move(report), true);
     return result;
 }

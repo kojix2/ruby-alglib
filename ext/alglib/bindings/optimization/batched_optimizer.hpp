@@ -1,6 +1,7 @@
 #pragma once
 
-#include "optimization/vector_optimizer.hpp"
+#include "optimization/iterative_optimizer.hpp"
+#include "optimization/vector_evaluation.hpp"
 #include <csetjmp>
 
 namespace ruby_alglib::batched_optimizer
@@ -60,23 +61,9 @@ template <typename Solver>
 void optimize(Solver &solver, Rice::Object evaluation, Rice::Object jacobian, Rice::Object progress)
 {
     using namespace Rice;
-    if (!evaluation.respond_to("call") || (!jacobian.is_nil() && !jacobian.respond_to("call")) ||
-        (!progress.is_nil() && !progress.respond_to("call")))
-    {
-        throw std::invalid_argument("evaluation and optional Jacobian and progress arguments must respond to call");
-    }
-    solver.drive([&](Object request) -> Object {
-        const Array query(request);
+    vector_evaluation::check_callbacks(evaluation, jacobian, progress);
+    iterative_optimizer::drive_with_progress(solver, progress, [&](const Array &query) {
         const auto kind = query[0].value();
-        if (kind == Symbol("progress").value())
-        {
-            if (!progress.is_nil())
-            {
-                progress.call("call", Object(query[1]), Object(query[2]));
-            }
-            return Object(Qnil);
-        }
-
         const bool values_requested = kind == Symbol("values").value();
         const auto callback = !values_requested && !jacobian.is_nil() ? jacobian : evaluation;
         const Array points(query[1]);
@@ -88,7 +75,7 @@ void optimize(Solver &solver, Rice::Object evaluation, Rice::Object jacobian, Ri
             const Object point = points[i];
             const auto evaluated = has_parameters ? callback.call("call", point, Object(Array(parameters)[i]))
                                                    : callback.call("call", point);
-            data.push(values_requested ? vector_optimizer::values_only(evaluated) : evaluated);
+            data.push(values_requested ? vector_evaluation::values_only(evaluated) : evaluated);
         }
         return data;
     });

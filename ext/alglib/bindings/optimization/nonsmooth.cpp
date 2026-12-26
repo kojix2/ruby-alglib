@@ -10,6 +10,7 @@ namespace
 {
 using namespace vector_optimizer;
 using namespace linear_constraint_inputs;
+using alglib::integer_1d_array;
 using alglib::minnsstate;
 using alglib::minnsreport;
 using Nonsmooth = ReverseCommunication<vector_optimizer::Protocol<minnsstate, alglib::minnsiteration>>;

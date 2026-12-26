@@ -1,5 +1,7 @@
 #include "linear_algebra/sparse_inputs.hpp"
 #include "optimization/batched_optimizer.hpp"
+#include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace ruby_alglib::batched_optimizer
@@ -8,7 +10,7 @@ using namespace Rice;
 
 namespace
 {
-using namespace vector_optimizer;
+using namespace vector_evaluation;
 using alglib::sparsematrix;
 using alglib_impl::rcommv2_buffers;
 using alglib_impl::rcommv2_callbacks;

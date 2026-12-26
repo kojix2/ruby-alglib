@@ -7,7 +7,7 @@ using namespace Rice;
 
 namespace
 {
-using namespace vector_optimizer;
+using namespace iterative_optimizer;
 using alglib::nlsstate;
 using alglib::nlsreport;
 using LeastSquares = ReverseCommunication<batched_optimizer::Protocol<nlsstate, alglib::nlsiteration>>;
