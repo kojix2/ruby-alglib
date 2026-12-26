@@ -27,7 +27,7 @@ class OptimizationTest < Test::Unit::TestCase
     assert_in_delta 0.0, evaluations.last.last, 1e-8
   end
 
-  def test_ruby_exception_is_preserved_and_state_can_be_restarted
+  def test_ruby_exception_is_preserved_and_pending_request_can_be_retried
     raw = Alglib::Raw
     state = raw.minlbfgscreate(2, [5, -6])
     callback_error = Class.new(StandardError)
@@ -37,8 +37,6 @@ class OptimizationTest < Test::Unit::TestCase
     end
     assert_same original, raised
     assert_raise(RuntimeError) { raw.minlbfgsresults(state) }
-    assert_raise(RuntimeError) { raw.minlbfgsoptimize(state, method(:value_and_gradient)) }
-    raw.minlbfgsrestartfrom(state, [5, -6])
     raw.minlbfgsoptimize(state, method(:value_and_gradient))
     assert_solution(*raw.minlbfgsresults(state))
   end
@@ -62,7 +60,52 @@ class OptimizationTest < Test::Unit::TestCase
     raw.minlbfgsoptimize(state, method(:value_and_gradient), lambda { |_x, _value|
       raw.minlbfgsrequesttermination(state)
     })
-    assert_equal 8, raw.minlbfgsresults(state).last.fetch(:terminationtype)
+    assert_equal 8, raw.minlbfgsresults(state).last.terminationtype
+  end
+
+  def test_stepwise_optimization_and_preconditioners
+    raw = Alglib::Raw
+    state = raw.minlbfgscreate(2, [5, -6, nil], 2)
+    raw.minlbfgssetstpmax(state, 5)
+    raw.minlbfgssetscale(state, [1, 2])
+    raw.minlbfgssetprecscale(state)
+    raw.minlbfgssetprecdiag(state, [2, 4])
+    raw.minlbfgssetpreccholesky(state, [[Math.sqrt(2), 0], [0, 2]], true)
+    raw.minlbfgssetcholeskypreconditioner(state, [[2, 0], [0, 2]], true)
+    raw.minlbfgssetprecdefault(state)
+    raw.minlbfgssetdefaultpreconditioner(state)
+
+    request = raw.minlbfgsiteration(state)
+    assert_equal [:gradient, [5.0, -6.0]], request
+    assert_raise(ArgumentError) { raw.minlbfgsiteration(state, 3) }
+    while request
+      kind, point = request
+      assert_equal :gradient, kind
+      request = raw.minlbfgsiteration(state, value_and_gradient(point))
+    end
+
+    out = [nil, nil, :tail]
+    solution, report = raw.minlbfgsresultsbuf(state, out)
+    assert_same out, solution
+    assert_equal :tail, solution.last
+    assert_kind_of raw::MinLBFGSReport, report
+    assert_solution(solution, report)
+  end
+
+  def test_optimization_guard_reports_gradient_inconsistency
+    raw = Alglib::Raw
+    state = raw.minlbfgscreate(2, [5, -6])
+    raw.minlbfgsoptguardgradient(state, 1e-4)
+    raw.minlbfgsoptguardsmoothness(state, 1)
+    raw.minlbfgsoptimize(state, ->(point) { [value_and_gradient(point).first, [0, 0]] })
+    report = raw.minlbfgsoptguardresults(state)
+    assert_kind_of raw::OptGuardReport, report
+    assert_true report.badgradsuspected
+    assert_equal 2, report.badgradxbase.length
+    assert_equal 1, report.badgraduser.length
+    assert_equal 1, report.badgradnum.length
+    raw.minlbfgsoptguardnonc1test0results(state).each { |details| assert_kind_of raw::OptGuardNonC1Test0Report, details }
+    raw.minlbfgsoptguardnonc1test1results(state).each { |details| assert_kind_of raw::OptGuardNonC1Test1Report, details }
   end
 
   private
@@ -76,7 +119,7 @@ class OptimizationTest < Test::Unit::TestCase
   def assert_solution(point, report)
     assert_in_delta 2, point[0], 1e-5
     assert_in_delta(-3, point[1], 1e-5)
-    assert_operator report.fetch(:terminationtype), :>, 0
-    assert_operator report.fetch(:nfev), :>, 0
+    assert_operator report.terminationtype, :>, 0
+    assert_operator report.nfev, :>, 0
   end
 end

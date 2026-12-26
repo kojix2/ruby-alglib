@@ -26,6 +26,7 @@ void bind_k_nearest_neighbors(Rice::Module raw);
 void bind_decision_forest(Rice::Module raw);
 void bind_decision_forest_builder(Rice::Module raw);
 void bind_lbfgs(Rice::Module raw);
+void bind_optimization_guard(Rice::Module raw);
 void bind_linear_least_squares(Rice::Module raw);
 void bind_linear_regression(Rice::Module raw);
 void bind_logistic_fitting(Rice::Module raw);
@@ -117,6 +118,7 @@ extern "C" void Init_native()
     bind_hypothesis_testing(raw);
     bind_mcmc(raw);
     bind_kd_tree(raw);
+    bind_optimization_guard(raw);
     bind_lbfgs(raw);
     bind_nonlinear_equations(raw);
     bind_ode_solver(raw);

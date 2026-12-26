@@ -105,6 +105,17 @@ public:
         return native;
     }
 
+    template <typename Reader>
+    auto read_completed(Reader read)
+    {
+        BusyGuard guard(busy);
+        if (phase != Phase::Finished)
+        {
+            throw std::runtime_error("results require a completed solver state");
+        }
+        return read(native);
+    }
+
 private:
     enum class Phase { Ready, Waiting, Finished, Failed };
 

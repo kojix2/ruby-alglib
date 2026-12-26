@@ -47,7 +47,7 @@ end
 
 `Alglib::Raw` uses ALGLIB operation names. `fftr1d` returns the full spectrum as an array of `Complex` values. `fftr1dinv(spectrum, n)` accepts the first `n / 2 + 1` frequencies when `n` is supplied. `fftc1d` and `fftc1dinv` update the given array in place, respecting an optional transform length.
 
-For a stateful L-BFGS solve, use `Alglib::Raw.minlbfgscreate(memory, initial)`, `minlbfgssetcond`, `minlbfgsoptimize(state, objective)`, and `minlbfgsresults(state)`. To use numerical differentiation, pass `diff_step:` to `minimize_lbfgs` or create a raw state with `minlbfgscreatef` and return a scalar from the objective. The report includes `:terminationtype`, `:iterationscount`, and `:nfev`.
+For a stateful L-BFGS solve, use `Alglib::Raw.minlbfgscreate(memory, initial)`, `minlbfgssetcond`, `minlbfgsoptimize(state, objective)`, and `minlbfgsresults(state)`. To use numerical differentiation, pass `diff_step:` to `minimize_lbfgs` or create a raw state with `minlbfgscreatef` and return a scalar from the objective. The report exposes `terminationtype`, `iterationscount`, and `nfev`.
 
 ### Convolution, correlation, and Hartley transforms
 
