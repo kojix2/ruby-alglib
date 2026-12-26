@@ -95,12 +95,12 @@ void evaluate_gradient(const alglib::real_1d_array &x, double &value, alglib::re
     auto &callbacks = *static_cast<LbfgsCallbacks *>(context);
     callbacks.invoke([&] {
         const Object output = callbacks.objective.call("call", to_ruby(x));
-        if (output.rb_type() != RUBY_T_ARRAY)
+        if (!RB_TYPE_P(output.value(), RUBY_T_ARRAY))
         {
             throw std::invalid_argument("the objective must return [value, gradient]");
         }
         const Array result(output);
-        if (result.size() != 2 || result[1].rb_type() != RUBY_T_ARRAY)
+        if (result.size() != 2 || !RB_TYPE_P(result[1].value(), RUBY_T_ARRAY))
         {
             throw std::invalid_argument("the objective must return [value, gradient]");
         }

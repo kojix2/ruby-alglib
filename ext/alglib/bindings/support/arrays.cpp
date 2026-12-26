@@ -61,7 +61,7 @@ Vector read_vector(const Array &values, ae_int_t length, ae_int_t offset = 0)
 Array matrix_row(const Array &values, ae_int_t index)
 {
     const auto row = values[index];
-    if (row.rb_type() != RUBY_T_ARRAY)
+    if (!RB_TYPE_P(row.value(), RUBY_T_ARRAY))
     {
         throw std::invalid_argument("Row " + std::to_string(index) + " is not an Array");
     }
@@ -206,6 +206,20 @@ alglib::real_2d_array real_matrix(const Array &values, std::optional<ae_int_t> r
         columns = matrix_row(values, 0).size();
     }
     return real_matrix(values, count, columns.value_or(0));
+}
+
+Array to_ruby(const alglib_impl::ae_vector &values, ae_int_t length)
+{
+    if (values.datatype != alglib_impl::DT_REAL || length < 0 || length > values.cnt)
+    {
+        throw std::runtime_error("invalid native real vector in solver request");
+    }
+    Array result(static_cast<long>(length));
+    for (ae_int_t index = 0; index < length; ++index)
+    {
+        result.push(values.ptr.p_double[index]);
+    }
+    return result;
 }
 
 alglib::complex_2d_array complex_matrix(const Array &values)

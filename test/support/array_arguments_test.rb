@@ -25,8 +25,10 @@ class ArrayArgumentsTest < Test::Unit::TestCase
       error = assert_raise(ArgumentError) { RAW.public_send(method, ragged) }
       assert_match(/Row 1 size mismatch/, error.message)
     end
-    error = assert_raise(ArgumentError) { RAW.rmatrixdet([[1, 2], 3]) }
-    assert_match(/Row 1 is not an Array/, error.message)
+    [3, nil].each do |row|
+      error = assert_raise(ArgumentError) { RAW.rmatrixdet([[1, 2], row]) }
+      assert_match(/Row 1 is not an Array/, error.message)
+    end
   end
 
   def test_invalid_matrix_elements_include_row_and_column

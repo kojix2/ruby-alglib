@@ -40,6 +40,7 @@ void check_matrix_block(const Array &values, MatrixBlock block);
 
 Array to_ruby(const alglib::real_1d_array &values);
 Array to_ruby(const alglib::real_1d_array &values, alglib::ae_int_t length);
+Array to_ruby(const alglib_impl::ae_vector &values, alglib::ae_int_t length);
 Array to_ruby(const alglib::integer_1d_array &values);
 Array to_ruby(const alglib::boolean_1d_array &values);
 Array to_ruby(const alglib::complex_1d_array &values);

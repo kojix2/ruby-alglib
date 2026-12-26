@@ -40,16 +40,6 @@ void check_work_size(const alglib_impl::mcmcstate &state)
     }
 }
 
-Array vector_reply(const alglib_impl::ae_vector &vector, ae_int_t count)
-{
-    Array result(static_cast<long>(count));
-    for (ae_int_t index = 0; index < count; ++index)
-    {
-        result.push(vector.ptr.p_double[index]);
-    }
-    return result;
-}
-
 struct MCMCProtocol
 {
     using NativeState = mcmcstate;
@@ -77,11 +67,11 @@ struct MCMCProtocol
         {
         case evaluate_request:
             request.push(Symbol("log_likelihood"));
-            request.push(vector_reply(native.querydata, native.queryvars));
+            request.push(to_ruby(native.querydata, native.queryvars));
             break;
         case progress_request:
             request.push(Symbol("progress"));
-            request.push(vector_reply(native.reportx, 1));
+            request.push(to_ruby(native.reportx, 1));
             request.push(native.reportf);
             break;
         default:

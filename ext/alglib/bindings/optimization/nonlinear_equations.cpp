@@ -84,12 +84,12 @@ struct LMProtocol
             state.f = value;
             return;
         }
-        if (response.rb_type() != RUBY_T_ARRAY)
+        if (!RB_TYPE_P(response.value(), RUBY_T_ARRAY))
         {
             throw std::invalid_argument("the Jacobian reply must be [residuals, jacobian]");
         }
         const Array result(response);
-        if (result.size() != 2 || result[0].rb_type() != RUBY_T_ARRAY || result[1].rb_type() != RUBY_T_ARRAY)
+        if (result.size() != 2 || !RB_TYPE_P(result[0].value(), RUBY_T_ARRAY) || !RB_TYPE_P(result[1].value(), RUBY_T_ARRAY))
         {
             throw std::invalid_argument("the Jacobian reply must be [residuals, jacobian]");
         }

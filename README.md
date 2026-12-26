@@ -118,6 +118,8 @@ The `pspline2build` and `pspline3build` families construct curves in two or thre
 
 `lsfitlinear` and its weighted or constrained variants take the observations and a design matrix and return `[coefficients, report]`. Each design row contains the basis functions evaluated at one observation. Constraint rows contain the coefficient multipliers followed by their required dot product.
 
+For nonlinear least squares, create a fitter with `lsfitcreatef` to use finite differences or `lsfitcreatefg` to supply an analytic gradient. The `wf` and `wfg` variants accept observation weights. Pass a callable to `lsfitfit` that receives `[parameters, argument_row]` as two arguments. The analytic gradient callable receives the same arguments and returns `[value, gradient]`. Read `[coefficients, report]` with `lsfitresults`.
+
 `logisticfit4` and `logisticfit5` fit four- and five-parameter logistic curves and return `[coefficients, report]`. Pass the fitted coefficients to `logisticcalc4` or `logisticcalc5` for evaluation. The `ec` and `45x` fitting methods accept optional constraints on the left and right asymptotes. Pass `nil` for an unconstrained asymptote.
 
 ### KD-tree spatial search

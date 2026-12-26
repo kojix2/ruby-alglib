@@ -58,6 +58,7 @@ extern "C" void Init_native()
     bind_parametric_splines(raw);
     bind_curve_simplification(raw);
     bind_linear_least_squares(raw);
+    bind_nonlinear_least_squares(raw);
     bind_logistic_fitting(raw);
     bind_xdebug(raw);
 }

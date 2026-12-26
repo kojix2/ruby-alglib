@@ -28,6 +28,7 @@ void bind_matrix_products(Rice::Module raw);
 void bind_matrix_updates(Rice::Module raw);
 void bind_mcmc(Rice::Module raw);
 void bind_nonlinear_equations(Rice::Module raw);
+void bind_nonlinear_least_squares(Rice::Module raw);
 void bind_norm_estimator(Rice::Module raw);
 void bind_ode_solver(Rice::Module raw);
 void bind_orthogonal_reductions(Rice::Module raw);
