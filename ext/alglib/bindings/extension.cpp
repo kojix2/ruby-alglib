@@ -63,6 +63,8 @@ void bind_spline_3d(Rice::Module raw);
 void bind_time_series_filters(Rice::Module raw);
 void bind_markov_chain(Rice::Module raw);
 void bind_neural_network(Rice::Module raw);
+void bind_neural_network_ensemble(Rice::Module raw);
+void bind_neural_network_ensemble_training(Rice::Module raw);
 void bind_neural_network_trainer(Rice::Module raw);
 void bind_neural_network_training(Rice::Module raw);
 void bind_neural_network_derivatives(Rice::Module raw);
@@ -135,6 +137,8 @@ extern "C" void Init_native()
     bind_time_series_filters(raw);
     bind_markov_chain(raw);
     bind_neural_network(raw);
+    bind_neural_network_ensemble(raw);
+    bind_neural_network_ensemble_training(raw);
     bind_neural_network_trainer(raw);
     bind_neural_network_training(raw);
     bind_neural_network_derivatives(raw);

@@ -120,9 +120,12 @@ module AlglibUpstreamFixes
               network->structinfo.ptr.p_int[activationoffset+0] = fkind==0 ? -5 : fkind;
     CPP
     linear_preprocessing = " * Linear outputs\r\n             */\r\n            if( ntype==0 )"
+    weighted_target = 'ae_v_moved(&dy.ptr.p_double[0], 1, &xy->ptr.pp_double[i][nin], 1, ae_v_len(0,nout-1), v);'
     {
       set_activation => [linear_activation, 1],
-      linear_preprocessing => [linear_preprocessing.sub('ntype==0', 'ntype==0||ntype==-5'), 4]
+      linear_preprocessing => [linear_preprocessing.sub('ntype==0', 'ntype==0||ntype==-5'), 4],
+      # Out-of-bag predictions are averaged. Observed targets retain their original scale.
+      weighted_target => [weighted_target.sub('ae_v_moved', 'ae_v_move').sub(', v);', ');'), 1]
     }
   end
 end
