@@ -167,6 +167,12 @@ report.terminationtype    # => 1
 
 `sparsesolve` solves a general square system and `sparsesolvelsreg` solves a regularized least-squares problem. Reuse compact factors with `sparselusolve` or `sparsespdcholeskysolve` for additional right-hand sides. These methods return `[solution, report]`. Inspect `report.terminationtype` before using the solution.
 
+### Iterative sparse solvers
+
+`sparsesolvegmres` and `sparsesolvesymmetricgmres` return `[solution, report]`. For repeated solves, configure a `SparseSolverState` created by `sparsesolvercreate` and retrieve the solution with `sparsesolverresults`.
+
+In out-of-core mode, call `sparsesolveroocstart` with the right-hand side, then call `sparsesolverooccontinue` until it returns false. Request type `0` supplies a trial vector and requires a matrix-vector product via `sparsesolveroocsendresult`. Request type `-1` reports progress and optionally exposes the squared residual through `sparsesolveroocgetrequestdata1`. Retrieve the final solution and report with `sparsesolveroocstop`.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.
