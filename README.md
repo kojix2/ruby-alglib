@@ -108,6 +108,17 @@ Alglib::Raw.polynomialbar2pow(model) # => coefficients for 1 + 2*x + x**2
 
 `barycentricbuildfloaterhormann` builds a rational interpolant with the specified order. The coefficient conversion methods support the power and Chebyshev bases. Weighted fits accept optional value or derivative constraints and return `[model, report]`.
 
+### Matrix factorizations and inverses
+
+```ruby
+matrix = [[0.0, 2.0], [3.0, 4.0]]
+determinant = Alglib::Raw.rmatrixdet(matrix)
+pivots = Alglib::Raw.rmatrixlu(matrix)
+report = Alglib::Raw.rmatrixluinverse(matrix, pivots)
+```
+
+The LU, Cholesky, and inverse methods update the supplied matrix. Inverse methods return a `MatrixInverseReport` with the native termination code and reciprocal condition estimates. The Hermitian and general complex variants accept Ruby `Complex` entries. Optional dimensions select the leading block, and the `upper` argument selects which triangle is stored for symmetric, Hermitian, or triangular operations.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.

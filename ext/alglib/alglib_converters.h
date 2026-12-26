@@ -50,6 +50,7 @@ alglib::real_1d_array ruby_array_to_real_1d_array(Array ruby_array);
 alglib::real_1d_array ruby_array_prefix_to_real_1d_array(Array values, alglib::ae_int_t length);
 alglib::integer_1d_array ruby_array_to_integer_1d_array(Array ruby_array);
 alglib::real_2d_array ruby_array_to_real_2d_array(Array ruby_array);
+alglib::complex_2d_array ruby_array_to_complex_2d_array(Array ruby_array);
 alglib::integer_2d_array ruby_array_to_integer_2d_array(Array ruby_array);
 Array real_1d_array_to_ruby_array(const alglib::real_1d_array &arr);
 Array real_2d_array_to_ruby_array(const alglib::real_2d_array &real_array);

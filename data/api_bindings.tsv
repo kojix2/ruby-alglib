@@ -37,6 +37,12 @@ function	chebyshevcoefficients	Alglib::Raw.chebyshevcoefficients	special_functio
 function	chebyshevsum	Alglib::Raw.chebyshevsum	special_functions_test.rb
 function	chisquarecdistribution	Alglib::Raw.chisquarecdistribution	special_functions_test.rb
 function	chisquaredistribution	Alglib::Raw.chisquaredistribution	special_functions_test.rb
+function	cmatrixdet	Alglib::Raw.cmatrixdet	matrix_test.rb
+function	cmatrixinverse	Alglib::Raw.cmatrixinverse	matrix_test.rb
+function	cmatrixlu	Alglib::Raw.cmatrixlu	matrix_test.rb
+function	cmatrixludet	Alglib::Raw.cmatrixludet	matrix_test.rb
+function	cmatrixluinverse	Alglib::Raw.cmatrixluinverse	matrix_test.rb
+function	cmatrixtrinverse	Alglib::Raw.cmatrixtrinverse	matrix_test.rb
 function	convc1d	Alglib::Raw.convc1d	fast_transforms_test.rb
 function	convc1dbuf	Alglib::Raw.convc1dbuf	fast_transforms_test.rb
 function	convc1dcircular	Alglib::Raw.convc1dcircular	fast_transforms_test.rb
@@ -101,6 +107,9 @@ function	gqgeneraterec	Alglib::Raw.gqgeneraterec	integration_test.rb
 function	hermitecalculate	Alglib::Raw.hermitecalculate	special_functions_test.rb
 function	hermitecoefficients	Alglib::Raw.hermitecoefficients	special_functions_test.rb
 function	hermitesum	Alglib::Raw.hermitesum	special_functions_test.rb
+function	hpdmatrixcholesky	Alglib::Raw.hpdmatrixcholesky	matrix_test.rb
+function	hpdmatrixcholeskyinverse	Alglib::Raw.hpdmatrixcholeskyinverse	matrix_test.rb
+function	hpdmatrixinverse	Alglib::Raw.hpdmatrixinverse	matrix_test.rb
 function	hqrndcontinuous	Alglib::Raw.hqrndcontinuous	random_test.rb
 function	hqrnddiscrete	Alglib::Raw.hqrnddiscrete	random_test.rb
 function	hqrndexponential	Alglib::Raw.hqrndexponential	random_test.rb
@@ -180,6 +189,12 @@ function	polynomialpow2bar	Alglib::Raw.polynomialpow2bar	polynomial_test.rb
 function	psi	Alglib::Raw.psi	special_functions_test.rb
 function	rankdata	Alglib::Raw.rankdata,Alglib.rank_data,Alglib.rank_data_with_size	raw_statistics_test.rb,statistics_test.rb
 function	rankdatacentered	Alglib::Raw.rankdatacentered,Alglib.rank_data_centered,Alglib.rank_data_centered_with_size	raw_statistics_test.rb,statistics_test.rb
+function	rmatrixdet	Alglib::Raw.rmatrixdet	matrix_test.rb
+function	rmatrixinverse	Alglib::Raw.rmatrixinverse	matrix_test.rb
+function	rmatrixlu	Alglib::Raw.rmatrixlu	matrix_test.rb
+function	rmatrixludet	Alglib::Raw.rmatrixludet	matrix_test.rb
+function	rmatrixluinverse	Alglib::Raw.rmatrixluinverse	matrix_test.rb
+function	rmatrixtrinverse	Alglib::Raw.rmatrixtrinverse	matrix_test.rb
 function	sampleadev	Alglib::Raw.sampleadev,Alglib.sample_adev	raw_statistics_test.rb,statistics_test.rb
 function	samplekurtosis	Alglib::Raw.samplekurtosis,Alglib.sample_kurtosis	raw_statistics_test.rb,statistics_test.rb
 function	samplemean	Alglib::Raw.samplemean,Alglib.sample_mean	raw_statistics_test.rb,statistics_test.rb
@@ -189,6 +204,11 @@ function	samplepercentile	Alglib::Raw.samplepercentile,Alglib.sample_percentile	
 function	sampleskewness	Alglib::Raw.sampleskewness,Alglib.sample_skewness	raw_statistics_test.rb,statistics_test.rb
 function	samplevariance	Alglib::Raw.samplevariance,Alglib.sample_variance	raw_statistics_test.rb,statistics_test.rb
 function	sinecosineintegrals	Alglib::Raw.sinecosineintegrals	special_functions_test.rb
+function	spdmatrixcholesky	Alglib::Raw.spdmatrixcholesky	matrix_test.rb
+function	spdmatrixcholeskydet	Alglib::Raw.spdmatrixcholeskydet	matrix_test.rb
+function	spdmatrixcholeskyinverse	Alglib::Raw.spdmatrixcholeskyinverse	matrix_test.rb
+function	spdmatrixdet	Alglib::Raw.spdmatrixdet	matrix_test.rb
+function	spdmatrixinverse	Alglib::Raw.spdmatrixinverse	matrix_test.rb
 function	spearmancorr2	Alglib::Raw.spearmancorr2,Alglib.spearman_corr2	raw_statistics_test.rb,statistics_test.rb
 function	spearmancorrm	Alglib::Raw.spearmancorrm,Alglib.spearman_corr_matrix,Alglib.spearman_corr_matrix_with_size	raw_statistics_test.rb,statistics_test.rb
 function	spearmancorrm2	Alglib::Raw.spearmancorrm2,Alglib.spearman_corr_matrix2,Alglib.spearman_corr_matrix2_with_size	raw_statistics_test.rb,statistics_test.rb
@@ -234,6 +254,7 @@ type	autogkstate	Alglib::Raw::AutoGKState	integration_test.rb
 type	barycentricfitreport	Alglib::Raw::BarycentricFitReport	polynomial_test.rb
 type	barycentricinterpolant	Alglib::Raw::BarycentricInterpolant	polynomial_test.rb
 type	hqrndstate	Alglib::Raw::HQRndState	random_test.rb
+type	matinvreport	Alglib::Raw::MatrixInverseReport	matrix_test.rb
 type	minlbfgsstate	Alglib::Raw::MinLBFGSState	optimization_test.rb
 type	odesolverreport	Alglib::Raw::ODESolverReport	ode_test.rb
 type	odesolverstate	Alglib::Raw::ODESolverState	ode_test.rb

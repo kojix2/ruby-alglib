@@ -1,5 +1,19 @@
 #include "alglib_converters.h"
 
+namespace
+{
+alglib::complex complex_value(VALUE value)
+{
+    if (RB_TYPE_P(value, RUBY_T_COMPLEX))
+    {
+        const double real = Rice::detail::From_Ruby<double>().convert(rb_complex_real(value));
+        const double imaginary = Rice::detail::From_Ruby<double>().convert(rb_complex_imag(value));
+        return alglib::complex(real, imaginary);
+    }
+    return alglib::complex(Rice::detail::From_Ruby<double>().convert(value), 0.0);
+}
+}
+
 alglib::real_1d_array ruby_array_to_real_1d_array(Array ruby_array)
 {
     // Call the template function for real_1d_array and double
@@ -39,6 +53,11 @@ alglib::real_2d_array ruby_array_to_real_2d_array(Array ruby_array)
     return ruby_array_to_alglib_2d_array<alglib::real_2d_array, double>(ruby_array);
 }
 
+alglib::complex_2d_array ruby_array_to_complex_2d_array(Array ruby_array)
+{
+    return ruby_array_to_alglib_2d_array<alglib::complex_2d_array, alglib::complex>(ruby_array);
+}
+
 alglib::integer_2d_array ruby_array_to_integer_2d_array(Array ruby_array)
 {
     return ruby_array_to_alglib_2d_array<alglib::integer_2d_array, alglib::ae_int_t>(ruby_array);
@@ -66,17 +85,7 @@ alglib::complex_1d_array ruby_array_to_complex_1d_array(const Array &values, alg
     result.setlength(length);
     for (alglib::ae_int_t index = 0; index < length; ++index)
     {
-        VALUE value = values[index].value();
-        if (RB_TYPE_P(value, RUBY_T_COMPLEX))
-        {
-            const double real = Rice::detail::From_Ruby<double>().convert(rb_complex_real(value));
-            const double imaginary = Rice::detail::From_Ruby<double>().convert(rb_complex_imag(value));
-            result[index] = alglib::complex(real, imaginary);
-        }
-        else
-        {
-            result[index] = alglib::complex(Rice::detail::From_Ruby<double>().convert(value), 0.0);
-        }
+        result[index] = complex_value(values[index].value());
     }
     return result;
 }
@@ -197,7 +206,14 @@ Alglib2DArray ruby_array_to_alglib_2d_array(Array ruby_array)
         {
             try
             {
-                result[i][j] = Rice::detail::From_Ruby<CType>().convert(row[j].value());
+                if constexpr (std::is_same_v<CType, alglib::complex>)
+                {
+                    result[i][j] = complex_value(row[j].value());
+                }
+                else
+                {
+                    result[i][j] = Rice::detail::From_Ruby<CType>().convert(row[j].value());
+                }
             }
             catch (const std::exception &e)
             {

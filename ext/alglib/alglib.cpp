@@ -25,6 +25,7 @@ extern "C" void Init_alglib()
     Module raw = define_module_under(rb_mAlglib, "Raw");
     init_alglib_fft(raw);
     init_alglib_integration(raw);
+    init_alglib_matrix(raw);
     init_alglib_ode(raw);
     init_alglib_optimization(raw);
     init_alglib_polynomial(raw);
