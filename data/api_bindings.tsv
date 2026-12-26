@@ -82,9 +82,9 @@ function	cmatrixrndcond	Alglib::Raw.cmatrixrndcond	linear_algebra/dense/matrix_g
 function	cmatrixrndorthogonal	Alglib::Raw.cmatrixrndorthogonal	linear_algebra/dense/matrix_generators_test.rb
 function	cmatrixrndorthogonalfromtheleft	Alglib::Raw.cmatrixrndorthogonalfromtheleft	linear_algebra/dense/matrix_generators_test.rb
 function	cmatrixrndorthogonalfromtheright	Alglib::Raw.cmatrixrndorthogonalfromtheright	linear_algebra/dense/matrix_generators_test.rb
-function	cmatrixsolve	Alglib::Raw.cmatrixsolve	linear_algebra/dense/dense_solvers_test.rb
+function	cmatrixsolve	Alglib::Raw.cmatrixsolve,Alglib.solve_linear	linear_algebra/dense/dense_solvers_test.rb,linear_algebra/linear_algebra_test.rb
 function	cmatrixsolvefast	Alglib::Raw.cmatrixsolvefast	linear_algebra/dense/dense_solvers_test.rb
-function	cmatrixsolvem	Alglib::Raw.cmatrixsolvem	linear_algebra/dense/dense_solvers_test.rb
+function	cmatrixsolvem	Alglib::Raw.cmatrixsolvem,Alglib.solve_linear	linear_algebra/dense/dense_solvers_test.rb,linear_algebra/linear_algebra_test.rb
 function	cmatrixsolvemfast	Alglib::Raw.cmatrixsolvemfast	linear_algebra/dense/dense_solvers_test.rb
 function	cmatrixsyrk	Alglib::Raw.cmatrixsyrk	linear_algebra/dense/matrix_products_test.rb
 function	cmatrixtranspose	Alglib::Raw.cmatrixtranspose	linear_algebra/dense/matrix_blocks_test.rb
@@ -1086,12 +1086,12 @@ function	rmatrixrndorthogonal	Alglib::Raw.rmatrixrndorthogonal	linear_algebra/de
 function	rmatrixrndorthogonalfromtheleft	Alglib::Raw.rmatrixrndorthogonalfromtheleft	linear_algebra/dense/matrix_generators_test.rb
 function	rmatrixrndorthogonalfromtheright	Alglib::Raw.rmatrixrndorthogonalfromtheright	linear_algebra/dense/matrix_generators_test.rb
 function	rmatrixschur	Alglib::Raw.rmatrixschur	linear_algebra/dense/orthogonal_reductions_test.rb
-function	rmatrixsolve	Alglib::Raw.rmatrixsolve	linear_algebra/dense/dense_solvers_test.rb
+function	rmatrixsolve	Alglib::Raw.rmatrixsolve,Alglib.solve_linear	linear_algebra/dense/dense_solvers_test.rb,linear_algebra/linear_algebra_test.rb
 function	rmatrixsolvefast	Alglib::Raw.rmatrixsolvefast	linear_algebra/dense/dense_solvers_test.rb
-function	rmatrixsolvels	Alglib::Raw.rmatrixsolvels	linear_algebra/dense/dense_solvers_test.rb
-function	rmatrixsolvem	Alglib::Raw.rmatrixsolvem	linear_algebra/dense/dense_solvers_test.rb
+function	rmatrixsolvels	Alglib::Raw.rmatrixsolvels,Alglib.least_squares	linear_algebra/dense/dense_solvers_test.rb,linear_algebra/linear_algebra_test.rb
+function	rmatrixsolvem	Alglib::Raw.rmatrixsolvem,Alglib.solve_linear	linear_algebra/dense/dense_solvers_test.rb,linear_algebra/linear_algebra_test.rb
 function	rmatrixsolvemfast	Alglib::Raw.rmatrixsolvemfast	linear_algebra/dense/dense_solvers_test.rb
-function	rmatrixsvd	Alglib::Raw.rmatrixsvd	linear_algebra/dense/singular_values_test.rb
+function	rmatrixsvd	Alglib::Raw.rmatrixsvd,Alglib.svd	linear_algebra/dense/singular_values_test.rb,linear_algebra/linear_algebra_test.rb
 function	rmatrixsymv	Alglib::Raw.rmatrixsymv	linear_algebra/dense/matrix_products_test.rb
 function	rmatrixsyrk	Alglib::Raw.rmatrixsyrk	linear_algebra/dense/matrix_products_test.rb
 function	rmatrixsyvmv	Alglib::Raw.rmatrixsyvmv	linear_algebra/dense/matrix_products_test.rb
@@ -1157,7 +1157,7 @@ function	sparsecreatecrsbuf	Alglib::Raw.sparsecreatecrsbuf	linear_algebra/sparse
 function	sparsecreatecrsempty	Alglib::Raw.sparsecreatecrsempty	linear_algebra/sparse/sparse_matrix_test.rb
 function	sparsecreatecrsemptybuf	Alglib::Raw.sparsecreatecrsemptybuf	linear_algebra/sparse/sparse_matrix_test.rb
 function	sparsecreatecrsfromcrsrangebuf	Alglib::Raw.sparsecreatecrsfromcrsrangebuf	linear_algebra/sparse/sparse_matrix_test.rb
-function	sparsecreatecrsfromdense	Alglib::Raw.sparsecreatecrsfromdense	linear_algebra/sparse/sparse_matrix_test.rb
+function	sparsecreatecrsfromdense	Alglib::Raw.sparsecreatecrsfromdense,Alglib.sparse_matrix	linear_algebra/sparse/sparse_matrix_test.rb,linear_algebra/linear_algebra_test.rb
 function	sparsecreatecrsfromdensebuf	Alglib::Raw.sparsecreatecrsfromdensebuf	linear_algebra/sparse/sparse_matrix_test.rb
 function	sparsecreatecrsfromdensev	Alglib::Raw.sparsecreatecrsfromdensev	linear_algebra/sparse/sparse_matrix_test.rb
 function	sparsecreatecrsfromdensevbuf	Alglib::Raw.sparsecreatecrsfromdensevbuf	linear_algebra/sparse/sparse_matrix_test.rb
@@ -1199,7 +1199,7 @@ function	sparsescale	Alglib::Raw.sparsescale	linear_algebra/sparse/sparse_arithm
 function	sparseset	Alglib::Raw.sparseset	linear_algebra/sparse/sparse_matrix_test.rb
 function	sparsesmm	Alglib::Raw.sparsesmm	linear_algebra/sparse/sparse_arithmetic_test.rb
 function	sparsesmv	Alglib::Raw.sparsesmv	linear_algebra/sparse/sparse_arithmetic_test.rb
-function	sparsesolve	Alglib::Raw.sparsesolve	linear_algebra/sparse/sparse_direct_solvers_test.rb
+function	sparsesolve	Alglib::Raw.sparsesolve,Alglib.solve_linear	linear_algebra/sparse/sparse_direct_solvers_test.rb,linear_algebra/linear_algebra_test.rb
 function	sparsesolvegmres	Alglib::Raw.sparsesolvegmres	linear_algebra/sparse/sparse_iterative_solvers_test.rb
 function	sparsesolvelsreg	Alglib::Raw.sparsesolvelsreg	linear_algebra/sparse/sparse_direct_solvers_test.rb
 function	sparsesolvercreate	Alglib::Raw.sparsesolvercreate	linear_algebra/sparse/sparse_iterative_solvers_test.rb
