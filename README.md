@@ -110,6 +110,8 @@ Alglib::Raw.polynomialbar2pow(model) # => coefficients for 1 + 2*x + x**2
 
 ### Supported Statistical Functions
 
+Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.
+
 #### Special Functions (from alglib_specialfunctions.h)
 
 - `gamma_function`

@@ -38,8 +38,10 @@ class ApiCoverage
       unless @manual.key?(key) && @headers.key?(key)
         raise "ALGLIB #{kind} #{name} must appear in both the reference and public headers"
       end
-      unless File.file?(File.expand_path("../test/#{test}", __dir__))
-        raise "missing test #{test} for #{name}"
+      test.split(',').each do |file|
+        unless File.file?(File.expand_path("../test/#{file}", __dir__))
+          raise "missing test #{file} for #{name}"
+        end
       end
 
       paths.split(',').each do |path|

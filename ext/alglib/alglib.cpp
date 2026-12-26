@@ -31,6 +31,7 @@ extern "C" void Init_alglib()
     init_alglib_random(raw);
     init_alglib_special_functions(raw);
     init_alglib_spline(raw);
+    init_alglib_statistics(raw);
 
     // Data_Type<alglib::hqrndstate> rb_cHqRndState =
     //     define_class_under<alglib::hqrndstate>(rb_mAlglib, "HqRndState")

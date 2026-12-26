@@ -6,6 +6,8 @@
 
 using namespace Rice;
 
+void init_alglib_statistics(Module raw);
+
 Hash rb_samplemoments(Array x);
 double rb_samplemean(Array x);
 double rb_samplevariance(Array x);
