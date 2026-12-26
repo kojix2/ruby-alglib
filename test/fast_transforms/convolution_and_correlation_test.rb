@@ -2,7 +2,7 @@
 
 require_relative '../test_helper'
 
-class FastTransformsTest < Test::Unit::TestCase
+class ConvolutionAndCorrelationTest < Test::Unit::TestCase
   RAW = Alglib::Raw
 
   def test_real_and_complex_convolutions_and_their_inverses
@@ -24,43 +24,6 @@ class FastTransformsTest < Test::Unit::TestCase
     assert_vector expected, RAW.convr1dcircular(signal, response)
     assert_vector signal, RAW.convr1dcircularinv(expected, response)
     assert_vector correlation(signal, response, circular: true), RAW.corrr1dcircular(signal, response)
-  end
-
-  def test_fft_buffers_preserve_storage_but_expose_only_the_current_result
-    frequencies = RAW::ComplexTransformBuffer.new
-    signal = RAW::RealTransformBuffer.new
-    assert_equal [], frequencies.to_a
-    RAW.fftr1dbuf([1, 2, 3, 4, 5], frequencies)
-    fft_capacity = frequencies.capacity
-    RAW.fftr1dinvbuf(frequencies.to_a, signal)
-    inverse_capacity = signal.capacity
-    assert_vector [1, 2, 3, 4, 5], signal.to_a
-
-    RAW.fftr1dbuf([1, 3, :unused], frequencies, 2)
-    assert_equal 2, frequencies.length
-    assert_equal fft_capacity, frequencies.capacity
-    assert_vector [4, -2], frequencies.to_a
-    RAW.fftr1dinvbuf(frequencies.to_a, signal, 2)
-    assert_equal inverse_capacity, signal.capacity
-    assert_equal 2, signal.length
-    assert_vector [1, 3], signal.to_a
-  end
-
-  def test_hartley_matches_the_direct_transform_and_preserves_the_tail
-    original = [1, -2, 3, 4, 5]
-    values = original + [:unused]
-    expected = original.each_index.map do |k|
-      original.each_with_index.sum do |value, j|
-        angle = 2 * Math::PI * k * j / original.size
-        value * (Math.cos(angle) + Math.sin(angle))
-      end
-    end
-    assert_same values, RAW.fhtr1d(values, original.size)
-    assert_vector expected, values.take(original.size)
-    assert_same values, RAW.fhtr1dinv(values, original.size)
-    assert_vector original, values.take(original.size)
-    assert_equal :unused, values.last
-    assert_raise(FrozenError) { RAW.fhtr1d([1].freeze) }
   end
 
   def test_explicit_lengths_and_invalid_lengths

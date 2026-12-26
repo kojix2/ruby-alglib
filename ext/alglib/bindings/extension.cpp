@@ -48,7 +48,9 @@ void bind_singular_spectrum_analysis(Rice::Module raw);
 
 void bind_ode_solver(Rice::Module raw);
 
-void bind_fast_transforms(Rice::Module raw);
+void bind_transform_buffers(Rice::Module raw);
+void bind_fourier_and_hartley(Rice::Module raw);
+void bind_convolution_and_correlation(Rice::Module raw);
 
 void bind_adaptive_quadrature(Rice::Module raw);
 void bind_gauss_quadrature(Rice::Module raw);
@@ -166,7 +168,9 @@ extern "C" void Init_native()
 
     bind_ode_solver(raw);
 
-    bind_fast_transforms(raw);
+    bind_transform_buffers(raw);
+    bind_fourier_and_hartley(raw);
+    bind_convolution_and_correlation(raw);
 
     bind_adaptive_quadrature(raw);
     bind_gauss_quadrature(raw);
