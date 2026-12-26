@@ -7,7 +7,10 @@ module Alglib
     def number!(value, name, complex: false, infinite: false)
       valid = value.is_a?(Numeric) && (complex || value.real?)
       valid &&= value.finite? || (infinite && value.infinite?)
-      raise ArgumentError, "#{name} must contain finite #{complex ? 'numbers' : 'real numbers'}" unless valid
+      unless valid
+        type = complex ? 'numbers' : 'real numbers'
+        raise ArgumentError, "#{name} must contain #{infinite ? type + ' or infinities' : 'finite ' + type}"
+      end
 
       value
     end
@@ -61,6 +64,25 @@ module Alglib
       matrix!(features, 'features')
       vector!(targets, 'targets', size: features.size)
       features.zip(targets).map { |row, target| [*row, target] }
+    end
+
+    def bounds!(lower, upper, size)
+      lower = bound_vector!(lower, size, -Float::INFINITY, 'lower bounds')
+      upper = bound_vector!(upper, size, Float::INFINITY, 'upper bounds')
+      lower.zip(upper).each do |lo, hi|
+        if lo > hi || lo == Float::INFINITY || hi == -Float::INFINITY
+          raise ArgumentError, 'lower bounds must not exceed upper bounds or force an infinite value'
+        end
+      end
+      [lower, upper]
+    end
+
+    def bound_vector!(values, size, default, name)
+      return Array.new(size, default) if values.nil?
+      raise ArgumentError, "#{name} must be an array of length #{size}" unless values.is_a?(Array)
+
+      bounds = values.map { |value| value.nil? ? default : value }
+      vector!(bounds, name, size: size, infinite: true)
     end
 
     def complex_values?(values)

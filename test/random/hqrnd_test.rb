@@ -39,6 +39,19 @@ class RandomTest < Test::Unit::TestCase
     distance.each { |name, value| assert_operator value, :<, 0.05, "#{name} CDF distance" }
   end
 
+  def test_ruby_seeded_generators_reproduce_both_distributions
+    first = Alglib.random_generator(seed: 0)
+    second = Alglib.random_generator(seed: 0)
+    assert_equal first.uniform(6), second.uniform(6)
+    assert_equal first.normal(8), second.normal(8)
+    assert_equal [], first.normal(0)
+    assert_equal [], first.uniform(0)
+    assert_operator Alglib.random_uniform, :<, 1
+    assert_operator Alglib.random_uniform, :>, 0
+    assert_raise(ArgumentError) { first.uniform(-1) }
+    assert_raise(ArgumentError) { Alglib.random_generator(seed: 'abc') }
+  end
+
   def test_random_array_shapes_and_distributions
     raw = Alglib::Raw
     state = raw.hqrndseed(17, 29)
