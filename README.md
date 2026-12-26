@@ -98,6 +98,16 @@ The builders return a `Spline1DInterpolant`. The linear and Hermite buffer varia
 
 The fitting methods return `[model, report]`. The two legacy penalized variants return `[info, model, report]` and retain the original ALGLIB status code.
 
+### Barycentric and polynomial interpolation
+
+```ruby
+model = Alglib::Raw.polynomialbuild([0, 1, 2], [1, 4, 9])
+model.call(1.5) # => 6.25
+Alglib::Raw.polynomialbar2pow(model) # => coefficients for 1 + 2*x + x**2
+```
+
+`barycentricbuildfloaterhormann` builds a rational interpolant with the specified order. The coefficient conversion methods support the power and Chebyshev bases. Weighted fits accept optional value or derivative constraints and return `[model, report]`.
+
 ### Supported Statistical Functions
 
 #### Special Functions (from alglib_specialfunctions.h)

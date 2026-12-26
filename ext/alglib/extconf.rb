@@ -20,6 +20,7 @@ wrapper_files = %w[
   ruby_alglib_integration.cpp
   ruby_alglib_ode.cpp
   ruby_alglib_optimization.cpp
+  ruby_alglib_polynomial.cpp
   ruby_alglib_spline.cpp
 ]
 

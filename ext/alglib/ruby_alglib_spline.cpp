@@ -1,5 +1,5 @@
-#include "alglib_converters.h"
 #include "interpolation.h"
+#include "ruby_alglib_interpolation_inputs.h"
 #include <array>
 #include <optional>
 #include <utility>
@@ -10,7 +10,10 @@ using alglib::ae_int_t;
 using alglib::real_1d_array;
 using alglib::spline1dinterpolant;
 using alglib::spline1dfitreport;
-using Length = std::optional<ae_int_t>;
+using interpolation_inputs::Length;
+using interpolation_inputs::read_grid;
+using interpolation_inputs::read_weights;
+using interpolation_inputs::read_constraint_orders;
 
 struct Spline
 {
@@ -31,33 +34,6 @@ struct Spline
         }
     }
 };
-
-struct Grid
-{
-    real_1d_array x;
-    real_1d_array y;
-    ae_int_t size;
-};
-
-Grid read_grid(Array x, Array y, Length n)
-{
-    if (!n && x.size() != y.size())
-    {
-        throw std::invalid_argument("x and y must have equal lengths when n is omitted");
-    }
-    const ae_int_t size = n.value_or(x.size());
-    return {ruby_array_prefix_to_real_1d_array(x, size),
-            ruby_array_prefix_to_real_1d_array(y, size), size};
-}
-
-real_1d_array read_weights(Array values, const Grid &grid, Length n)
-{
-    if (!n && values.size() != grid.size)
-    {
-        throw std::invalid_argument("weights must have the same length as x and y when n is omitted");
-    }
-    return ruby_array_prefix_to_real_1d_array(values, grid.size);
-}
 
 using BasicSpline = void (*)(const real_1d_array &, const real_1d_array &, ae_int_t,
                              spline1dinterpolant &, alglib::xparams);
@@ -269,12 +245,7 @@ Array constrained_fit(Array x, Array y, Array w, Array xc, Array yc, Array dc,
     const auto grid = read_grid(x, y, n);
     const auto weights = read_weights(w, grid, n);
     const auto constraints = read_grid(xc, yc, k);
-    if ((!k && dc.size() != constraints.size) || dc.size() < constraints.size)
-    {
-        throw std::invalid_argument("one derivative order is required for each constraint");
-    }
-    Array prefix(Rice::detail::protect(rb_ary_subseq, dc.value(), 0L, static_cast<long>(constraints.size)));
-    const auto orders = ruby_array_to_integer_1d_array(prefix);
+    const auto orders = read_constraint_orders(dc, constraints, k);
     Spline spline;
     spline1dfitreport report;
     fit(grid.x, grid.y, weights, grid.size, constraints.x, constraints.y, orders, constraints.size,
@@ -310,14 +281,7 @@ void init_alglib_spline(Module raw)
         .define_constructor(Constructor<Spline>())
         .define_method("call", &evaluate);
 
-    using Report = spline1dfitreport;
-    define_class_under<Report>(raw, "Spline1DFitReport")
-        .define_method("terminationtype", [](const Report &rep) { return rep.terminationtype; })
-        .define_method("taskrcond", [](const Report &rep) { return rep.taskrcond; })
-        .define_method("rmserror", [](const Report &rep) { return rep.rmserror; })
-        .define_method("avgerror", [](const Report &rep) { return rep.avgerror; })
-        .define_method("avgrelerror", [](const Report &rep) { return rep.avgrelerror; })
-        .define_method("maxerror", [](const Report &rep) { return rep.maxerror; });
+    interpolation_inputs::define_fit_report<spline1dfitreport>(raw, "Spline1DFitReport");
 
     const auto n = Arg("n") = Length{};
     const auto n2 = Arg("n2") = Length{};

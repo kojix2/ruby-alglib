@@ -27,6 +27,7 @@ extern "C" void Init_alglib()
     init_alglib_integration(raw);
     init_alglib_ode(raw);
     init_alglib_optimization(raw);
+    init_alglib_polynomial(raw);
     init_alglib_random(raw);
     init_alglib_special_functions(raw);
     init_alglib_spline(raw);
