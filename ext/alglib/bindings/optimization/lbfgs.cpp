@@ -13,7 +13,7 @@ using alglib::minlbfgsstate;
 using Lbfgs = ReverseCommunication<Protocol<minlbfgsstate, alglib::minlbfgsiteration>>;
 using Smoothness = void (*)(minlbfgsstate &, ae_int_t, alglib::xparams);
 
-Lbfgs create(ae_int_t memory, Array values, Length length)
+Lbfgs create_lbfgs(ae_int_t memory, Array values, Length length)
 {
     const auto n = length.value_or(values.size());
     Lbfgs::NativeState state{minlbfgsstate{}, n};
@@ -21,7 +21,7 @@ Lbfgs create(ae_int_t memory, Array values, Length length)
     return Lbfgs(state);
 }
 
-Lbfgs create_finite_differences(ae_int_t memory, Array values, double step, Length length)
+Lbfgs create_lbfgs_finite_differences(ae_int_t memory, Array values, double step, Length length)
 {
     const auto n = length.value_or(values.size());
     Lbfgs::NativeState state{minlbfgsstate{}, n};
@@ -46,8 +46,8 @@ void bind_lbfgs(Module raw)
     const Arg state("state"), initial("initial"), memory("memory"), epsg("epsg"), epsf("epsf"), epsx("epsx");
     const Arg maxits("max_iterations"), output("output"), teststep("test_step");
     const auto n = Arg("n") = Length{};
-    raw.define_module_function("minlbfgscreate", &create, memory, initial, n)
-       .define_module_function("minlbfgscreatef", &create_finite_differences, memory, initial, Arg("diff_step"), n)
+    raw.define_module_function("minlbfgscreate", &create_lbfgs, memory, initial, n)
+       .define_module_function("minlbfgscreatef", &create_lbfgs_finite_differences, memory, initial, Arg("diff_step"), n)
        .define_module_function("minlbfgssetcond", &configure<Lbfgs, alglib::minlbfgssetcond, double, double, double, ae_int_t>,
                                state, epsg, epsf, epsx, maxits)
        .define_module_function("minlbfgssetxrep", &configure<Lbfgs, alglib::minlbfgssetxrep, bool>, state, Arg("enabled"))
