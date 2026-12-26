@@ -56,3 +56,5 @@ Array integer_1d_array_to_ruby_array(const alglib::integer_1d_array &arr);
 Array integer_2d_array_to_ruby_array(const alglib::integer_2d_array &arr);
 alglib::complex_1d_array ruby_array_to_complex_1d_array(const Array &values, alglib::ae_int_t length);
 Array complex_1d_array_to_ruby_array(const alglib::complex_1d_array &values);
+Array real_1d_prefix_to_ruby_array(const alglib::real_1d_array &values, alglib::ae_int_t length);
+Array complex_1d_prefix_to_ruby_array(const alglib::complex_1d_array &values, alglib::ae_int_t length);

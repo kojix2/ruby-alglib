@@ -49,6 +49,20 @@ end
 
 For a stateful L-BFGS solve, use `Alglib::Raw.minlbfgscreate(memory, initial)`, `minlbfgssetcond`, `minlbfgsoptimize(state, objective)`, and `minlbfgsresults(state)`. To use numerical differentiation, pass `diff_step:` to `minimize_lbfgs` or create a raw state with `minlbfgscreatef` and return a scalar from the objective. The report includes `:terminationtype`, `:iterationscount`, and `:nfev`.
 
+### Convolution, correlation, and Hartley transforms
+
+Call `Alglib::Raw.convr1d(signal, response)` for real linear convolution, or `convc1d` for complex data. The circular variants return one period of the signal. The inverse convolution methods expect the convolved signal followed by its response. Correlation takes the signal before the pattern and returns nonnegative lags followed by negative lags. The two input lengths default to the respective array sizes.
+
+The `buf` variants write into a reusable `Alglib::Raw::RealTransformBuffer` or `ComplexTransformBuffer` passed after the input arrays. Use `to_a` to read the current result and `capacity` to inspect the retained native storage length.
+
+```ruby
+buffer = Alglib::Raw::RealTransformBuffer.new
+Alglib::Raw.convr1dbuf([1, 2, 3], [1, -1], buffer)
+buffer.to_a # => [1.0, 1.0, 1.0, -3.0]
+```
+
+`fhtr1d` and `fhtr1dinv` update their input arrays in place, respecting an optional transform length.
+
 ### Supported Statistical Functions
 
 #### Special Functions (from alglib_specialfunctions.h)

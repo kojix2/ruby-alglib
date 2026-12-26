@@ -73,8 +73,23 @@ alglib::complex_1d_array ruby_array_to_complex_1d_array(const Array &values, alg
 
 Array complex_1d_array_to_ruby_array(const alglib::complex_1d_array &values)
 {
-    Array result(values.length());
-    for (alglib::ae_int_t index = 0; index < values.length(); ++index)
+    return complex_1d_prefix_to_ruby_array(values, values.length());
+}
+
+Array real_1d_prefix_to_ruby_array(const alglib::real_1d_array &values, alglib::ae_int_t length)
+{
+    Array result(static_cast<long>(length));
+    for (alglib::ae_int_t index = 0; index < length; ++index)
+    {
+        result.push(values[index]);
+    }
+    return result;
+}
+
+Array complex_1d_prefix_to_ruby_array(const alglib::complex_1d_array &values, alglib::ae_int_t length)
+{
+    Array result(static_cast<long>(length));
+    for (alglib::ae_int_t index = 0; index < length; ++index)
     {
         const alglib::complex &value = values[index];
         result.push(std::complex<double>(value.x, value.y));
