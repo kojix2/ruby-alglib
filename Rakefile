@@ -7,6 +7,9 @@ require 'tempfile'
 require 'uri'
 require 'zip'
 
+ALGLIB_VERSION = '4.08.0'
+ALGLIB_SOURCE_URL = "https://www.alglib.net/translator/re/alglib-#{ALGLIB_VERSION}.cpp.gpl.zip"
+
 Rake::TestTask.new(:test) do |t|
   t.libs << 'test'
   t.libs << 'lib'
@@ -85,10 +88,8 @@ end
 desc 'Download and extract ALGLIB'
 namespace :ext do
   task :alglib do
-    source_url = 'https://www.alglib.net/translator/re/alglib-4.07.0.cpp.gpl.zip'
     target_dir = './ext/alglib'
-
-    archive_path = fetch_alglib_archive(source_url)
+    archive_path = fetch_alglib_archive(ALGLIB_SOURCE_URL)
     extract_alglib_archive(archive_path, target_dir)
   end
 end

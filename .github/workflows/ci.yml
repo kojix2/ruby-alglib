@@ -3,12 +3,15 @@ on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
     name: ${{ matrix.os }} Ruby ${{ matrix.ruby }}
-    runs-on: ${{ matrix.os }}-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu", "macos"]
+        os: ["ubuntu-latest", "macos-latest"]
         ruby: ["3.3", "3.4", "4.0"]
+        include:
+          - os: ubuntu-22.04
+            ruby: "3.1"
     steps:
       - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
@@ -22,7 +25,7 @@ jobs:
           restore-keys: |
             alglib-archive-${{ matrix.os }}-${{ matrix.ruby }}-
       - uses: r-lib/actions/setup-r@v2
-      - if: matrix.os == 'ubuntu'
+      - if: startsWith(matrix.os, 'ubuntu')
         run: sudo apt-get update && sudo apt-get install libcurl4-gnutls-dev
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:

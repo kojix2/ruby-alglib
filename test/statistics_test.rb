@@ -1,6 +1,15 @@
 require_relative 'test_helper'
 
 class AlglibStatisticsTest < Test::Unit::TestCase
+  def test_sample_moments_match_the_corresponding_statistics
+    input = [1, 2, 4, 7, 8]
+    moments = Alglib.sample_moments(input)
+    assert_in_delta Alglib.sample_mean(input), moments.fetch('mean'), DELTA
+    assert_in_delta Alglib.sample_variance(input), moments.fetch('variance'), DELTA
+    assert_in_delta Alglib.sample_skewness(input), moments.fetch('skewness'), DELTA
+    assert_in_delta Alglib.sample_kurtosis(input), moments.fetch('kurtosis'), DELTA
+  end
+
   def test_sample_mean
     assert_equal r('mean(c(1, 2))').to_f, Alglib.sample_mean([1, 2])
     assert_equal r('mean(c(1, 2, 3))').to_f, Alglib.sample_mean([1, 2, 3])
@@ -254,41 +263,41 @@ class AlglibStatisticsTest < Test::Unit::TestCase
     end
   end
 
+  def test_cross_statistics_require_matching_rows_only_when_size_is_omitted
+    x = [[1.0], [3.0], [6.0]]
+    y = [[8.0], [5.0], [2.0]]
+    longer_y = y + [[999.0]]
+
+    %i[cov_matrix2 pearson_corr_matrix2 spearman_corr_matrix2].each do |method|
+      error = assert_raise(RuntimeError) { Alglib.public_send(method, x, longer_y) }
+      assert_match(/row|size|length/i, error.message)
+      assert_raise(RuntimeError) { Alglib.public_send(method, longer_y, x) }
+
+      expected = Alglib.public_send(method, x, y).first.first
+      actual = Alglib.public_send("#{method}_with_size", x, longer_y, 3, 1, 1).first.first
+      assert_in_delta expected, actual, DELTA
+    end
+  end
+
   def test_rankdata
     mat = [[10, 20, 30], [30, 10, 20]]
-    r_rank = r('t(apply(matrix(c(10,30,20,20,10,30), nrow=2, byrow=TRUE), 1, rank))')
+    r_rank = r('t(apply(matrix(c(10,20,30,30,10,20), nrow=2, byrow=TRUE), 1, rank))')
     # Adjust R's 1-based rank to 0-based for ALGLIB
     r_rank = r_rank.map { |row| row.map { |v| v.to_f - 1 } }
-    alglib_mat = Alglib.rank_data(mat)
-    2.times do |i|
-      assert_equal r_rank[i].sort, alglib_mat[i].sort
-    end
-
-    # with_size version
-    alglib_mat2 = Alglib.rank_data_with_size(mat, 2, 3)
-    2.times do |i|
-      assert_equal r_rank[i].sort, alglib_mat2[i].sort
-    end
+    assert_equal r_rank, Alglib.rank_data(mat)
+    assert_equal r_rank, Alglib.rank_data_with_size(mat, 2, 3)
   end
 
   def test_rankdatacentered
     mat = [[10, 20, 30], [30, 10, 20]]
-    r_rank_raw = r('t(apply(matrix(c(10,30,20,20,10,30), nrow=2, byrow=TRUE), 1, rank))')
+    r_rank_raw = r('t(apply(matrix(c(10,20,30,30,10,20), nrow=2, byrow=TRUE), 1, rank))')
     # Adjust R's 1-based rank to 0-based, then center
     r_rank = r_rank_raw.map do |row|
       row = row.map { |v| v.to_f - 1 }
       mean = row.sum / row.size
       row.map { |v| v - mean }
     end
-    alglib_mat = Alglib.rank_data_centered(mat)
-    2.times do |i|
-      assert_equal r_rank[i].sort, alglib_mat[i].sort
-    end
-
-    # with_size version
-    alglib_mat2 = Alglib.rank_data_centered_with_size(mat, 2, 3)
-    2.times do |i|
-      assert_equal r_rank[i].sort, alglib_mat2[i].sort
-    end
+    assert_equal r_rank, Alglib.rank_data_centered(mat)
+    assert_equal r_rank, Alglib.rank_data_centered_with_size(mat, 2, 3)
   end
 end

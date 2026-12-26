@@ -4,6 +4,17 @@ require 'test/unit'
 require_relative 'test_helper'
 
 class AlglibArrayConvertersTest < Test::Unit::TestCase
+  def test_integer_array_round_trip_uses_native_integer_width
+    limit = 1 << ([0].pack('j').bytesize * 8 - 1)
+    values = [-limit, 0, limit - 1]
+
+    vector = Alglib.ruby_array_to_integer_1d_array(values)
+    matrix = Alglib.ruby_array_to_integer_2d_array([values])
+    assert_equal values, Alglib.integer_1d_array_to_ruby_array(vector)
+    assert_equal [values], Alglib.integer_2d_array_to_ruby_array(matrix)
+    assert_raise(ArgumentError) { Alglib.ruby_array_to_integer_1d_array([limit]) }
+  end
+
   def test_ruby_array_to_real_1d_array
     ruby_array = [1.0, 2.0, 3.0]
     alglib_array = Alglib.ruby_array_to_real_1d_array(ruby_array)

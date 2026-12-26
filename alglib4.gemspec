@@ -11,13 +11,13 @@ Gem::Specification.new do |spec|
   spec.summary       = 'ALGLIB for Ruby'
   spec.description   = 'ALGLIB wrapper for Ruby'
   spec.homepage      = 'https://github.com/kojix2/ruby-alglib'
-  spec.licenses      = ['MIT', 'GPL-2.0', 'GPL-3.0']
+  spec.license       = 'GPL-2.0-or-later'
 
-  spec.files         = Dir['{ext,vendor}/**/*', 'lib/**/*.rb', '*.txt', 'README.md']
+  spec.files         = Dir['{ext,vendor}/**/*', 'lib/**/*.rb', '*.txt', 'LICENSE', 'README.md']
   spec.require_paths = ['lib']
   spec.extensions    = ['ext/alglib/extconf.rb']
 
-  spec.required_ruby_version = '>= 2.7'
+  spec.required_ruby_version = '>= 3.1'
 
-  spec.add_dependency 'rice', '~> 4.1'
+  spec.add_dependency 'rice', '~> 4.12'
 end

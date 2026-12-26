@@ -159,12 +159,8 @@ Array rb_covm2(Array x, Array y)
 {
     auto a = ruby_array_to_real_2d_array(x);
     auto b = ruby_array_to_real_2d_array(y);
-    int n = a.rows();
-    int m1 = a.cols();
-    int m2 = b.cols();
     alglib::real_2d_array c;
-    c.setlength(m1, m2);
-    alglib::covm2(a, b, n, m1, m2, c, alglib::xdefault);
+    alglib::covm2(a, b, c);
     return real_2d_array_to_ruby_array(c);
 }
 
@@ -183,12 +179,8 @@ Array rb_pearsoncorrm2(Array x, Array y)
 {
     auto a = ruby_array_to_real_2d_array(x);
     auto b = ruby_array_to_real_2d_array(y);
-    int n = a.rows();
-    int m1 = a.cols();
-    int m2 = b.cols();
     alglib::real_2d_array c;
-    c.setlength(m1, m2);
-    alglib::pearsoncorrm2(a, b, n, m1, m2, c, alglib::xdefault);
+    alglib::pearsoncorrm2(a, b, c);
     return real_2d_array_to_ruby_array(c);
 }
 
@@ -207,12 +199,8 @@ Array rb_spearmancorrm2(Array x, Array y)
 {
     auto a = ruby_array_to_real_2d_array(x);
     auto b = ruby_array_to_real_2d_array(y);
-    int n = a.rows();
-    int m1 = a.cols();
-    int m2 = b.cols();
     alglib::real_2d_array c;
-    c.setlength(m1, m2);
-    alglib::spearmancorrm2(a, b, n, m1, m2, c, alglib::xdefault);
+    alglib::spearmancorrm2(a, b, c);
     return real_2d_array_to_ruby_array(c);
 }
 

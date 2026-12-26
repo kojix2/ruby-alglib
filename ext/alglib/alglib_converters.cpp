@@ -8,8 +8,7 @@ alglib::real_1d_array ruby_array_to_real_1d_array(Array ruby_array)
 
 alglib::integer_1d_array ruby_array_to_integer_1d_array(Array ruby_array)
 {
-    // Call the template function for integer_1d_array and int
-    return ruby_array_to_alglib_1d_array<alglib::integer_1d_array, int>(ruby_array);
+    return ruby_array_to_alglib_1d_array<alglib::integer_1d_array, alglib::ae_int_t>(ruby_array);
 }
 
 Array real_1d_array_to_ruby_array(const alglib::real_1d_array &arr)
@@ -32,8 +31,7 @@ alglib::real_2d_array ruby_array_to_real_2d_array(Array ruby_array)
 
 alglib::integer_2d_array ruby_array_to_integer_2d_array(Array ruby_array)
 {
-    // Call the template function for integer_2d_array and int
-    return ruby_array_to_alglib_2d_array<alglib::integer_2d_array, int>(ruby_array);
+    return ruby_array_to_alglib_2d_array<alglib::integer_2d_array, alglib::ae_int_t>(ruby_array);
 }
 
 Array real_2d_array_to_ruby_array(const alglib::real_2d_array &real_array)
@@ -79,7 +77,7 @@ template <typename AlglibArray>
 Array alglib_1d_array_to_ruby_array(const AlglibArray &arr)
 {
     Array ruby_array;
-    for (int i = 0; i < arr.length(); ++i)
+    for (alglib::ae_int_t i = 0; i < arr.length(); ++i)
     {
         ruby_array.push(arr[i]);
     }
@@ -99,7 +97,7 @@ Alglib2DArray ruby_array_to_alglib_2d_array(Array ruby_array)
         result.setlength(0, 0);
         return result;
     }
-    int rows = ruby_array.size();
+    alglib::ae_int_t rows = ruby_array.size();
     Array first_row;
     try
     {
@@ -109,12 +107,12 @@ Alglib2DArray ruby_array_to_alglib_2d_array(Array ruby_array)
     {
         throw std::invalid_argument("ruby_array_to_alglib_2d_array: First row is not an Array: " + std::string(e.what()));
     }
-    int cols = first_row.size();
+    alglib::ae_int_t cols = first_row.size();
 
     Alglib2DArray result;
     result.setlength(rows, cols);
 
-    for (int i = 0; i < rows; ++i)
+    for (alglib::ae_int_t i = 0; i < rows; ++i)
     {
         Array row;
         try
@@ -134,7 +132,7 @@ Alglib2DArray ruby_array_to_alglib_2d_array(Array ruby_array)
                 " size mismatch: expected " + std::to_string(cols) +
                 ", got " + std::to_string(row.size()));
         }
-        for (int j = 0; j < cols; ++j)
+        for (alglib::ae_int_t j = 0; j < cols; ++j)
         {
             try
             {
@@ -159,10 +157,10 @@ template <typename Alglib2DArray>
 Array alglib_2d_array_to_ruby_array(const Alglib2DArray &arr)
 {
     Array result;
-    for (int i = 0; i < arr.rows(); i++)
+    for (alglib::ae_int_t i = 0; i < arr.rows(); ++i)
     {
         Array row;
-        for (int j = 0; j < arr.cols(); j++)
+        for (alglib::ae_int_t j = 0; j < arr.cols(); ++j)
         {
             row.push(arr[i][j]);
         }
@@ -181,7 +179,7 @@ template alglib::real_1d_array ruby_array_to_alglib_1d_array<alglib::real_1d_arr
 template Array alglib_1d_array_to_ruby_array<alglib::real_1d_array>(const alglib::real_1d_array &);
 
 // 1D integer
-template alglib::integer_1d_array ruby_array_to_alglib_1d_array<alglib::integer_1d_array, int>(Array);
+template alglib::integer_1d_array ruby_array_to_alglib_1d_array<alglib::integer_1d_array, alglib::ae_int_t>(Array);
 template Array alglib_1d_array_to_ruby_array<alglib::integer_1d_array>(const alglib::integer_1d_array &);
 
 // 2D real
@@ -189,5 +187,5 @@ template alglib::real_2d_array ruby_array_to_alglib_2d_array<alglib::real_2d_arr
 template Array alglib_2d_array_to_ruby_array<alglib::real_2d_array>(const alglib::real_2d_array &);
 
 // 2D integer
-template alglib::integer_2d_array ruby_array_to_alglib_2d_array<alglib::integer_2d_array, int>(Array);
+template alglib::integer_2d_array ruby_array_to_alglib_2d_array<alglib::integer_2d_array, alglib::ae_int_t>(Array);
 template Array alglib_2d_array_to_ruby_array<alglib::integer_2d_array>(const alglib::integer_2d_array &);

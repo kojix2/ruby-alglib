@@ -10,6 +10,18 @@ extern "C" void Init_alglib()
 {
     Module rb_mAlglib = define_module("Alglib");
 
+    auto &handlers = Rice::detail::Registries::instance.handlers;
+    handlers.set([previous = handlers.handler()] {
+        try
+        {
+            previous();
+        }
+        catch (const alglib::ap_error &error)
+        {
+            throw std::runtime_error(error.msg);
+        }
+    });
+
     // Data_Type<alglib::hqrndstate> rb_cHqRndState =
     //     define_class_under<alglib::hqrndstate>(rb_mAlglib, "HqRndState")
     //     .define_constructor(Constructor<alglib::hqrndstate>())
