@@ -382,7 +382,9 @@ result = Alglib.pearson_correlation_significance(0.8, 10) # => { "bothtails" => 
 
 ### Testing
 
-Run `bundle exec rake test api:check` after compiling. The tests are grouped by API family and use R references, independently computed values, and numerical invariants.
+Run `bundle exec rake test api:check` after compiling. The tests are grouped by API family. Install R with `Rscript` on the path and install the R packages `jsonlite`, `e1071`, and `DescTools` to run the suite.
+
+Use `RReference.evaluate(code, **inputs)` to compare results with independent R implementations. Pass Ruby vectors and rectangular matrices as inputs. Return a named R list to check several results in a single process. The test helper preserves matrix rows and columns, complex values, and nonfinite numbers. It maps R's missing values to Ruby `nil` and length-one R vectors to Ruby scalars. Existing checks for expected values, numerical invariants, and Ruby API behavior can accompany the R comparison.
 
 ## Development
 

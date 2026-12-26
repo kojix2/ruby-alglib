@@ -5,19 +5,19 @@ require_relative '../test_helper'
 class AlglibDataAnalysisTest < Test::Unit::TestCase
   def test_pca_returns_orthonormal_vectors_paired_with_their_variances
     data = [[1, 2, 3], [4, 5, 9], [7, 3, 5], [2, 8, 3], [8, 1, 10]]
-    expected = r(<<~R).split.map(&:to_f)
-      x <- matrix(c(#{data.flatten.join(',')}), ncol = 3, byrow = TRUE)
-      cat(prcomp(x, center = TRUE, scale. = FALSE)$sdev^2, "\n")
+    reference = RReference.evaluate(<<~R, data: data)
+      fit <- prcomp(data, center = TRUE, scale. = FALSE)
+      list(variances = fit$sdev^2, covariance = cov(data))
     R
     result = Alglib.pca_build_basis(data)
     variances = result.fetch('s2')
     vectors = result.fetch('v').transpose
-    covariance = Alglib.cov_matrix(data)
+    covariance = reference.fetch('covariance')
 
     assert_equal 3, variances.size
     assert_equal [3, 3, 3], vectors.map(&:size)
     vectors.each_with_index do |vector, index|
-      assert_in_delta expected[index], variances[index], DELTA
+      assert_in_delta reference.fetch('variances')[index], variances[index], DELTA
       vectors.each_with_index do |other, other_index|
         dot = vector.zip(other).sum { |left, right| left * right }
         assert_in_delta(index == other_index ? 1.0 : 0.0, dot, DELTA)
