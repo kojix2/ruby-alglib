@@ -55,5 +55,7 @@ extern "C" void Init_native()
     bind_pca(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);
+    bind_parametric_splines(raw);
+    bind_curve_simplification(raw);
     bind_xdebug(raw);
 }

@@ -108,6 +108,12 @@ Alglib::Raw.polynomialbar2pow(model) # => coefficients for 1 + 2*x + x**2
 
 `barycentricbuildfloaterhormann` builds a rational interpolant with the specified order. The coefficient conversion methods support the power and Chebyshev bases. Weighted fits accept optional value or derivative constraints and return `[model, report]`.
 
+### Parametric curves
+
+The `pspline2build` and `pspline3build` families construct curves in two or three dimensions from ordered coordinate rows. Evaluate the curve with `model.call(t)`, or use the matching `diff` and `diff2` methods for `[point, first_derivative]` and `[point, first_derivative, second_derivative]`. The `parametervalues` methods return each knot's parameter, and `arclength` integrates over a parameter interval.
+
+`parametricrdpfixed` simplifies an ordered curve and returns `[points, original_indices, sections]`. Its optional limits are the maximum number of sections and the error tolerance. The `lstfitpiecewiselinearrdp` and `lstfitpiecewiselinearrdpfixed` variants simplify a graph and return `[x, y, sections]`.
+
 ### KD-tree spatial search
 
 ```ruby
