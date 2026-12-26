@@ -195,7 +195,7 @@ The `rmatrixinvupdate*` methods update an existing inverse after a rank-one chan
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.
 
-`rmatrixsolvels` handles rectangular or rank-deficient least-squares systems and returns a report whose `cx` columns span the kernel. `polynomialsolve` takes coefficients in ascending degree order and returns the complex roots and a report with the maximum residual.
+`rmatrixsolvels` handles rectangular or rank-deficient least-squares systems and returns a report whose `cx` columns span the kernel.
 
 ### Sparse matrix storage
 
@@ -239,7 +239,9 @@ In out-of-core mode, call `sparsesolveroocstart` with the right-hand side, then 
 
 For positive definite systems, use `lincgcreate`, `lincgsolvesparse`, and `lincgresults`. For rectangular least-squares systems, use `linlsqrcreate`, `linlsqrsolvesparse`, and `linlsqrresults`. A running LSQR solve uses a copy of the sparse matrix so another Ruby thread can read its iteration count or request termination.
 
-### Nonlinear equations
+### Root finding
+
+`polynomialsolve` takes coefficients in ascending degree order and returns the complex roots and a report with the maximum residual.
 
 Create an LM state with `nleqcreatelm(equations, initial)`. Pass two callables to `nleqsolve`. The merit callback returns the sum of squared residuals and the Jacobian callback returns `[residuals, jacobian]`. Retrieve `[solution, report]` with `nleqresults` or supply a reusable output array to `nleqresultsbuf`.
 
@@ -386,9 +388,11 @@ Run `bundle exec rake test api:check` after compiling. The tests are grouped by 
 
 ### Binding conventions
 
-Put each native API family under `ext/alglib/bindings/<domain>/`. A binding file owns its implementation, associated Ruby types, and registration. `bindings/extension.cpp` initializes the extension. Shared array conversion and solver communication live in `bindings/support/`, and the extracted upstream tree lives in `vendor/alglib/<version>/`. Use distinct C++ basenames because mkmf emits one object per basename.
+Put each native API family under `ext/alglib/bindings/<domain>/` and group families with several files in a subdirectory, such as `data_analysis/neural_network/`. Use the solver or model name to distinguish families with similar operations, as in `bleic.cpp` and `qpx_problem.cpp`. A binding file owns its implementation, associated Ruby types, and registration. Shared implementation stays with the family that owns it. Put domain-independent utilities in `bindings/support/`.
 
-Add ALGLIB operations to `Alglib::Raw` using Ruby arrays for vectors and matrices. Native array conversion is internal. Ruby-oriented methods live under `lib/alglib/` and call the corresponding raw methods. Place tests under `test/<domain>/` and record their paths in `data/api_bindings.tsv`. Document array mutation, output types, and callback contracts against the bundled ALGLIB reference.
+`bindings/extension.cpp` registers binding families by domain. Register a type before bindings that depend on it. Use distinct C++ basenames because mkmf emits one object per basename. The extracted upstream tree lives in `vendor/alglib/<version>/`.
+
+Add ALGLIB operations to `Alglib::Raw` using Ruby arrays for vectors and matrices. Native array conversion is internal. Ruby-oriented methods live under `lib/alglib/` and call the corresponding raw methods. Mirror the binding directory structure under `test/` and record the test paths in `data/api_bindings.tsv`. Document array mutation, output types, and callback contracts against the bundled ALGLIB reference.
 
 Cross-covariance and cross-correlation require matching row counts when the row count is omitted. Pass explicit dimensions to the same method to operate on a prefix.
 

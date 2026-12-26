@@ -1,7 +1,7 @@
 #pragma once
 
-#include "linear_algebra/sparse_inputs.hpp"
-#include "optimization/mathematical_program.hpp"
+#include "linear_algebra/sparse/sparse_inputs.hpp"
+#include "optimization/programs/mathematical_program.hpp"
 #include "support/reverse_communication.hpp"
 
 namespace ruby_alglib::linear_constraint_inputs

@@ -1,6 +1,6 @@
 #include "bindings.hpp"
-#include "linear_algebra/matrix_blocks.hpp"
-#include "linear_algebra/sparse_inputs.hpp"
+#include "linear_algebra/dense/matrix_blocks.hpp"
+#include "linear_algebra/sparse/sparse_inputs.hpp"
 #include "linalg.h"
 #include <limits>
 
