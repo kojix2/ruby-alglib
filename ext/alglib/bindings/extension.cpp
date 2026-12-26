@@ -43,6 +43,7 @@ void bind_orthogonal_reductions(Rice::Module raw);
 void bind_parametric_splines(Rice::Module raw);
 void bind_pca(Rice::Module raw);
 void bind_polynomial_roots(Rice::Module raw);
+void bind_quadratic_problem(Rice::Module raw);
 void bind_rbf_evaluation(Rice::Module raw);
 void bind_rbf_grids(Rice::Module raw);
 void bind_rbf_model(Rice::Module raw);
@@ -108,6 +109,7 @@ extern "C" void Init_native()
     bind_triangular_blocks(raw);
     bind_matrix_generators(raw);
     bind_polynomial_roots(raw);
+    bind_quadratic_problem(raw);
     bind_descriptive_statistics(raw);
     bind_fast_transforms(raw);
     bind_gauss_quadrature(raw);
