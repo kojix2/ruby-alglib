@@ -5,7 +5,7 @@
 [![Lines of Code](https://img.shields.io/endpoint?url=https%3A%2F%2Ftokei.kojix2.net%2Fbadge%2Fgithub%2Fkojix2%2Fruby-alglib%2Flines)](https://tokei.kojix2.net/github/kojix2/ruby-alglib)
 
 - [ALGLIB](https://www.alglib.net/) for Ruby.
-- Ruby bindings for ALGLIB C++ Free Edition 4.08.0. Current bindings include statistics, special functions, FFT, and L-BFGS.
+- Ruby bindings for the 1,510 functions and types documented in the reference and declared in the public headers of ALGLIB C++ Free Edition 4.08.0.
 
 ## Installation
 
@@ -48,6 +48,8 @@ end
 `Alglib::Raw` uses ALGLIB operation names. `fftr1d` returns the full spectrum as an array of `Complex` values. `fftr1dinv(spectrum, n)` accepts the first `n / 2 + 1` frequencies when `n` is supplied. `fftc1d` and `fftc1dinv` update the given array in place, respecting an optional transform length.
 
 For a stateful L-BFGS solve, use `Alglib::Raw.minlbfgscreate(memory, initial)`, `minlbfgssetcond`, `minlbfgsoptimize(state, objective)`, and `minlbfgsresults(state)`. To use numerical differentiation, pass `diff_step:` to `minimize_lbfgs` or create a raw state with `minlbfgscreatef` and return a scalar from the objective. The report exposes `terminationtype`, `iterationscount`, and `nfev`.
+
+At the lower level, `minlbfgsiteration` yields `[:value, point]`, `[:gradient, point]`, or `[:progress, point, value]`. Reply with a scalar value, `[value, gradient]`, or `nil`, respectively. An iteration returning `nil` means the solve is complete. Solvers that batch vector evaluations, such as `minlm` and `minnlc`, yield `[:values, points, parameters]` or a Jacobian request with the same layout. Reply with one evaluation result per point, in order. The parameters slot is `nil` when the request has no parameters.
 
 ### Convolution, correlation, and Hartley transforms
 
@@ -390,7 +392,7 @@ Add ALGLIB operations to `Alglib::Raw` using Ruby arrays for vectors and matrice
 
 Cross-covariance and cross-correlation require matching row counts when the row count is omitted. Pass explicit dimensions to the same method to operate on a prefix.
 
-After fetching ALGLIB, run `bundle exec rake api:coverage` to print a TSV of reference entries, header candidates, and recorded Ruby bindings. Entries labeled `scope-review` need reconciliation between the reference and public headers. Run `bundle exec rake api:check` after compiling to verify the recorded Ruby entry points against the loaded extension.
+After fetching ALGLIB, run `bundle exec rake api:coverage` to print the reference anchors, public declarations, Ruby entry points, and associated tests as TSV. The 1,510 entries that appear in both upstream sources have recorded Ruby bindings. The 62 entries labeled `scope-review` are header-only declarations such as C++ array wrappers and runtime utilities. Run `bundle exec rake api:check` after compiling to verify the recorded Ruby entry points against the loaded extension.
 
 ### Rice - C++ binding
 

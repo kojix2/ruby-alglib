@@ -29,6 +29,7 @@ void bind_lbfgs(Rice::Module raw);
 void bind_multiobjective(Rice::Module raw);
 void bind_nonsmooth(Rice::Module raw);
 void bind_nonlinear_constraints(Rice::Module raw);
+void bind_mixed_integer_nonlinear(Rice::Module raw);
 void bind_derivative_free(Rice::Module raw);
 void bind_derivative_free_least_squares(Rice::Module raw);
 void bind_levenberg_marquardt(Rice::Module raw);
@@ -141,6 +142,7 @@ extern "C" void Init_native()
     bind_multiobjective(raw);
     bind_nonsmooth(raw);
     bind_nonlinear_constraints(raw);
+    bind_mixed_integer_nonlinear(raw);
     bind_derivative_free(raw);
     bind_derivative_free_least_squares(raw);
     bind_levenberg_marquardt(raw);

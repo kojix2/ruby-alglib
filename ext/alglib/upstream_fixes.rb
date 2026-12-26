@@ -63,6 +63,7 @@ module AlglibUpstreamFixes
     correct(sources, upstream, 'dataanalysis.cpp', forest_changes.merge(neural_network_changes),
             SYNCHRONIZATION + FOREST_ACCUMULATOR)
     correct(sources, upstream, 'optimization.cpp', quadratic_program_changes.merge(differential_evolution_changes))
+    correct(sources, upstream, 'minlp.cpp', integer_program_changes)
   end
 
   def self.correct(sources, upstream, filename, changes, prefix = '')
@@ -158,5 +159,12 @@ module AlglibUpstreamFixes
       before_update => [before_update.sub('for(i=0', "#{stop}for(i=0"), 1],
       after_report => [after_report.sub('if( (state->stoponsmallf', "#{stop}if( (state->stoponsmallf"), 1]
     }
+  end
+
+  def self.integer_program_changes
+    # Count completed evaluations returned through reverse communication.
+    resume = "lbl_1:\r\nlbl_9:\r\nlbl_6:\r\n    "
+    counted = resume.sub("lbl_1:\r\n", "lbl_1:\r\n    repnfevinternal += subsolver->nlpsubsolver.rcommv2.querysize;\r\n")
+    { resume => [counted, 1] }
   end
 end
