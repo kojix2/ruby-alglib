@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "support/numerical_results.hpp"
 #include "dataanalysis.h"
 #include "support/arrays.hpp"
 #include <cmath>
@@ -71,6 +72,7 @@ Array train(Array samples, ae_int_t classes, Length count, Length variables)
     const auto features = variables.value_or(data.cols() - 1);
     LogitModel model{logitmodel{}, features, classes};
     mnlreport report;
+    *report.c_ptr() = {};
     ae_int_t info = -1;
     if (features >= 1 && n > features + 1 && classes >= 2)
     {
@@ -82,7 +84,22 @@ Array train(Array samples, ae_int_t classes, Length count, Length variables)
         }
         if (validate_observations(data, features, classes))
         {
-            alglib::mnltrainh(data, n, features, classes, info, model.native, report);
+            try
+            {
+                alglib::mnltrainh(data, n, features, classes, info, model.native, report);
+                if (info > 0)
+                {
+                    real_2d_array coefficients;
+                    ae_int_t nv = 0, nc = 0;
+                    alglib::mnlunpack(model.native, coefficients, nv, nc);
+                    if (!finite_matrix(coefficients)) info = nonfinite_termination;
+                }
+            }
+            catch (const alglib::ap_error &error)
+            {
+                if (error.msg != "SPDMatrixCholesky: A contains infinite or NaN values!") throw;
+                info = nonfinite_termination;
+            }
         }
         else
         {

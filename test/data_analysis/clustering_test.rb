@@ -114,6 +114,19 @@ class ClusteringTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.k_means(observations, clusters: 2, seed: -1) }
   end
 
+  def test_clustering_reports_unrepresentable_distances_and_centers
+    point = Float::MAX
+    result, report = Alglib.hierarchical_clustering([[point], [-point], [1]], clusters: 2)
+    assert_nil result
+    assert_equal(-8, report.terminationtype)
+
+    result, report = Alglib.k_means([[point], [point]], clusters: 1, seed: 0)
+    assert_nil result
+    assert_equal(-8, report.terminationtype)
+    assert_empty report.c
+    assert_empty report.cidx
+  end
+
   private
 
   def assert_partition(assignments)

@@ -1,5 +1,6 @@
 #include "bindings.hpp"
 #include "linear_algebra/dense/dense_inputs.hpp"
+#include "support/numerical_results.hpp"
 #include "linalg.h"
 
 namespace ruby_alglib
@@ -21,7 +22,8 @@ Array singular_values(Array input, ae_int_t left, ae_int_t right, ae_int_t works
     const auto n = dimension(columns, matrix.cols(), 0);
     alglib::real_1d_array values;
     RealMatrix u, vt;
-    const bool success = alglib::rmatrixsvd(matrix, m, n, left, right, workspace, values, u, vt);
+    const bool success = alglib::rmatrixsvd(matrix, m, n, left, right, workspace, values, u, vt) &&
+                         finite_vector(values) && finite_matrix(u) && finite_matrix(vt);
     Array result;
     result.push(success);
     if (success)

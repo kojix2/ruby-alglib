@@ -62,6 +62,12 @@ class BoundConstrainedTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.minimize_bounded([0], function_tolerance: -1, &objective) }
   end
 
+  def test_bounded_minimization_retains_the_report_on_overflow
+    point, report = Alglib.minimize_bounded([0], lower: [-1], upper: [1], max_iterations: 3) { [0, [Float::MAX]] }
+    assert_nil point
+    assert_equal(-8, report.terminationtype)
+  end
+
   private
 
   def configure(state)

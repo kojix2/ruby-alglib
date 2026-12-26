@@ -73,4 +73,12 @@ class NeuralNetworkTrainerTest < Test::Unit::TestCase
     assert_equal 'positive', classifier.predict([6])
     assert_equal 'nonpositive', classifier.predict([-6])
   end
+
+  def test_ruby_neural_network_returns_a_failed_training_report
+    limit = Float::MAX
+    model, report = Alglib.fit_neural_network([[0], [1], [2], [3]], [limit, limit, -limit, -limit],
+                                             hidden: [], max_iterations: 3)
+    assert_nil model
+    assert_false report.success?
+  end
 end

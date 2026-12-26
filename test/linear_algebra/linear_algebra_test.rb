@@ -51,6 +51,33 @@ class RubyLinearAlgebraTest < Test::Unit::TestCase
     assert_equal 1, report.k
   end
 
+  def test_linear_solver_overflow_returns_reports
+    limit = Float::MAX
+    cases = [
+      [[[0.5]], [limit]],
+      [[[0.5]], [[1, limit]]],
+      [[[Complex(0.5, 0)]], [Complex(0, limit)]],
+      [Alglib.sparse_matrix([[0.5]]), [limit]]
+    ]
+    cases.each do |matrix, rhs|
+      solution, report = Alglib.solve_linear(matrix, rhs)
+      assert_nil solution
+      assert_equal(-8, report.terminationtype)
+    end
+
+    solution, report = Alglib.least_squares([[0.5]], [limit])
+    assert_nil solution
+    assert_equal(-8, report.terminationtype)
+
+    solution, report = Alglib.least_squares([[limit, limit]], [1])
+    assert_nil solution
+    assert_equal(-8, report.terminationtype)
+
+    solution, report = Alglib.solve_linear([[1]], [limit])
+    assert_equal [limit], solution
+    assert_equal 1, report.terminationtype
+  end
+
   def test_svd_returns_named_parts_and_a_status
     factorization, report = Alglib.svd([[3, 0], [0, 4], [0, 0]])
     assert_true report.success?
@@ -65,6 +92,14 @@ class RubyLinearAlgebraTest < Test::Unit::TestCase
 
     full, = Alglib.svd([[3, 0], [0, 4], [0, 0]], vectors: :full)
     assert_equal [3, 3, 3], full.u.map(&:size)
+  end
+
+  def test_svd_does_not_report_unrepresentable_singular_values_as_success
+    matrix = [[Float::MAX, Float::MAX]]
+    result, report = Alglib.svd(matrix)
+    assert_nil result
+    assert_false report.success?
+    assert_equal [false, nil, nil, nil], Alglib::Raw.rmatrixsvd(matrix)
   end
 
   def test_invalid_inputs_are_rejected

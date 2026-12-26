@@ -80,4 +80,8 @@ class AlglibDataAnalysisTest < Test::Unit::TestCase
     assert_equal [1, 1], leading.components.map(&:size)
     assert_in_delta decomposition.variances.first, leading.variances.first, 1e-8
   end
+
+  def test_pca_raises_if_variance_overflows
+    assert_raise(FloatDomainError) { Alglib.pca([[Float::MAX], [-Float::MAX]]) }
+  end
 end

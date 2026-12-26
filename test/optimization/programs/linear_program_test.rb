@@ -74,6 +74,22 @@ class LinearProgramTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.linear_program([-1], upper: [10**400]) }
   end
 
+  def test_linear_program_reports_overflow_without_overwriting_a_results_buffer
+    result, report = Alglib.linear_program([Float::MAX], lower: [2], upper: [2])
+    assert_nil result
+    assert_equal(-8, report.terminationtype)
+
+    state = RAW.minlpcreate(1)
+    RAW.minlpsetcost(state, [Float::MAX])
+    RAW.minlpsetbc(state, [2], [2])
+    RAW.minlpoptimize(state)
+    output = [:untouched]
+    result, report = RAW.minlpresultsbuf(state, output)
+    assert_nil result
+    assert_equal(-8, report.terminationtype)
+    assert_equal [:untouched], output
+  end
+
   private
 
   def assert_solution(point, report)

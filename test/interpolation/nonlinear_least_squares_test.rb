@@ -111,6 +111,13 @@ class NonlinearLeastSquaresTest < Test::Unit::TestCase
     end
   end
 
+  def test_ruby_nonlinear_fit_retains_its_report_on_overflow
+    fit, report = Alglib.fit_nonlinear_least_squares([[0], [1]], [Float::MAX, -Float::MAX], initial: [0],
+                                                    max_iterations: 3) { |parameters, _row| parameters.first }
+    assert_nil fit
+    assert_equal(-8, report.terminationtype)
+  end
+
   private
 
   def assert_coefficients(expected, actual)

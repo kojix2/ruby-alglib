@@ -27,6 +27,12 @@ class OptimizationTest < Test::Unit::TestCase
     assert_in_delta 0.0, evaluations.last.last, 1e-8
   end
 
+  def test_ruby_optimizer_retains_the_report_when_gradient_arithmetic_overflows
+    point, report = Alglib.minimize_lbfgs([0], max_iterations: 3) { [0, [Float::MAX]] }
+    assert_nil point
+    assert_equal(-8, report.terminationtype)
+  end
+
   def test_rosenbrock_minimum_matches_r
     initial = [-1.2, 1.0]
     reference = RReference.evaluate(<<~R, initial: initial)

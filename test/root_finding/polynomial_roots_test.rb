@@ -3,6 +3,24 @@
 require_relative '../test_helper'
 
 class PolynomialRootsTest < Test::Unit::TestCase
+  def test_unrepresentable_polynomial_roots_return_a_failed_report
+    roots, report = Alglib.polynomial_roots([-Float::MAX, 0.5])
+    assert_nil roots
+    assert_equal(-8, report.terminationtype)
+    assert_nil report.maxerr
+  end
+
+  def test_finite_coefficients_are_accepted_even_if_their_sum_overflows
+    limit = Float::MAX
+    roots, report = Alglib.polynomial_roots([limit, limit, limit])
+    assert_equal 1, report.terminationtype
+    assert_equal 2, roots.size
+    roots.each do |root|
+      assert_in_delta(-0.5, root.real, 1e-12)
+      assert_in_delta Math.sqrt(3) / 2, root.imag.abs, 1e-12
+    end
+  end
+
   RAW = Alglib::Raw
 
   def test_solver_returns_all_roots_and_the_maximum_residual

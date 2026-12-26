@@ -71,6 +71,14 @@ class MultinomialLogitTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.fit_logistic_regression(features, labels.take(2)) }
   end
 
+  def test_logistic_regression_keeps_the_report_when_cholesky_overflows
+    limit = Float::MAX
+    model, report = Alglib.fit_logistic_regression([[limit], [limit], [-limit], [-limit]], %i[a a b b])
+    assert_nil model
+    assert_equal(-8, report.terminationtype)
+    assert_kind_of RAW::MNLReport, report.details
+  end
+
   private
 
   def softmax(x)

@@ -1,6 +1,7 @@
 #include "bindings.hpp"
 #include "data_analysis/neural_network/neural_network_trainer.hpp"
 #include <algorithm>
+#include <cmath>
 
 namespace ruby_alglib::neural_network
 {
@@ -115,6 +116,7 @@ void bind_neural_network_trainer(Module raw)
 {
     define_class_under<Trainer>(raw, "MLPTrainer");
     define_class_under<mlpreport>(raw, "MLPReport")
+        .define_method("success?", [](const mlpreport &report) { return std::isfinite(report.rmserror); })
         .define_method("relclserror", [](const mlpreport &report) { return report.relclserror; })
         .define_method("avgce", [](const mlpreport &report) { return report.avgce; })
         .define_method("rmserror", [](const mlpreport &report) { return report.rmserror; })

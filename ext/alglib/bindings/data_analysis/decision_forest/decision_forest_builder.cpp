@@ -102,7 +102,8 @@ Array build(Builder &builder, ae_int_t trees)
     const FitGuard guard(builder);
     without_gvl([&] { alglib::dfbuilderbuildrandomforest(builder.native, trees, *model.native, report); });
     Array result;
-    result.push(std::move(model), true);
+    if (std::isfinite(report.rmserror)) result.push(std::move(model), true);
+    else result.push(Object(Qnil));
     result.push(std::move(report), true);
     return result;
 }
@@ -159,6 +160,7 @@ void bind_decision_forest_builder(Module raw)
 {
     define_class_under<Builder>(raw, "DecisionForestBuilder");
     define_class_under<dfreport>(raw, "DFReport")
+        .define_method("success?", [](const dfreport &report) { return std::isfinite(report.rmserror); })
         .define_method("relclserror", [](const dfreport &report) { return report.relclserror; })
         .define_method("avgce", [](const dfreport &report) { return report.avgce; })
         .define_method("rmserror", [](const dfreport &report) { return report.rmserror; })

@@ -66,6 +66,9 @@ module AlglibUpstreamFixes
     correct(sources, upstream, 'minlp.cpp', integer_program_changes)
     correct(sources, upstream, 'integration.cpp', adaptive_quadrature_changes)
     correct(sources, upstream, 'diffequations.cpp', ode_changes)
+    correct(sources, upstream, 'alglibinternal.cpp', precise_dot_product_changes, "#include <limits>\n")
+    correct(sources, upstream, 'ap.cpp', finite_vector_changes)
+    correct(sources, upstream, 'solvers.cpp', least_squares_changes)
   end
 
   def self.correct(sources, upstream, filename, changes, prefix = '')
@@ -239,5 +242,58 @@ module AlglibUpstreamFixes
       next_step => ["#{invalid_error}\r\n    #{next_step}", 1],
       'rep->nfev = 0;' => ['rep->nfev = state->repterminationtype==-8 ? state->repnfev : 0;', 1]
     }
+  end
+
+  def self.precise_dot_product_changes
+    # An overflowing product must skip exponent and integer conversion. At the top of
+    # the double range, the inverse of the internal scaling factor can overflow too.
+    maximum = 'mx = ae_maxreal(mx, ae_fabs(v, _state), _state);'
+    scale = "k = ae_round(ae_log(mx, _state)/ln2, _state);\r\n" \
+            "    s = xblas_xfastpow((double)(2), -k, _state);\r\n" \
+            '    if( !ae_isfinite(s, _state) )'
+    safe_scale = <<~CPP.strip
+      s = 0.0;
+          if( ae_isfinite(mx, _state)&&ae_fp_less(mx,(std::numeric_limits<double>::max)()/2) )
+          {
+              k = ae_round(ae_log(mx, _state)/ln2, _state);
+              s = xblas_xfastpow((double)(2), -k, _state);
+          }
+          if( !ae_isfinite(s, _state)||ae_fp_eq(s,0.0) )
+    CPP
+    {
+      maximum => ["mx = ae_isfinite(v, _state) ? ae_maxreal(mx, ae_fabs(v, _state), _state) : _state->v_posinf;", 5],
+      scale => [safe_scale, 1]
+    }
+  end
+
+  def self.finite_vector_changes
+    # The fast finiteness probe adds values. Retry individually if that sum overflows.
+    fast_check = "v = (double)1+0.01*v+x->ptr.p_double[i];\r\n    }\r\n" \
+                 "    result = ae_isfinite(v, _state);\r\n    return result;"
+    tail = <<~CPP.strip
+      if( ae_isfinite(v, _state) ) return ae_true;
+          for(i=0; i<=n-1; i++)
+          {
+              if( !ae_isfinite(x->ptr.p_double[i], _state) ) return ae_false;
+          }
+          return ae_true;
+    CPP
+    { fast_check => [fast_check.sub("result = ae_isfinite(v, _state);\r\n    return result;", tail), 1] }
+  end
+
+  def self.least_squares_changes
+    # An overflowing singular value must not be treated as a zero-rank matrix.
+    zero_matrix = 'zeroa = ae_fp_eq(sv.ptr.p_double[0],(double)(0));'
+    checked = <<~CPP.strip
+      if( !svdfailed&&!isfinitevector(&sv, ae_minint(nrows,ncols,_state), _state) )
+          {
+              rep->terminationtype = -8;
+              rep->n = ncols;
+              ae_frame_leave(_state);
+              return;
+          }
+          zeroa = !svdfailed&&ae_fp_eq(sv.ptr.p_double[0],(double)(0));
+    CPP
+    { zero_matrix => [checked, 1] }
   end
 end

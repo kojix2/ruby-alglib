@@ -150,7 +150,8 @@ Array fit(Builder &builder)
         without_gvl([&] { alglib::idwfit(builder.native, *model.native, report); });
     }
     Array result;
-    result.push(std::move(model), true);
+    if (std::isfinite(report.rmserror)) result.push(std::move(model), true);
+    else result.push(Object(Qnil));
     result.push(std::move(report), true);
     return result;
 }
@@ -270,6 +271,7 @@ void bind_inverse_distance_weighting(Module raw)
     define_class_under<CalculationBuffer>(raw, "IDWCalcBuffer");
     define_class_under<idwreport>(raw, "IDWReport")
         .define_method("rmserror", [](const idwreport &report) { return report.rmserror; })
+        .define_method("success?", [](const idwreport &report) { return std::isfinite(report.rmserror); })
         .define_method("avgerror", [](const idwreport &report) { return report.avgerror; })
         .define_method("maxerror", [](const idwreport &report) { return report.maxerror; })
         .define_method("r2", [](const idwreport &report) { return report.r2; });

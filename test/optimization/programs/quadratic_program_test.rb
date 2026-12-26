@@ -90,6 +90,12 @@ class QuadraticProgramTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.quadratic_program(matrix, linear: [1]) }
   end
 
+  def test_quadratic_program_reports_objective_overflow
+    result, report = Alglib.quadratic_program([[Float::MAX]], lower: [3], upper: [3])
+    assert_nil result
+    assert_equal(-8, report.terminationtype)
+  end
+
   private
 
   def assert_solution(expected, actual, report, context = nil)

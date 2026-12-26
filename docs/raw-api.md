@@ -48,8 +48,10 @@ A derivative reply must contain one finite double per state variable. A nonfinit
 
 ## Root finding
 
-`polynomialsolve` takes coefficients in ascending degree order and returns the complex roots and a report with the maximum residual.
+`polynomialsolve` takes coefficients in ascending degree order and returns `[roots, report]`. The report exposes `terminationtype` and `maxerr`. Numerical overflow returns `[nil, report]` with code `-8`. A maximum residual that cannot be computed is `nil`.
 
 Create an LM state with `nleqcreatelm(equations, initial)`. Pass two callables to `nleqsolve`. The merit callback returns the sum of squared residuals and the Jacobian callback returns `[residuals, jacobian]`. Retrieve `[solution, report]` with `nleqresults` or supply a reusable output array to `nleqresultsbuf`.
+
+The merit callback can also return the residual vector. The binding computes its squared norm and records code `-8` if that computation overflows.
 
 `nleqiteration` also accepts replies directly. It returns `[:merit, x]`, `[:jacobian, x]`, `[:progress, x, merit]`, or `nil` when finished. Advance a progress notification without a reply. Restart the state at a new point with `nleqrestartfrom`.

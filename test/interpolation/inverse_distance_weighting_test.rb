@@ -3,6 +3,13 @@
 require_relative '../test_helper'
 
 class InverseDistanceWeightingTest < Test::Unit::TestCase
+  def test_ruby_interpolation_retains_the_report_when_fitting_overflows
+    limit = Float::MAX
+    model, report = Alglib.interpolate_scattered([[0], [1], [2]], [limit, limit, -limit])
+    assert_nil model
+    assert_false report.success?
+  end
+
   RAW = Alglib::Raw
 
   def test_scalar_evaluators_and_the_textbook_shepard_midpoint

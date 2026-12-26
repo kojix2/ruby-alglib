@@ -1,7 +1,7 @@
 #pragma once
 
 #include "optimization.h"
-#include "support/arrays.hpp"
+#include "support/numerical_results.hpp"
 #include <limits>
 
 namespace ruby_alglib::mathematical_program
@@ -64,10 +64,9 @@ Array results(State &state, std::optional<Array> output = {})
     real_1d_array solution;
     Report report;
     function(state.native, solution, report, alglib::xdefault);
-    Array result;
-    result.push(output ? write_vector_buffer(*output, solution) : to_ruby(solution));
-    result.push(std::move(report), true);
-    return result;
+    return numerical_result(report, std::isfinite(report.f) && finite_vector(solution), [&] {
+        return output ? write_vector_buffer(*output, solution) : to_ruby(solution);
+    });
 }
 
 template <typename State, typename Report, auto function>

@@ -83,6 +83,19 @@ class LinearRegressionTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { model.call([3.5, :ignored]) }
   end
 
+  def test_ruby_regression_retains_a_report_when_training_overflows
+    limit = Float::MAX
+    [
+      [[[0], [1], [2], [3]], [limit, limit, -limit, -limit]],
+      [[[limit], [limit], [-limit], [-limit]], [0, 0, 1, 1]]
+    ].each do |features, targets|
+      model, report = Alglib.fit_linear_regression(features, targets)
+      assert_nil model
+      assert_kind_of RAW::LRReport, report
+      assert_false report.success?
+    end
+  end
+
   private
 
   def assert_coefficients(expected, actual)

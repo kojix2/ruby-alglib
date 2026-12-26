@@ -23,12 +23,11 @@ module Alglib
     Arguments.nonnegative!(tolerance, 'tolerance')
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
     evaluate = ->(point) { Arguments.vector!(residuals.call(point), 'residuals', size: equations) }
-    merit = ->(point) { evaluate.call(point).sum { |value| value.to_f**2 } }
     derivatives = ->(point) { [evaluate.call(point), jacobian.call(point)] }
 
     state = Raw.nleqcreatelm(equations, initial)
     Raw.nleqsetcond(state, tolerance, max_iterations)
-    Raw.nleqsolve(state, merit, derivatives)
+    Raw.nleqsolve(state, evaluate, derivatives)
     point, report = Raw.nleqresults(state)
     [report.terminationtype == 1 ? point : nil, report]
   end

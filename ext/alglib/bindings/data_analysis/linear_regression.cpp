@@ -1,4 +1,6 @@
 #include "bindings.hpp"
+#include "support/numerical_results.hpp"
+#include <limits>
 #include "dataanalysis.h"
 #include "support/arrays.hpp"
 #include <cmath>
@@ -48,13 +50,39 @@ TrainingSet read_training_set(Array samples, Length count, Length variables)
     {
         throw std::invalid_argument("linear regression needs at least one feature and more rows than coefficients");
     }
+    if (!finite_matrix(data)) throw std::invalid_argument("regression observations must be finite");
     return {data, rows, features};
 }
 
-Array build_result(LinearModel &model, lrreport &report)
+template <typename Fit>
+Array build_result(LinearModel &model, Fit fit)
 {
+    lrreport report;
+    report.rmserror = report.avgerror = report.avgrelerror = 0.0;
+    report.cvrmserror = report.cvavgerror = report.cvavgrelerror = 0.0;
+    try
+    {
+        fit(report);
+        if (std::isfinite(report.rmserror))
+        {
+            real_1d_array coefficients;
+            ae_int_t variables = 0;
+            alglib::lrunpack(model.native, coefficients, variables);
+            if (!finite_vector(coefficients) || !finite_matrix(report.c))
+            {
+                report.rmserror = std::numeric_limits<double>::quiet_NaN();
+            }
+        }
+    }
+    catch (const alglib::ap_error &error)
+    {
+        if (error.msg != "SampleMoments: X is not finite vector" &&
+            error.msg != "RMatrixSolveLS: B contains infinite or NaN values!") throw;
+        report.rmserror = std::numeric_limits<double>::quiet_NaN();
+    }
     Array result;
-    result.push(std::move(model), true);
+    if (std::isfinite(report.rmserror)) result.push(std::move(model), true);
+    else result.push(Object(Qnil));
     result.push(std::move(report), true);
     return result;
 }
@@ -66,9 +94,9 @@ Array build(Array samples, Length count, Length variables)
 {
     const auto training = read_training_set(samples, count, variables);
     LinearModel model{linearmodel{}, training.variables};
-    lrreport report;
-    fit(training.data, training.n, training.variables, model.native, report, alglib::xdefault);
-    return build_result(model, report);
+    return build_result(model, [&](auto &report) {
+        fit(training.data, training.n, training.variables, model.native, report, alglib::xdefault);
+    });
 }
 
 using WeightedRegression = void (*)(const real_2d_array &, const real_1d_array &, ae_int_t, ae_int_t,
@@ -84,9 +112,9 @@ Array build_weighted(Array samples, Array standard_deviations, Length count, Len
     }
     const auto deviations = real_vector(standard_deviations, training.n);
     LinearModel model{linearmodel{}, training.variables};
-    lrreport report;
-    fit(training.data, deviations, training.n, training.variables, model.native, report, alglib::xdefault);
-    return build_result(model, report);
+    return build_result(model, [&](auto &report) {
+        fit(training.data, deviations, training.n, training.variables, model.native, report, alglib::xdefault);
+    });
 }
 
 LinearModel pack(Array coefficients, Length variables)
@@ -141,6 +169,7 @@ void bind_linear_regression(Module raw)
 {
     define_class_under<LinearModel>(raw, "LinearModel").define_method("call", &process, Arg("features"));
     define_class_under<lrreport>(raw, "LRReport")
+        .define_method("success?", [](const lrreport &report) { return std::isfinite(report.rmserror); })
         .define_method("c", [](const lrreport &report) { return to_ruby(report.c); })
         .define_method("rmserror", [](const lrreport &report) { return report.rmserror; })
         .define_method("avgerror", [](const lrreport &report) { return report.avgerror; })

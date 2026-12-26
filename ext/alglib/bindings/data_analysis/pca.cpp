@@ -1,5 +1,5 @@
 #include "bindings.hpp"
-#include "support/arrays.hpp"
+#include "support/numerical_results.hpp"
 #include "dataanalysis.h"
 #include <cmath>
 #include <optional>
@@ -34,6 +34,10 @@ Dimensions dense_dimensions(const real_2d_array &data, Length rows, Length colum
 
 Hash basis_result(const real_1d_array &variances, const real_2d_array &basis)
 {
+    if (!finite_vector(variances) || !finite_matrix(basis))
+    {
+        throw Rice::Exception(rb_eFloatDomainError, "PCA produced a nonfinite variance or component");
+    }
     Hash result;
     result["s2"] = to_ruby(variances);
     result["v"] = to_ruby(basis);

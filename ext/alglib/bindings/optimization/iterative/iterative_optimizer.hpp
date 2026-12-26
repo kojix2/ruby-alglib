@@ -1,5 +1,7 @@
 #pragma once
 
+#include "support/numerical_results.hpp"
+
 #include "optimization.h"
 #include "support/arrays.hpp"
 #include "support/reverse_communication.hpp"
@@ -100,10 +102,9 @@ Array results(Solver &solver, Output output = {})
     real_1d_array point;
     Report report;
     function(native.state, point, report, alglib::xdefault);
-    Array result;
-    result.push(output ? write_vector_buffer(*output, point) : to_ruby(point));
-    result.push(std::move(report), true);
-    return result;
+    return numerical_result(report, finite_vector(point), [&] {
+        return output ? write_vector_buffer(*output, point) : to_ruby(point);
+    });
 }
 
 template <typename Solver, typename Report, auto function>

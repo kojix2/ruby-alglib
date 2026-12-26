@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "support/numerical_results.hpp"
 #include "interpolation.h"
 #include "interpolation/inputs.hpp"
 #include "support/reverse_communication.hpp"
@@ -265,10 +266,8 @@ Array results(const Fitter &fitter)
     real_1d_array coefficients;
     lsfitreport report;
     alglib::lsfitresults(fitter.completed(), coefficients, report);
-    Array result;
-    result.push(to_ruby(coefficients));
-    result.push(std::move(report), true);
-    return result;
+    return numerical_result(report, finite_vector(coefficients) && std::isfinite(report.rmserror),
+                            [&] { return to_ruby(coefficients); });
 }
 }
 

@@ -90,6 +90,16 @@ class NonlinearEquationsTest < Test::Unit::TestCase
     assert_raise(ArgumentError) { Alglib.solve_nonlinear([1, 0], jacobian: derivatives, &residuals) }
   end
 
+  def test_finite_residuals_with_an_unrepresentable_merit_return_a_report
+    point, report = Alglib.solve_nonlinear([1], jacobian: ->(_point) { [[1]] }) { [Float::MAX] }
+    assert_nil point
+    assert_equal(-8, report.terminationtype)
+    assert_equal 1, report.nfunc
+    assert_raise(ArgumentError) do
+      Alglib.solve_nonlinear([1], jacobian: ->(_point) { [[1]] }) { [Float::INFINITY] }
+    end
+  end
+
   private
 
   def jacobian(point)

@@ -1,5 +1,5 @@
 #include "bindings.hpp"
-#include "support/arrays.hpp"
+#include "support/numerical_results.hpp"
 #include "support/reverse_communication.hpp"
 #include "solvers.h"
 #include <cmath>
@@ -24,11 +24,12 @@ struct LMProtocol
         nleqstate state;
         ae_int_t variables;
         ae_int_t equations;
+        bool merit_overflow = false;
     };
 
     static bool advance(NativeState &solver)
     {
-        return alglib::nleqiteration(solver.state);
+        return !solver.merit_overflow && alglib::nleqiteration(solver.state);
     }
 
     static Object request(const NativeState &solver)
@@ -72,6 +73,22 @@ struct LMProtocol
         }
         if (state.needf)
         {
+            if (response.rb_type() == RUBY_T_ARRAY)
+            {
+                const auto residuals = real_vector(Array(response));
+                if (residuals.length() != solver.equations || !finite_vector(residuals))
+                {
+                    throw std::invalid_argument("merit residuals must be finite with one entry per equation");
+                }
+                double squared_norm = 0.0;
+                for (ae_int_t i = 0; i < residuals.length(); ++i)
+                {
+                    squared_norm += residuals[i] * residuals[i];
+                }
+                solver.merit_overflow = !std::isfinite(squared_norm);
+                state.f = squared_norm;
+                return;
+            }
             if (response.is_nil())
             {
                 throw std::invalid_argument("a value is required for the merit function request");
@@ -181,10 +198,14 @@ Array result(NonlinearSolver &solver, std::optional<Array> output)
     real_1d_array values;
     nleqreport report;
     function(state.state, values, report, alglib::xdefault);
-    Array result;
-    result.push(output ? write_vector_buffer(*output, values, state.variables) : to_ruby(values, state.variables));
-    result.push(std::move(report), true);
-    return result;
+    if (state.merit_overflow)
+    {
+        report.terminationtype = nonfinite_termination;
+        ++report.nfunc;
+    }
+    return numerical_result(report, finite_vector(values), [&] {
+        return output ? write_vector_buffer(*output, values, state.variables) : to_ruby(values, state.variables);
+    });
 }
 
 Array results(NonlinearSolver &solver)
@@ -201,6 +222,7 @@ void restart(NonlinearSolver &solver, Array initial)
 {
     solver.restart([&](LMProtocol::NativeState &native) {
         alglib::nleqrestartfrom(native.state, real_vector(initial, native.variables));
+        native.merit_overflow = false;
     });
 }
 }

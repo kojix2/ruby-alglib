@@ -42,7 +42,7 @@ module Alglib
     Arguments.boolean!(intercept, 'intercept')
     samples = regression_samples(features, targets)
     model, report = intercept ? Raw.lrbuild(samples) : Raw.lrbuildz(samples)
-    [LinearRegression.new(model, features.first.size), report]
+    [model && LinearRegression.new(model, features.first.size), report]
   end
 
   def self.fit_logistic_regression(features, labels)
@@ -59,7 +59,7 @@ module Alglib
     Raw.dfbuildersetseed(builder, Seeds.native(seed))
     Raw.dfbuildersetdataset(builder, samples, classes ? classes.size : 1)
     model, report = Raw.dfbuilderbuildrandomforest(builder, trees)
-    [Predictor.new(model, features.first.size, classes: classes), report]
+    [model && Predictor.new(model, features.first.size, classes: classes), report]
   end
 
   # Supports one regression output or a classification target, with up
@@ -83,7 +83,7 @@ module Alglib
     Raw.mlpsetdataset(trainer, samples)
     Raw.mlpsetcond(trainer, step_tolerance, max_iterations)
     report = Raw.mlptrainnetwork(trainer, network, restarts)
-    [Predictor.new(network, inputs, classes: classes), report]
+    [report.success? ? Predictor.new(network, inputs, classes: classes) : nil, report]
   end
 
   def self.training_samples(features, targets, task)

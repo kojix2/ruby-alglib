@@ -50,6 +50,6 @@ module Alglib
     Raw.idwbuildersetalgotextbookshepard(builder, power)
     Raw.idwbuildersetpoints(builder, samples)
     model, report = Raw.idwfit(builder)
-    [ScatteredInterpolant.new(model, points.first.size), report]
+    [model && ScatteredInterpolant.new(model, points.first.size), report]
   end
 end

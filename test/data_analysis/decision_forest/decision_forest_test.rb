@@ -158,4 +158,11 @@ class DecisionForestTest < Test::Unit::TestCase
     duplicate, = Alglib.fit_random_forest(features, labels, task: :classification, trees: 31, seed: 0)
     assert_equal forest.call([1]), duplicate.call([1])
   end
+
+  def test_ruby_random_forest_returns_a_failed_training_report
+    limit = Float::MAX
+    model, report = Alglib.fit_random_forest([[0], [1], [2], [3]], [limit, limit, -limit, -limit], trees: 5, seed: 0)
+    assert_nil model
+    assert_false report.success?
+  end
 end

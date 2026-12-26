@@ -1,5 +1,6 @@
 #include "bindings.hpp"
 #include "linear_algebra/dense/dense_inputs.hpp"
+#include "support/numerical_results.hpp"
 #include "solvers.h"
 
 namespace ruby_alglib
@@ -56,10 +57,16 @@ Array reported(Solver function, const Rhs &input, const Args &...args)
     Rhs solution;
     Report report;
     function(args..., input, solution, report, alglib::xdefault);
-    Array result;
-    result.push(to_ruby(solution));
-    result.push(std::move(report), true);
-    return result;
+    bool finite;
+    if constexpr (std::is_same_v<Rhs, RealMatrix> || std::is_same_v<Rhs, ComplexMatrix>)
+    {
+        finite = finite_matrix(solution);
+    }
+    else
+    {
+        finite = finite_vector(solution);
+    }
+    return numerical_result(report, finite, [&] { return to_ruby(solution); });
 }
 
 template <typename Matrix, Reported<Matrix, Vector<Matrix>> function>
@@ -144,10 +151,12 @@ bool fast(Solver function, Array target, Rhs input, const Args &...args)
     const bool success = function(args..., input, alglib::xdefault);
     if constexpr (std::is_same_v<Rhs, RealMatrix> || std::is_same_v<Rhs, ComplexMatrix>)
     {
+        if (!finite_matrix(input)) return false;
         replace_region(target, input, input.rows(), input.cols());
     }
     else
     {
+        if (!finite_vector(input)) return false;
         replace_vector(target, input);
     }
     return success;
@@ -212,10 +221,8 @@ Array least_squares(Array a, Array b, double threshold, Length rows, Length colu
     alglib::real_1d_array solution;
     LSReport report;
     alglib::rmatrixsolvels(data, m, n, input, threshold, solution, report);
-    Array result;
-    result.push(to_ruby(solution));
-    result.push(std::move(report), true);
-    return result;
+    return numerical_result(report, finite_vector(solution) && finite_matrix(report.cx) && std::isfinite(report.r2),
+                            [&] { return to_ruby(solution); });
 }
 }
 

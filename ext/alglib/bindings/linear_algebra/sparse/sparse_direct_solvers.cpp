@@ -13,34 +13,49 @@ using alglib::real_1d_array;
 using alglib::sparsematrix;
 using alglib::sparsesolverreport;
 
+template <typename Solve>
+Array direct_result(Solve solve)
+{
+    real_1d_array values;
+    sparsesolverreport report;
+    *report.c_ptr() = {};
+    try
+    {
+        solve(values, report);
+    }
+    catch (const alglib::ap_error &error)
+    {
+        if (error.msg != "SparseTRSV: overflow or division by exact zero") throw;
+        report.terminationtype = nonfinite_termination;
+    }
+    return sparse_solution(values, std::move(report));
+}
+
 template <void (*function)(const sparsematrix &, bool, const real_1d_array &, real_1d_array &,
                           sparsesolverreport &, alglib::xparams)>
 Array solve_spd(const sparsematrix &matrix, bool upper, Array rhs)
 {
     const auto input = real_vector(rhs, alglib::sparsegetnrows(matrix));
-    real_1d_array values;
-    sparsesolverreport report;
-    function(matrix, upper, input, values, report, alglib::xdefault);
-    return sparse_solution(values, std::move(report));
+    return direct_result([&](auto &values, auto &report) {
+        function(matrix, upper, input, values, report, alglib::xdefault);
+    });
 }
 
 Array solve(const sparsematrix &matrix, Array rhs, ae_int_t solver_type)
 {
     const auto input = real_vector(rhs, alglib::sparsegetnrows(matrix));
-    real_1d_array values;
-    sparsesolverreport report;
-    alglib::sparsesolve(matrix, input, solver_type, values, report);
-    return sparse_solution(values, std::move(report));
+    return direct_result([&](auto &values, auto &report) {
+        alglib::sparsesolve(matrix, input, solver_type, values, report);
+    });
 }
 
 Array regularized_least_squares(const sparsematrix &matrix, Array rhs, double regularization,
                                 ae_int_t solver_type)
 {
     const auto input = real_vector(rhs, alglib::sparsegetnrows(matrix));
-    real_1d_array values;
-    sparsesolverreport report;
-    alglib::sparsesolvelsreg(matrix, input, regularization, solver_type, values, report);
-    return sparse_solution(values, std::move(report));
+    return direct_result([&](auto &values, auto &report) {
+        alglib::sparsesolvelsreg(matrix, input, regularization, solver_type, values, report);
+    });
 }
 
 Array solve_lu(const sparsematrix &matrix, Array row_pivots, Array column_pivots, Array rhs)
@@ -50,10 +65,9 @@ Array solve_lu(const sparsematrix &matrix, Array row_pivots, Array column_pivots
     const auto p = integer_vector(row_pivots, order);
     const auto q = integer_vector(column_pivots, order);
     const auto input = real_vector(rhs, order);
-    real_1d_array values;
-    sparsesolverreport report;
-    alglib::sparselusolve(matrix, p, q, input, values, report);
-    return sparse_solution(values, std::move(report));
+    return direct_result([&](auto &values, auto &report) {
+        alglib::sparselusolve(matrix, p, q, input, values, report);
+    });
 }
 }
 

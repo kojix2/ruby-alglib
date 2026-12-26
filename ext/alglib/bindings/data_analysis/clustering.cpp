@@ -1,6 +1,6 @@
 #include "bindings.hpp"
 #include "dataanalysis.h"
-#include "support/arrays.hpp"
+#include "support/numerical_results.hpp"
 #include <cmath>
 #include <limits>
 
@@ -39,6 +39,24 @@ void check_distance_storage(ae_int_t count)
     {
         throw std::range_error("distance matrix exceeds the native storage range");
     }
+}
+
+bool squared_distances_fit(const alglib_impl::ae_matrix &points, ae_int_t rows, ae_int_t columns)
+{
+    if (rows == 0 || columns == 0) return true;
+
+    // Both centroid sums and sums of squared distances must fit below ALGLIB's
+    // finite sentinel, including when two coordinates have opposite signs.
+    const double limit = std::sqrt(alglib::maxrealnumber / static_cast<double>(rows) /
+                                   static_cast<double>(columns)) / 4.0;
+    for (ae_int_t i = 0; i < rows; ++i)
+    {
+        for (ae_int_t j = 0; j < columns; ++j)
+        {
+            if (std::abs(points.ptr.pp_double[i][j]) > limit) return false;
+        }
+    }
+    return true;
 }
 
 clusterizerstate create()
@@ -104,15 +122,41 @@ ahcreport hierarchical(clusterizerstate &state)
     }
     else
     {
+        if (native.npoints > 1 && !squared_distances_fit(native.xy, native.npoints, native.nfeatures))
+        {
+            report.terminationtype = nonfinite_termination;
+            report.npoints = native.npoints;
+            return report;
+        }
         alglib::clusterizerrunahc(state, report);
+    }
+    if (report.terminationtype > 0 && !finite_vector(report.mergedist))
+    {
+        report.terminationtype = nonfinite_termination;
     }
     return report;
 }
 
 kmeansreport kmeans(clusterizerstate &state, ae_int_t k)
 {
+    const auto &native = *state.c_ptr();
     kmeansreport report;
+    if (native.disttype == 2 && native.npoints > 1 && k > 0 && k <= native.npoints &&
+        !squared_distances_fit(native.xy, native.npoints, native.nfeatures))
+    {
+        report.terminationtype = nonfinite_termination;
+        report.npoints = native.npoints;
+        report.nfeatures = native.nfeatures;
+        report.iterationscount = 0;
+        report.energy = 0.0;
+        report.k = k;
+        return report;
+    }
     alglib::clusterizerrunkmeans(state, k, report);
+    if (report.terminationtype > 0 && (!std::isfinite(report.energy) || !finite_matrix(report.c)))
+    {
+        report.terminationtype = nonfinite_termination;
+    }
     return report;
 }
 
@@ -154,7 +198,15 @@ Array kmeans_generate(Array points, ae_int_t k, ae_int_t restarts, Length n, Len
     ae_int_t info = 0;
     real_2d_array centers;
     integer_1d_array assignments;
-    alglib::kmeansgenerate(data.points, data.count, data.features, k, restarts, info, centers, assignments);
+    if (data.count > 1 && k > 0 && k <= data.count &&
+        !squared_distances_fit(*data.points.c_ptr(), data.count, data.features))
+    {
+        info = nonfinite_termination;
+    }
+    else
+    {
+        alglib::kmeansgenerate(data.points, data.count, data.features, k, restarts, info, centers, assignments);
+    }
     Array result;
     result.push(info);
     result.push(to_ruby(centers));
