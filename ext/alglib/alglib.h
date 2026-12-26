@@ -8,4 +8,5 @@
 using namespace Rice;
 
 void init_alglib_fft(Module raw);
+void init_alglib_integration(Module raw);
 void init_alglib_optimization(Module raw);

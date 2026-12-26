@@ -63,6 +63,19 @@ buffer.to_a # => [1.0, 1.0, 1.0, -3.0]
 
 `fhtr1d` and `fhtr1dinv` update their input arrays in place, respecting an optional transform length.
 
+### Numerical integration
+
+```ruby
+value, report = Alglib.integrate(0.0, Math::PI) { |x| Math.sin(x) }
+report.terminationtype # => 1
+```
+
+For endpoint singularities, create a state with `Alglib::Raw.autogksingular(a, b, alpha, beta)` and pass it to `autogkintegrate`. The callable receives `x`, `x - a`, and `b - x`. The two distances come from ALGLIB and retain precision near the endpoints. `autogksmoothw(a, b, max_width)` limits the width of each integration interval.
+
+For stepwise evaluation, `autogkiteration(state)` returns the first request as an array of those same three arguments. Call `autogkiteration(state, value)` with each answer until it returns `nil`. A callback exception leaves its request pending, so the same state can resume with `autogkintegrate`.
+
+The Gauss quadrature generators return `[info, nodes, weights]`. The Gauss–Kronrod generators return `[info, nodes, kronrod_weights, gauss_weights]`. The tabulated Legendre rule returns `[nodes, kronrod_weights, gauss_weights, epsilon]`.
+
 ### Supported Statistical Functions
 
 #### Special Functions (from alglib_specialfunctions.h)

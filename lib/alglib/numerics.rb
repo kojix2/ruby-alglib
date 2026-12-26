@@ -13,6 +13,15 @@ module Alglib
     Raw.fftc1dinv(spectrum.dup)
   end
 
+  # Return [integral, report] for a smooth function on a finite interval.
+  def self.integrate(left, right, &integrand)
+    raise ArgumentError, 'an integrand block is required' unless integrand
+
+    state = Raw.autogksmooth(left, right)
+    Raw.autogkintegrate(state, ->(x, _left_distance, _right_distance) { integrand.call(x) })
+    Raw.autogkresults(state)
+  end
+
   # Return [point, report]. With diff_step, the block returns a value.
   # Otherwise the block returns [value, gradient].
   def self.minimize_lbfgs(initial, memory: [initial.length, 5].min, diff_step: nil,

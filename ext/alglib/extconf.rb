@@ -17,6 +17,7 @@ wrapper_files = %w[
   alglib_statistics.cpp
   alglib_utils.cpp
   ruby_alglib_fft.cpp
+  ruby_alglib_integration.cpp
   ruby_alglib_optimization.cpp
 ]
 

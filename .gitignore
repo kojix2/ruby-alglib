@@ -21,6 +21,7 @@ mkmf.log
 !ext/alglib/alglib_converters.cpp
 !ext/alglib/alglib_converters.h
 !ext/alglib/ruby_alglib_*.cpp
+!ext/alglib/ruby_alglib_*.h
 gpl2.txt
 gpl3.txt
 

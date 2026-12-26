@@ -6,6 +6,16 @@ alglib::real_1d_array ruby_array_to_real_1d_array(Array ruby_array)
     return ruby_array_to_alglib_1d_array<alglib::real_1d_array, double>(ruby_array);
 }
 
+alglib::real_1d_array ruby_array_prefix_to_real_1d_array(Array values, alglib::ae_int_t length)
+{
+    if (length < 0 || length > values.size())
+    {
+        throw std::invalid_argument("requested prefix exceeds the input array size");
+    }
+    Array prefix(Rice::detail::protect(rb_ary_subseq, values.value(), 0L, static_cast<long>(length)));
+    return ruby_array_to_real_1d_array(prefix);
+}
+
 alglib::integer_1d_array ruby_array_to_integer_1d_array(Array ruby_array)
 {
     return ruby_array_to_alglib_1d_array<alglib::integer_1d_array, alglib::ae_int_t>(ruby_array);

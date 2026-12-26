@@ -16,8 +16,7 @@ Vector read_vector(Array values, ae_int_t length)
 {
     if constexpr (std::is_same_v<Vector, RealVector>)
     {
-        Array prefix(Rice::detail::protect(rb_ary_subseq, values.value(), 0L, static_cast<long>(length)));
-        return ruby_array_to_real_1d_array(prefix);
+        return ruby_array_prefix_to_real_1d_array(values, length);
     }
     else
     {

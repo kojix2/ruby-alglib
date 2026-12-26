@@ -47,6 +47,7 @@ Array alglib_2d_array_to_ruby_array(const Alglib2DArray &arr);
 
 // Existing function declarations for backward compatibility
 alglib::real_1d_array ruby_array_to_real_1d_array(Array ruby_array);
+alglib::real_1d_array ruby_array_prefix_to_real_1d_array(Array values, alglib::ae_int_t length);
 alglib::integer_1d_array ruby_array_to_integer_1d_array(Array ruby_array);
 alglib::real_2d_array ruby_array_to_real_2d_array(Array ruby_array);
 alglib::integer_2d_array ruby_array_to_integer_2d_array(Array ruby_array);
