@@ -54,7 +54,5 @@ class ArrayArgumentsTest < Test::Unit::TestCase
     assert_equal 3.0, Alglib.sample_mean([2.0, 4.0])
     assert_not_respond_to Alglib, :ruby_array_to_real_1d_array
     assert_not_respond_to RAW, :ruby_array_to_real_1d_array
-    assert_predicate Alglib.random_normal, :finite?
-    assert_equal 3, Alglib.random_normal(3).size
   end
 end

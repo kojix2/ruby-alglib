@@ -3,6 +3,13 @@
 require_relative '../test_helper'
 
 class RandomTest < Test::Unit::TestCase
+  def test_ruby_normal_sampling_returns_a_value_or_an_array
+    assert_predicate Alglib.random_normal, :finite?
+    samples = Alglib.random_normal(3)
+    assert_equal 3, samples.size
+    assert samples.all?(&:finite?)
+  end
+
   def test_two_states_with_the_same_seeds_produce_the_same_sequence
     raw = Alglib::Raw
     first = raw.hqrndseed(17, 29)
