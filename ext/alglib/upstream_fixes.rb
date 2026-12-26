@@ -60,7 +60,8 @@ module AlglibUpstreamFixes
     # These routines document cross-thread access to fitting status. Protect
     # the native progress and termination fields while the VM lock is released.
     correct(sources, upstream, 'interpolation.cpp', interpolation_changes, SYNCHRONIZATION + IDW_ACCUMULATOR)
-    correct(sources, upstream, 'dataanalysis.cpp', forest_changes, SYNCHRONIZATION + FOREST_ACCUMULATOR)
+    correct(sources, upstream, 'dataanalysis.cpp', forest_changes.merge(neural_network_changes),
+            SYNCHRONIZATION + FOREST_ACCUMULATOR)
   end
 
   def self.correct(sources, upstream, filename, changes, prefix = '')
@@ -107,6 +108,21 @@ module AlglibUpstreamFixes
       'threadunsafeincby(&s->rdfprogress, ntrees, _state);' => ['fit_state_add(s->rdfprogress, ntrees);', 1],
       'result = (double)s->rdfprogress/ae_maxreal((double)(s->rdftotal), (double)(1), _state);' =>
         ['result = (double)fit_state_load(s->rdfprogress)/ae_maxreal((double)fit_state_load(s->rdftotal), (double)(1), _state);', 1]
+    }
+  end
+
+  def self.neural_network_changes
+    # An activation record stores -5 for linear activation. Zero represents
+    # a summation record with a different layout.
+    set_activation = 'network->structinfo.ptr.p_int[activationoffset+0] = fkind;'
+    linear_activation = <<~CPP.strip
+      ae_assert(fkind>=-5&&(fkind==-5||fkind>=0), "MLPSetNeuronInfo: invalid activation kind", _state);
+              network->structinfo.ptr.p_int[activationoffset+0] = fkind==0 ? -5 : fkind;
+    CPP
+    linear_preprocessing = " * Linear outputs\r\n             */\r\n            if( ntype==0 )"
+    {
+      set_activation => [linear_activation, 1],
+      linear_preprocessing => [linear_preprocessing.sub('ntype==0', 'ntype==0||ntype==-5'), 4]
     }
   end
 end

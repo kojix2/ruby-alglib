@@ -62,6 +62,7 @@ void bind_spline_2d_fitting(Rice::Module raw);
 void bind_spline_3d(Rice::Module raw);
 void bind_time_series_filters(Rice::Module raw);
 void bind_markov_chain(Rice::Module raw);
+void bind_neural_network(Rice::Module raw);
 void bind_singular_spectrum_analysis(Rice::Module raw);
 void bind_triangular_blocks(Rice::Module raw);
 void bind_xdebug(Rice::Module raw);
@@ -129,6 +130,7 @@ extern "C" void Init_native()
     bind_decision_splits(raw);
     bind_time_series_filters(raw);
     bind_markov_chain(raw);
+    bind_neural_network(raw);
     bind_singular_spectrum_analysis(raw);
     bind_special_functions(raw);
     bind_spline_1d(raw);
