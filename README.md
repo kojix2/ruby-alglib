@@ -137,6 +137,8 @@ The `rcond` methods return reciprocal condition numbers. Use the variants for ge
 
 The real and complex QR and LQ builders overwrite the supplied arrays with compact factors and return reflector coefficients. Use the matching `unpackq`, `unpackr`, or `unpackl` operations to get the individual factors. `rmatrixsvd` returns `[success, values, u, vt]`; the vector modes select no vectors, economy bases, or full bases. The Hessenberg and real Schur methods expose orthogonal similarity transformations.
 
+`rmatrixbd` stores a compact bidiagonal reduction and returns the two sets of reflector coefficients. Unpack its factors with `rmatrixbdunpackq`, `rmatrixbdunpackpt`, and `rmatrixbdunpackdiagonals`. `rmatrixbdsvd` returns `[success, singular_values, u, c, vt]`. Supply optional seed matrices for the requested vector products.
+
 The symmetric and Hermitian eigenvalue routines return `[success, eigenvalues, eigenvectors]`. Suffix `r` selects eigenvalues in a half-open interval and suffix `i` selects an inclusive range of sorted indices. The real nonsymmetric routine `rmatrixevd` returns separate real and imaginary eigenvalue arrays and separate left and right eigenvector matrices, with the native real and imaginary columns for complex pairs. The tridiagonal and generalized variants support working directly with those forms.
 
 The matrix generators return real orthogonal, complex unitary, and general or symmetric/Hermitian matrices with a requested condition number. The left and right generator products update the input matrix. To estimate a CRS matrix's spectral norm, create a `NormEstimatorState`, call `normestimatorestimatesparse`, and read the estimate with `normestimatorresults`.

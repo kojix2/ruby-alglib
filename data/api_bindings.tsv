@@ -306,6 +306,13 @@ function	polynomialsolve	Alglib::Raw.polynomialsolve	linear_algebra/polynomial_r
 function	psi	Alglib::Raw.psi	special_functions/special_functions_test.rb
 function	rankdata	Alglib::Raw.rankdata,Alglib.rank_data	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
 function	rankdatacentered	Alglib::Raw.rankdatacentered,Alglib.rank_data_centered	statistics/raw_descriptive_statistics_test.rb,statistics/descriptive_statistics_test.rb
+function	rmatrixbd	Alglib::Raw.rmatrixbd	linear_algebra/bidiagonal_reduction_test.rb
+function	rmatrixbdmultiplybyp	Alglib::Raw.rmatrixbdmultiplybyp	linear_algebra/bidiagonal_reduction_test.rb
+function	rmatrixbdmultiplybyq	Alglib::Raw.rmatrixbdmultiplybyq	linear_algebra/bidiagonal_reduction_test.rb
+function	rmatrixbdsvd	Alglib::Raw.rmatrixbdsvd	linear_algebra/bidiagonal_reduction_test.rb
+function	rmatrixbdunpackdiagonals	Alglib::Raw.rmatrixbdunpackdiagonals	linear_algebra/bidiagonal_reduction_test.rb
+function	rmatrixbdunpackpt	Alglib::Raw.rmatrixbdunpackpt	linear_algebra/bidiagonal_reduction_test.rb
+function	rmatrixbdunpackq	Alglib::Raw.rmatrixbdunpackq	linear_algebra/bidiagonal_reduction_test.rb
 function	rmatrixcopy	Alglib::Raw.rmatrixcopy	linear_algebra/matrix_blocks_test.rb
 function	rmatrixdet	Alglib::Raw.rmatrixdet	linear_algebra/dense_matrix_test.rb
 function	rmatrixenforcesymmetricity	Alglib::Raw.rmatrixenforcesymmetricity	linear_algebra/matrix_blocks_test.rb
