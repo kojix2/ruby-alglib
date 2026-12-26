@@ -133,6 +133,20 @@ report = Alglib::Raw.rmatrixluinverse(matrix, pivots)
 
 The LU, Cholesky, and inverse methods update the supplied matrix. Inverse methods return a `MatrixInverseReport` with the native termination code and reciprocal condition estimates. The Hermitian and general complex variants accept Ruby `Complex` entries. Optional dimensions select the leading block, and the `upper` argument selects which triangle is stored for symmetric, Hermitian, or triangular operations.
 
+### Sparse matrix storage
+
+```ruby
+raw = Alglib::Raw
+matrix = raw.sparsecreate(3, 3)
+matrix[0, 2] = 7.0
+raw.sparseconverttocrs(matrix)
+raw.sparsegetcompressedrow(matrix, 0) # => [[2], [7.0]]
+```
+
+Sparse matrices support hash, compressed row storage (CRS), and skyline (SKS) formats. `sparsecreatecrs` takes the number of stored entries in each row. Populate them in row and column order with `sparseset` or `[]=` before reading the matrix. Update a stored entry in a completed CRS matrix with `sparserewriteexisting`. Use `sparsecreatecrsfromdense` to convert a dense array of rows, or `sparsecreatecrsempty` and `sparseappendcompressedrow` to build a CRS matrix one row at a time.
+
+Copy and creation methods return a `SparseMatrix`. Buffered variants take a destination `SparseMatrix` and reuse its storage. `sparsegetcompressedrow` returns the column indices and values, including explicitly stored zeros. `sparseenumerate` returns stored `[row, column, value]` triples.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.
