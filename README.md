@@ -98,6 +98,10 @@ The builders return a `Spline1DInterpolant`. The linear and Hermite buffer varia
 
 The fitting methods return `[model, report]`. The two legacy penalized variants return `[info, model, report]` and retain the original ALGLIB status code.
 
+### Three-dimensional splines
+
+`spline3dbuildtrilinearv` builds a scalar or vector-valued spline from three grid axes and a flat values array. The components are adjacent within each node, with the x axis varying fastest, followed by y and z. `model.call(x, y, z)` returns a number for a scalar spline and an array for a vector-valued spline. `spline3dcalcv` always returns an array.
+
 ### Barycentric and polynomial interpolation
 
 ```ruby

@@ -651,6 +651,15 @@ function	spline1dlintransy	Alglib::Raw.spline1dlintransy	interpolation/spline_1d
 function	spline1dserialize	Alglib::Raw.spline1dserialize	interpolation/spline_1d_test.rb
 function	spline1dunpack	Alglib::Raw.spline1dunpack	interpolation/spline_1d_test.rb
 function	spline1dunserialize	Alglib::Raw.spline1dunserialize	interpolation/spline_1d_test.rb
+function	spline3dbuildtrilinearv	Alglib::Raw.spline3dbuildtrilinearv	interpolation/spline_3d_test.rb
+function	spline3dbuildtrilinearvbuf	Alglib::Raw.spline3dbuildtrilinearvbuf	interpolation/spline_3d_test.rb
+function	spline3dcalc	Alglib::Raw.spline3dcalc	interpolation/spline_3d_test.rb
+function	spline3dcalcv	Alglib::Raw.spline3dcalcv	interpolation/spline_3d_test.rb
+function	spline3dcalcvbuf	Alglib::Raw.spline3dcalcvbuf	interpolation/spline_3d_test.rb
+function	spline3dlintransf	Alglib::Raw.spline3dlintransf	interpolation/spline_3d_test.rb
+function	spline3dlintransxyz	Alglib::Raw.spline3dlintransxyz	interpolation/spline_3d_test.rb
+function	spline3dresampletrilinear	Alglib::Raw.spline3dresampletrilinear	interpolation/spline_3d_test.rb
+function	spline3dunpackv	Alglib::Raw.spline3dunpackv	interpolation/spline_3d_test.rb
 function	studenttdistribution	Alglib::Raw.studenttdistribution	special_functions/special_functions_test.rb
 function	studentttest1	Alglib::Raw.studentttest1	statistics/hypothesis_testing_test.rb
 function	studentttest2	Alglib::Raw.studentttest2	statistics/hypothesis_testing_test.rb
@@ -730,4 +739,5 @@ type	sparsesolverreport	Alglib::Raw::SparseSolverReport	linear_algebra/sparse_di
 type	sparsesolverstate	Alglib::Raw::SparseSolverState	linear_algebra/sparse_iterative_solvers_test.rb
 type	spline1dfitreport	Alglib::Raw::Spline1DFitReport	interpolation/spline_1d_test.rb
 type	spline1dinterpolant	Alglib::Raw::Spline1DInterpolant	interpolation/spline_1d_test.rb
+type	spline3dinterpolant	Alglib::Raw::Spline3DInterpolant	interpolation/spline_3d_test.rb
 type	xdebugrecord1	Alglib::Raw::XDebugRecord1	support/xdebug_test.rb
