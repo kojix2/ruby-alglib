@@ -31,18 +31,26 @@ if Alglib::UPSTREAM_VERSION == '4.08.0'
     source.sub(assertion, replacement)
   end
 
-  # IDW documents concurrent progress queries. Serialize access to its plain
-  # double while fitting runs outside Ruby's global VM lock.
+  # IDW and RBF expose cross-thread fitting progress. Match that contract
+  # while the native fit runs outside Ruby's global VM lock.
   corrected_source(sources, upstream, 'interpolation.cpp') do |source|
     changes = {
-      'state->mprogress = (double)(0);' => ['idw_progress_store(state->mprogress, 0.0);', 2],
-      'state->mprogress = 1.0;' => ['idw_progress_store(state->mprogress, 1.0);', 4],
-      'result = s->mprogress;' => ['result = idw_progress_load(s->mprogress);', 1],
+      'state->mprogress = (double)(0);' => ['fit_state_store(state->mprogress, 0.0);', 2],
+      'state->mprogress = 1.0;' => ['fit_state_store(state->mprogress, 1.0);', 4],
+      'result = s->mprogress;' => ['result = fit_state_load(s->mprogress);', 1],
       'rthreadunsafeset(&state->mprogress, boundval(rthreadunsafeget(&state->mprogress, _state)+localprogress, (double)(0), (double)(1), _state), _state);' =>
-        ['idw_progress_add(state->mprogress, localprogress);', 1]
+        ['idw_progress_add(state->mprogress, localprogress);', 1],
+      '*progress10000 = 0;' => ['fit_state_store(*progress10000, 0);', 2],
+      '*progress10000 = 10000;' => ['fit_state_store(*progress10000, 10000);', 8],
+      '*progress10000 = ae_round(rprogress, _state);' => ['fit_state_store(*progress10000, ae_round(rprogress, _state));', 1],
+      's->progress10000 = 0;' => ['fit_state_store(s->progress10000, 0);', 2],
+      's->terminationrequest = ae_false;' => ['fit_state_store(s->terminationrequest, ae_false);', 2],
+      's->terminationrequest = ae_true;' => ['fit_state_store(s->terminationrequest, ae_true);', 1],
+      'if( *terminationrequest )' => ['if( fit_state_load(*terminationrequest) )', 2],
+      'result = (double)s->progress10000/(double)10000;' => ['result = (double)fit_state_load(s->progress10000)/(double)10000;', 1]
     }
     changes.each do |original, (patched, count)|
-      abort 'Could not locate the ALGLIB 4.08.0 IDW progress accesses' unless source.scan(original).size == count
+      abort 'Could not locate the ALGLIB 4.08.0 IDW and RBF fitting state accesses' unless source.scan(original).size == count
 
       source.gsub!(original, patched)
     end
@@ -52,23 +60,25 @@ if Alglib::UPSTREAM_VERSION == '4.08.0'
       #include <mutex>
       namespace
       {
-      std::mutex idw_progress_mutex;
+      std::mutex fit_state_mutex;
 
-      void idw_progress_store(double &progress, double value)
+      template <typename State, typename Value>
+      void fit_state_store(State &state, Value value)
       {
-          const std::lock_guard<std::mutex> lock(idw_progress_mutex);
-          progress = value;
+          const std::lock_guard<std::mutex> lock(fit_state_mutex);
+          state = value;
       }
 
-      double idw_progress_load(const double &progress)
+      template <typename State>
+      State fit_state_load(const State &state)
       {
-          const std::lock_guard<std::mutex> lock(idw_progress_mutex);
-          return progress;
+          const std::lock_guard<std::mutex> lock(fit_state_mutex);
+          return state;
       }
 
       void idw_progress_add(double &progress, double amount)
       {
-          const std::lock_guard<std::mutex> lock(idw_progress_mutex);
+          const std::lock_guard<std::mutex> lock(fit_state_mutex);
           progress = std::clamp(progress + amount, 0.0, 1.0);
       }
       }

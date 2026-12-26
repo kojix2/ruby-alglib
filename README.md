@@ -140,6 +140,10 @@ Pass one point per row to `fitspherels`, `fitspheremc`, or `fitspheremi` to fit 
 
 Use `idwbuildercreate(nx, ny)` and `idwbuildersetpoints` with one training point per row. Each row contains `nx` coordinates followed by `ny` observed values. `idwfit` returns `[model, report]`. The default MSTAB search radius is the diagonal of the dataset's bounding box, or `1.0` when the points coincide. Set a custom radius with `idwbuildersetalgomstab`. Evaluate with `model.call(point)` or use `idwgridcalc2v` for two-dimensional input. The `subset` variant takes one Boolean per grid point. `idwcreatecalcbuffer` creates a reusable evaluation buffer associated with its model. During an MSTAB fit, another Ruby thread can read the builder's progress with `idwpeekprogress`.
 
+### Radial basis functions
+
+Create an RBF model with `rbfcreate(nx, ny)` and pass training rows containing `nx` coordinates and `ny` values to `rbfsetpoints`. Choose a construction algorithm if needed, then call `rbfbuildmodel` and check the returned report's `terminationtype`. Evaluate with `model.call(point)` and use `rbfserialize` or `rbfunserialize` for the ALGLIB text format. During a hierarchical build, another Ruby thread can read `rbfpeekprogress` and call `rbfrequesttermination`.
+
 ### KD-tree spatial search
 
 ```ruby

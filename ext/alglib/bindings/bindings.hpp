@@ -36,6 +36,7 @@ void bind_orthogonal_reductions(Rice::Module raw);
 void bind_parametric_splines(Rice::Module raw);
 void bind_pca(Rice::Module raw);
 void bind_polynomial_roots(Rice::Module raw);
+void bind_rbf_model(Rice::Module raw);
 void bind_singular_values(Rice::Module raw);
 void bind_sparse_arithmetic(Rice::Module raw);
 void bind_sparse_direct_solvers(Rice::Module raw);
