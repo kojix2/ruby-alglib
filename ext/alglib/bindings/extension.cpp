@@ -29,6 +29,7 @@ extern "C" void Init_native()
     bind_eigenvalues(raw);
     bind_matrix_blocks(raw);
     bind_matrix_products(raw);
+    bind_matrix_updates(raw);
     bind_triangular_blocks(raw);
     bind_matrix_generators(raw);
     bind_polynomial_roots(raw);

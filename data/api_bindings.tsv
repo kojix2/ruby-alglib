@@ -318,6 +318,10 @@ function	rmatrixhessenberg	Alglib::Raw.rmatrixhessenberg	linear_algebra/orthogon
 function	rmatrixhessenbergunpackh	Alglib::Raw.rmatrixhessenbergunpackh	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixhessenbergunpackq	Alglib::Raw.rmatrixhessenbergunpackq	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixinverse	Alglib::Raw.rmatrixinverse	linear_algebra/dense_matrix_test.rb
+function	rmatrixinvupdatecolumn	Alglib::Raw.rmatrixinvupdatecolumn	linear_algebra/matrix_updates_test.rb
+function	rmatrixinvupdaterow	Alglib::Raw.rmatrixinvupdaterow	linear_algebra/matrix_updates_test.rb
+function	rmatrixinvupdatesimple	Alglib::Raw.rmatrixinvupdatesimple	linear_algebra/matrix_updates_test.rb
+function	rmatrixinvupdateuv	Alglib::Raw.rmatrixinvupdateuv	linear_algebra/matrix_updates_test.rb
 function	rmatrixlefttrsm	Alglib::Raw.rmatrixlefttrsm	linear_algebra/triangular_blocks_test.rb
 function	rmatrixlq	Alglib::Raw.rmatrixlq	linear_algebra/orthogonal_reductions_test.rb
 function	rmatrixlqunpackl	Alglib::Raw.rmatrixlqunpackl	linear_algebra/orthogonal_reductions_test.rb
@@ -503,6 +507,10 @@ function	spdmatrixcholeskysolve	Alglib::Raw.spdmatrixcholeskysolve	linear_algebr
 function	spdmatrixcholeskysolvefast	Alglib::Raw.spdmatrixcholeskysolvefast	linear_algebra/dense_solvers_test.rb
 function	spdmatrixcholeskysolvem	Alglib::Raw.spdmatrixcholeskysolvem	linear_algebra/dense_solvers_test.rb
 function	spdmatrixcholeskysolvemfast	Alglib::Raw.spdmatrixcholeskysolvemfast	linear_algebra/dense_solvers_test.rb
+function	spdmatrixcholeskyupdateadd1	Alglib::Raw.spdmatrixcholeskyupdateadd1	linear_algebra/matrix_updates_test.rb
+function	spdmatrixcholeskyupdateadd1buf	Alglib::Raw.spdmatrixcholeskyupdateadd1buf	linear_algebra/matrix_updates_test.rb
+function	spdmatrixcholeskyupdatefix	Alglib::Raw.spdmatrixcholeskyupdatefix	linear_algebra/matrix_updates_test.rb
+function	spdmatrixcholeskyupdatefixbuf	Alglib::Raw.spdmatrixcholeskyupdatefixbuf	linear_algebra/matrix_updates_test.rb
 function	spdmatrixdet	Alglib::Raw.spdmatrixdet	linear_algebra/dense_matrix_test.rb
 function	spdmatrixinverse	Alglib::Raw.spdmatrixinverse	linear_algebra/dense_matrix_test.rb
 function	spdmatrixrcond	Alglib::Raw.spdmatrixrcond	linear_algebra/condition_numbers_test.rb

@@ -145,6 +145,8 @@ The low-level matrix copy, transpose, and rank-one update routines use ALGLIB's 
 
 The low-level products (`gemm`, `gemv`, `syrk`, and `herk`) and triangular block solvers (`trsv` and `trsm`) use the same offset convention. A zero destination coefficient lets a product fill an existing array with unset entries. Complex operations support conjugate transposition where ALGLIB provides it.
 
+The `rmatrixinvupdate*` methods update an existing inverse after a rank-one change to the original matrix. Use `spdmatrixcholeskyupdateadd1` or `spdmatrixcholeskyupdatefix` to update a Cholesky factor. Both buffered variants accept a `CholeskyUpdateBuffer` for reuse across updates.
+
 ### Dense linear systems
 
 `rmatrixsolve` and `cmatrixsolve` return `[solution, report]`. Use the `solvem` variants for multiple right-hand sides stored as columns. The LU, mixed, and Cholesky variants reuse factors. Methods ending in `fast` update the supplied right-hand side and return a boolean indicating success. Optional dimensions select the leading block.
