@@ -54,7 +54,8 @@ namespace :api do
   task :check do
     require_relative 'script/api_coverage'
     require_relative 'script/generate_special_functions'
-    require_relative 'lib/alglib'
+    $LOAD_PATH.unshift File.expand_path('lib', __dir__)
+    require 'alglib'
     GenerateSpecialFunctions.verify(AlglibSource.archive)
     ApiCoverage.new(AlglibSource.archive).verify
   end

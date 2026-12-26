@@ -45,23 +45,28 @@ Use `RReference.evaluate(code, **inputs)` to compare results with independent R 
 
 ## Ruby Gem Release
 
-1. Update the version number in `lib/alglib/version.rb`.
-2. Clean up the extracted upstream sources:
+Update `lib/alglib/version.rb` to an unpublished gem version. When updating ALGLIB itself, update the matching `data/alglib-<version>-files.txt` manifest with the C++ sources, headers, and GPL license texts from the Free Edition archive.
+
+Extract a fresh copy of ALGLIB and build the gem in strict mode. RubyGems checks that the files listed in the manifest are present during the build.
 
 ```sh
-rake ext:clean_alglib
+bundle exec rake ext:clean_alglib ext:alglib
+mkdir -p pkg
+version=$(ruby -Ilib -ralglib/version -e 'puts Alglib::VERSION')
+gem_file="pkg/alglib4-$version.gem"
+gem build --strict alglib4.gemspec --output "$gem_file"
 ```
 
-3. Download the ALGLIB Free Edition:
+Run this check under Ruby 3.1 and Ruby 4.1 using the same gem file. The check inspects the archive and installs it in an empty gem directory, then loads the gem and runs a dense linear solve. Pass a local `rice` gem file as the second argument to test without network access.
 
 ```sh
-rake ext:alglib
+ruby script/check_gem.rb "$gem_file"
 ```
 
-4. Publish the `alglib4` gem:
+Once the release is approved, tag the release commit as `v<version>` and publish the exact gem file that passed both checks.
 
 ```sh
-rake release
+gem push "$gem_file"
 ```
 
 ## Call for committers and owners

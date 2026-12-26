@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'alglib/version'
-require_relative 'alglib/native'
+require 'alglib/native'
 require_relative 'alglib/arguments'
 require_relative 'alglib/solver_result'
 require_relative 'alglib/raw_aliases'

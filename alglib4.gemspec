@@ -2,6 +2,9 @@
 
 require_relative 'lib/alglib/version'
 
+upstream = Alglib::UPSTREAM_VERSION
+vendor_files = File.readlines(File.join(__dir__, "data/alglib-#{upstream}-files.txt"), chomp: true)
+
 Gem::Specification.new do |spec|
   spec.name          = 'alglib4'
   spec.version       = Alglib::VERSION
@@ -13,10 +16,9 @@ Gem::Specification.new do |spec|
   spec.homepage      = 'https://github.com/kojix2/ruby-alglib'
   spec.license       = 'GPL-2.0-or-later'
 
-  spec.files         = Dir['ext/alglib/{extconf,upstream_fixes}.rb', 'ext/alglib/bindings/**/*.{cpp,hpp,inc}',
-                           "vendor/alglib/#{Alglib::UPSTREAM_VERSION}/src/*.{cpp,h}",
-                           "vendor/alglib/#{Alglib::UPSTREAM_VERSION}/*.txt",
-                           'lib/**/*.rb', 'docs/**/*.md', 'LICENSE', 'README.md']
+  spec.files         = Dir['ext/alglib/bindings/**/*.{cpp,hpp,inc}', 'lib/**/*.rb', 'docs/**/*.md'] +
+                       %w[ext/alglib/extconf.rb ext/alglib/upstream_fixes.rb LICENSE README.md] +
+                       vendor_files.map { |file| "vendor/alglib/#{upstream}/#{file}" }
   spec.require_paths = ['lib']
   spec.extensions    = ['ext/alglib/extconf.rb']
 
