@@ -23,7 +23,7 @@ end
 # Reconfigure when a binding source is added, moved, or removed.
 bindings_dirs = Dir.glob('ext/alglib/bindings/**/').map { |dir| dir.delete_suffix('/') }
 file File.join(extension.tmp_dir, extension.platform, extension.name, RUBY_VERSION, 'Makefile') =>
-  ['ext/alglib', *bindings_dirs, File.join(AlglibSource::VENDOR, 'src'), 'lib/alglib/version.rb']
+  ['ext/alglib', *bindings_dirs, File.join(AlglibSource::VENDOR, 'src'), 'lib/alglib/version.rb', 'ext/alglib/upstream_fixes.rb']
 
 namespace :ext do
   desc 'Download and extract the pinned ALGLIB sources'

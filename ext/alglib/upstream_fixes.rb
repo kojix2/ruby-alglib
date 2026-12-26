@@ -1,0 +1,111 @@
+# frozen_string_literal: true
+
+module AlglibUpstreamFixes
+  SYNCHRONIZATION = <<~CPP.freeze
+    #include <algorithm>
+    #include <mutex>
+    namespace
+    {
+    std::mutex fit_state_mutex;
+
+    template <typename State, typename Value>
+    void fit_state_store(State &state, Value value)
+    {
+        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        state = value;
+    }
+
+    template <typename State>
+    State fit_state_load(const State &state)
+    {
+        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        return state;
+    }
+    }
+  CPP
+
+  IDW_ACCUMULATOR = <<~CPP.freeze
+    namespace
+    {
+    void idw_progress_add(double &progress, double amount)
+    {
+        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        progress = std::clamp(progress + amount, 0.0, 1.0);
+    }
+    }
+  CPP
+
+  FOREST_ACCUMULATOR = <<~CPP.freeze
+    namespace
+    {
+    template <typename State>
+    void fit_state_add(State &state, State value)
+    {
+        const std::lock_guard<std::mutex> lock(fit_state_mutex);
+        state += value;
+    }
+    }
+  CPP
+
+  def self.apply(sources, upstream, version)
+    return unless version == '4.08.0'
+
+    # The Gaussian MCMC move permits one independent walker, but its loop
+    # asserts a minimum of two even though it handles a one-walker group.
+    assertion = 'ae_assert(state->popwidth>=2, "MCMC: integrity check 238039 failed", _state);'
+    replacement = 'ae_assert(state->popwidth>=2||(state->proposalkind==4&&state->popwidth==1), ' \
+                  '"MCMC: integrity check 238039 failed", _state);'
+    correct(sources, upstream, 'statistics.cpp', { assertion => [replacement, 1] })
+
+    # These routines document cross-thread access to fitting status. Protect
+    # the native progress and termination fields while the VM lock is released.
+    correct(sources, upstream, 'interpolation.cpp', interpolation_changes, SYNCHRONIZATION + IDW_ACCUMULATOR)
+    correct(sources, upstream, 'dataanalysis.cpp', forest_changes, SYNCHRONIZATION + FOREST_ACCUMULATOR)
+  end
+
+  def self.correct(sources, upstream, filename, changes, prefix = '')
+    original = File.join(upstream, filename)
+    source = File.binread(original)
+    changes.each do |old, (replacement, count)|
+      abort "Could not locate the expected ALGLIB 4.08.0 code in #{filename}" unless source.scan(old).size == count
+
+      source.gsub!(old, replacement)
+    end
+
+    corrected = File.expand_path("alglib_#{filename}")
+    File.binwrite(corrected, prefix + source)
+    sources[sources.index(original)] = corrected
+  end
+
+  def self.interpolation_changes
+    {
+      'state->mprogress = (double)(0);' => ['fit_state_store(state->mprogress, 0.0);', 2],
+      'state->mprogress = 1.0;' => ['fit_state_store(state->mprogress, 1.0);', 4],
+      'result = s->mprogress;' => ['result = fit_state_load(s->mprogress);', 1],
+      'rthreadunsafeset(&state->mprogress, boundval(rthreadunsafeget(&state->mprogress, _state)+localprogress, (double)(0), (double)(1), _state), _state);' =>
+        ['idw_progress_add(state->mprogress, localprogress);', 1],
+      '*progress10000 = 0;' => ['fit_state_store(*progress10000, 0);', 2],
+      '*progress10000 = 10000;' => ['fit_state_store(*progress10000, 10000);', 8],
+      '*progress10000 = ae_round(rprogress, _state);' => ['fit_state_store(*progress10000, ae_round(rprogress, _state));', 1],
+      's->progress10000 = 0;' => ['fit_state_store(s->progress10000, 0);', 2],
+      's->terminationrequest = ae_false;' => ['fit_state_store(s->terminationrequest, ae_false);', 2],
+      's->terminationrequest = ae_true;' => ['fit_state_store(s->terminationrequest, ae_true);', 1],
+      'if( *terminationrequest )' => ['if( fit_state_load(*terminationrequest) )', 2],
+      'result = (double)s->progress10000/(double)10000;' => ['result = (double)fit_state_load(s->progress10000)/(double)10000;', 1]
+    }
+  end
+
+  def self.forest_changes
+    {
+      's->rdfprogress = 0;' => ['fit_state_store(s->rdfprogress, 0);', 2],
+      's->rdftotal = 1;' => ['fit_state_store(s->rdftotal, 1);', 1],
+      's->rdftotal = ntrees*npoints;' => ['fit_state_store(s->rdftotal, ntrees*npoints);', 1],
+      's->rdftotal = s->rdftotal+ntrees*npoints;' => ['fit_state_add(s->rdftotal, ntrees*npoints);', 1],
+      's->rdfprogress = s->rdftotal;' => ['fit_state_store(s->rdfprogress, fit_state_load(s->rdftotal));', 1],
+      'threadunsafeincby(&s->rdfprogress, npoints, _state);' => ['fit_state_add(s->rdfprogress, npoints);', 1],
+      'threadunsafeincby(&s->rdfprogress, ntrees, _state);' => ['fit_state_add(s->rdfprogress, ntrees);', 1],
+      'result = (double)s->rdfprogress/ae_maxreal((double)(s->rdftotal), (double)(1), _state);' =>
+        ['result = (double)fit_state_load(s->rdfprogress)/ae_maxreal((double)fit_state_load(s->rdftotal), (double)(1), _state);', 1]
+    }
+  end
+end
