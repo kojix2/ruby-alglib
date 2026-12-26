@@ -62,6 +62,7 @@ module AlglibUpstreamFixes
     correct(sources, upstream, 'interpolation.cpp', interpolation_changes, SYNCHRONIZATION + IDW_ACCUMULATOR)
     correct(sources, upstream, 'dataanalysis.cpp', forest_changes.merge(neural_network_changes),
             SYNCHRONIZATION + FOREST_ACCUMULATOR)
+    correct(sources, upstream, 'optimization.cpp', quadratic_program_changes)
   end
 
   def self.correct(sources, upstream, filename, changes, prefix = '')
@@ -126,6 +127,22 @@ module AlglibUpstreamFixes
       linear_preprocessing => [linear_preprocessing.sub('ntype==0', 'ntype==0||ntype==-5'), 4],
       # Out-of-bag predictions are averaged. Observed targets retain their original scale.
       weighted_target => [weighted_target.sub('ae_v_moved', 'ae_v_move').sub(', v);', ');'), 1]
+    }
+  end
+
+  def self.quadratic_program_changes
+    # QP solvers return X in original coordinates. The objective uses X-Origin.
+    cqm = 'state->repf = cqmeval(&state->a, &state->xs, _state);'
+    sparse = 'state->repf = 0.5*sparsevsmv(&state->sparsea, state->sparseaupper, &state->xs, _state);'
+    linear = 'state->repf = state->repf+rdotv(n, &state->b, &state->xs, _state);'
+    report = "if( state->repterminationtype>0 )\r\n        {\r\n            if( state->akind==0 )\r\n            {\r\n                #{cqm}"
+    centered = "rcopyallocv(n, &state->xs, &modxs, _state);\r\n" \
+               '            ae_v_sub(modxs.ptr.p_double, 1, state->xorigin.ptr.p_double, 1, n);'
+    {
+      report => [report.sub('if( state->akind==0 )', "#{centered}\r\n            if( state->akind==0 )"), 5],
+      cqm => [cqm.sub('&state->xs', '&modxs'), 5],
+      sparse => [sparse.sub('&state->xs', '&modxs'), 5],
+      linear => [linear.sub('&state->xs', '&modxs'), 5]
     }
   end
 end

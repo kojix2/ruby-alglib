@@ -49,6 +49,8 @@ void bind_parametric_splines(Rice::Module raw);
 void bind_pca(Rice::Module raw);
 void bind_polynomial_roots(Rice::Module raw);
 void bind_quadratic_problem(Rice::Module raw);
+void bind_quadratic_program(Rice::Module raw);
+void bind_quadratic_program_constraints(Rice::Module raw);
 void bind_linear_test_problem(Rice::Module raw);
 void bind_linear_program(Rice::Module raw);
 void bind_rbf_evaluation(Rice::Module raw);
@@ -117,6 +119,8 @@ extern "C" void Init_native()
     bind_matrix_generators(raw);
     bind_polynomial_roots(raw);
     bind_quadratic_problem(raw);
+    bind_quadratic_program(raw);
+    bind_quadratic_program_constraints(raw);
     bind_linear_test_problem(raw);
     bind_linear_program(raw);
     bind_descriptive_statistics(raw);
