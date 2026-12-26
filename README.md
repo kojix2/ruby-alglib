@@ -147,6 +147,8 @@ Sparse matrices support hash, compressed row storage (CRS), and skyline (SKS) fo
 
 Copy and creation methods return a `SparseMatrix`. Buffered variants take a destination `SparseMatrix` and reuse its storage. `sparsegetcompressedrow` returns the column indices and values, including explicitly stored zeros. `sparseenumerate` returns stored `[row, column, value]` triples.
 
+Use `sparsemv` or `sparsemm` to multiply a CRS or SKS matrix by a Ruby vector or matrix. The `sparsemtv` and `sparsemtm` variants multiply by its transpose. `sparsegemv` updates a subvector of its output array, and `sparsetrsv` replaces the leading entries of the right-hand side with the solution. The row and column scaling methods update the sparse matrix.
+
 ### Supported Statistical Functions
 
 Core descriptive statistics, correlation, and hypothesis tests are also available under their ALGLIB names in `Alglib::Raw`. The raw vector methods accept optional prefix lengths. Raw `rankdata` and `rankdatacentered` update their input matrix, while the Ruby-oriented ranking helpers return the ranked values.

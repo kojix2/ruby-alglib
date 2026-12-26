@@ -24,11 +24,11 @@ alglib::complex read_element<alglib::complex>(VALUE value)
 }
 
 template <typename Vector, typename Element>
-Vector read_vector(const Array &values, ae_int_t length)
+Vector read_vector(const Array &values, ae_int_t length, ae_int_t offset = 0)
 {
-    if (length < 0 || length > values.size())
+    if (offset < 0 || offset > values.size() || length < 0 || length > values.size() - offset)
     {
-        throw std::invalid_argument("requested prefix exceeds the input array size");
+        throw std::invalid_argument("requested range exceeds the input array size");
     }
     Vector result;
     result.setlength(length);
@@ -36,11 +36,11 @@ Vector read_vector(const Array &values, ae_int_t length)
     {
         try
         {
-            result[index] = read_element<Element>(values[index].value());
+            result[index] = read_element<Element>(values[offset + index].value());
         }
         catch (const std::exception &error)
         {
-            throw std::invalid_argument("Element " + std::to_string(index)
+            throw std::invalid_argument("Element " + std::to_string(offset + index)
                                         + " conversion failed: " + error.what());
         }
     }
@@ -115,6 +115,11 @@ alglib::real_1d_array real_vector(const Array &values)
 alglib::real_1d_array real_vector(const Array &values, ae_int_t length)
 {
     return read_vector<alglib::real_1d_array, double>(values, length);
+}
+
+alglib::real_1d_array real_vector_slice(const Array &values, ae_int_t offset, ae_int_t length)
+{
+    return read_vector<alglib::real_1d_array, double>(values, length, offset);
 }
 
 alglib::integer_1d_array integer_vector(const Array &values, ae_int_t length)

@@ -10,6 +10,7 @@ using Rice::Array;
 
 alglib::real_1d_array real_vector(const Array &values);
 alglib::real_1d_array real_vector(const Array &values, alglib::ae_int_t length);
+alglib::real_1d_array real_vector_slice(const Array &values, alglib::ae_int_t offset, alglib::ae_int_t length);
 alglib::integer_1d_array integer_vector(const Array &values, alglib::ae_int_t length);
 alglib::complex_1d_array complex_vector(const Array &values, alglib::ae_int_t length);
 alglib::real_2d_array real_matrix(const Array &values);
