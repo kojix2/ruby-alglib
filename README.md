@@ -10,6 +10,7 @@
 ## Installation
 
 Ruby 3.1 or later and a C++ compiler are required.
+On Windows, use [RubyInstaller with Devkit](https://rubyinstaller.org/downloads/).
 
 ```sh
 gem install alglib4

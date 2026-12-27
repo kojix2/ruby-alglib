@@ -20,7 +20,7 @@ vendor_files = File.readlines(manifest, chomp: true).map { |path| "vendor/alglib
 missing = (vendor_files + %w[LICENSE]) - package.contents
 abort "Missing gem files:\n#{missing.join("\n")}" unless missing.empty?
 
-Dir.mktmpdir('alglib-gem-check-') do |directory|
+Dir.mktmpdir('alglib gem check-') do |directory|
   environment = { 'GEM_HOME' => directory, 'GEM_PATH' => directory, 'RUBYOPT' => nil }
   gemrc = File.join(directory, 'gemrc')
   File.write(gemrc, ":install_extension_in_lib: false\n")

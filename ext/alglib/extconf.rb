@@ -23,6 +23,9 @@ relative = ->(path) { Pathname(path).relative_path_from(Pathname.pwd).to_s }
 $VPATH.concat(sources.map { |source| relative.call(File.dirname(source)) }.uniq)
 $INCFLAGS += [bindings, upstream].map { |path| " -I#{Shellwords.escape(relative.call(path))}" }.join
 $CXXFLAGS += ' -MMD -MP'
+# Ruby includes windows.h through Rice. Omit dialog macros such as rad1 that
+# collide with ALGLIB declarations.
+$defs << '-DWIN32_LEAN_AND_MEAN' if Gem.win_platform?
 
 source_list = '.alglib-native-sources'
 previous_paths = if File.file?(source_list)

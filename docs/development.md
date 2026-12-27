@@ -15,7 +15,8 @@ bundle exec rake compile
 bundle exec rake install
 ```
 
-Windows is unsupported.
+On Windows, use [RubyInstaller with Devkit](https://rubyinstaller.org/downloads/)
+for the C++ compiler and Make. CI tests Ruby 3.4, 4.0, and 4.1 on Windows.
 
 ## Binding conventions
 
@@ -51,7 +52,7 @@ Run `bundle exec yard doc` after building the extension. Open `doc/index.html` f
 
 Update `lib/alglib/version.rb` to an unpublished gem version. When updating ALGLIB itself, update the matching `data/alglib-<version>-files.txt` manifest with the C++ sources, headers, and GPL license texts from the Free Edition archive.
 
-Run the **Release gem** workflow in GitHub Actions to preview a release. It builds the gem in strict mode and verifies the same artifact by installing it on Ruby 3.1 and Ruby 4.1. Publication runs on a pushed `v<version>` tag that matches the gem version. The publish job uses the `release` environment and RubyGems.org Trusted Publishing.
+Run the **Release gem** workflow in GitHub Actions to preview a release. It builds the gem in strict mode and verifies the same artifact by installing it on Linux with Ruby 3.1 and 4.1 and on Windows with Ruby 4.1. Publication runs on a pushed `v<version>` tag that matches the gem version. The publish job uses the `release` environment and RubyGems.org Trusted Publishing.
 
 For local verification, extract a fresh copy of ALGLIB and build the gem in strict mode. RubyGems checks that the files listed in the manifest are present during the build.
 

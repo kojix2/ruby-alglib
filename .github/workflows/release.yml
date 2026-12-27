@@ -67,6 +67,7 @@ jobs:
           name: source-gem
           path: pkg
       - name: Verify packaged files and install
+        shell: bash
         env:
           GEM_FILENAME: ${{ needs.build.outputs.filename }}
           MAKEFLAGS: '-j2'
