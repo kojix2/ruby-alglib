@@ -38,6 +38,7 @@ alglib::complex_2d_array complex_matrix_block(const Array &values, MatrixBlock b
 
 void check_matrix_block(const Array &values, MatrixBlock block);
 
+Array array_with_capacity(alglib::ae_int_t capacity);
 Array to_ruby(const alglib::real_1d_array &values);
 Array to_ruby(const alglib::real_1d_array &values, alglib::ae_int_t length);
 Array to_ruby(const alglib_impl::ae_vector &values, alglib::ae_int_t length);

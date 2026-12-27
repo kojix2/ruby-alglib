@@ -1,5 +1,6 @@
 #include "support/arrays.hpp"
 #include <complex>
+#include <limits>
 #include <optional>
 
 namespace ruby_alglib
@@ -148,7 +149,7 @@ template <typename Vector>
 Array write_vector(const Vector &values, ae_int_t length)
 {
     check_output_length(length, values.length());
-    Array result(static_cast<long>(length));
+    Array result = array_with_capacity(length);
     for (ae_int_t index = 0; index < length; ++index)
     {
         result.push(ruby_value(values[index]));
@@ -159,10 +160,10 @@ Array write_vector(const Vector &values, ae_int_t length)
 template <typename Matrix>
 Array write_matrix(const Matrix &values)
 {
-    Array result(static_cast<long>(values.rows()));
+    Array result = array_with_capacity(values.rows());
     for (ae_int_t i = 0; i < values.rows(); ++i)
     {
-        Array row(static_cast<long>(values.cols()));
+        Array row = array_with_capacity(values.cols());
         for (ae_int_t j = 0; j < values.cols(); ++j)
         {
             row.push(ruby_value(values[i][j]));
@@ -258,13 +259,22 @@ Array write_vector_buffer(Array output, const alglib::real_1d_array &values, ae_
     return output;
 }
 
+Array array_with_capacity(ae_int_t capacity)
+{
+    if (capacity > (std::numeric_limits<long>::max)())
+    {
+        throw std::length_error("native array length exceeds Ruby array capacity");
+    }
+    return Array(static_cast<long>(capacity));
+}
+
 Array to_ruby(const alglib_impl::ae_vector &values, ae_int_t length)
 {
     if (values.datatype != alglib_impl::DT_REAL || length < 0 || length > values.cnt)
     {
         throw std::runtime_error("invalid native real vector in solver request");
     }
-    Array result(static_cast<long>(length));
+    Array result = array_with_capacity(length);
     for (ae_int_t index = 0; index < length; ++index)
     {
         result.push(values.ptr.p_double[index]);

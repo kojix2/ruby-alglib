@@ -178,7 +178,7 @@ Object request(const rcommstate &state)
 
     Array points, parameters;
     for_pending_evaluations(state, [&](const double *point, ae_int_t varied, double replacement) {
-        Array values(state.queryvars);
+        Array values = array_with_capacity(state.queryvars);
         for (ae_int_t i = 0; i < state.queryvars; ++i)
         {
             values.push(i == varied ? replacement : point[i]);
@@ -186,7 +186,7 @@ Object request(const rcommstate &state)
         points.push(values);
         if (state.querydim > 0)
         {
-            Array context(state.querydim);
+            Array context = array_with_capacity(state.querydim);
             for (ae_int_t i = 0; i < state.querydim; ++i)
             {
                 context.push(point[state.queryvars + i]);

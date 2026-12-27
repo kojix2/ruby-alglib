@@ -193,7 +193,7 @@ Array get_compressed_row(const sparsematrix &matrix, ae_int_t row)
     ae_int_t count;
     alglib::sparsegetcompressedrow(matrix, row, columns, values, count);
 
-    Array indices(count);
+    Array indices = array_with_capacity(count);
     for (ae_int_t i = 0; i < count; ++i)
     {
         indices.push(columns[i]);
