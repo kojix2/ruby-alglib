@@ -23,11 +23,11 @@ module GenerateSpecialFunctions
   end
 
   def self.write(archive)
-    File.write(TARGET, source(archive))
+    File.binwrite(TARGET, source(archive))
   end
 
   def self.verify(archive)
-    return if File.binread(TARGET) == source(archive)
+    return if File.binread(TARGET).gsub("\r\n", "\n") == source(archive)
 
     raise 'Scalar special-function bindings are out of date. Run rake api:generate_special_functions.'
   end
