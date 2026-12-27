@@ -43,6 +43,10 @@ Run `bundle exec rake test api:check` after compiling. The tests are grouped by 
 
 Use `RReference.evaluate(code, **inputs)` to compare results with independent R implementations. Pass Ruby vectors and rectangular matrices as inputs. Return a named R list to check several results in a single process. The test helper preserves matrix rows and columns, complex values, and nonfinite numbers. It maps R's missing values to Ruby `nil` and length-one R vectors to Ruby scalars. Existing checks for expected values, numerical invariants, and Ruby API behavior can accompany the R comparison.
 
+## API documentation
+
+Run `bundle exec yard doc` after building the extension. Open `doc/index.html` for the Ruby API and the native `Alglib::Raw` index. The native index reflects the compiled extension and links its matched bindings to the ALGLIB C++ reference. The Documentation workflow publishes the same site from `main`.
+
 ## Ruby Gem Release
 
 Update `lib/alglib/version.rb` to an unpublished gem version. When updating ALGLIB itself, update the matching `data/alglib-<version>-files.txt` manifest with the C++ sources, headers, and GPL license texts from the Free Edition archive.

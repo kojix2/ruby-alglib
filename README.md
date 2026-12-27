@@ -33,6 +33,7 @@ Use `Alglib` for common numerical workflows and `Alglib::Raw` for individual ALG
 
 ## Documentation
 
+- [Ruby API reference](https://kojix2.github.io/ruby-alglib/Alglib.html) and [native bindings reference](https://kojix2.github.io/ruby-alglib/Alglib/Raw.html) on GitHub Pages
 - [Ruby API](docs/ruby-api.md) for workflow examples, arguments, and return values
 - [Raw API](docs/raw-api.md) for lower-level operations, buffers, and callback contracts
 - [Development](docs/development.md) for source builds, testing with R, and binding conventions

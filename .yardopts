@@ -1,0 +1,8 @@
+--title ruby-alglib
+--markup markdown
+--no-private
+--no-stats
+--load script/yard_bindings.rb
+lib/**/*.rb
+-
+docs/**/*.md
