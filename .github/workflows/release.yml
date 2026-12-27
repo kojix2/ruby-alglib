@@ -43,7 +43,7 @@ jobs:
           if-no-files-found: error
 
   check:
-    name: Clean install on Ruby ${{ matrix.ruby }}
+    name: Clean install on ${{ matrix.os }} Ruby ${{ matrix.ruby }}
     needs: build
     runs-on: ${{ matrix.os }}
     strategy:
@@ -52,6 +52,8 @@ jobs:
           - os: ubuntu-22.04
             ruby: '3.1'
           - os: ubuntu-latest
+            ruby: '4.1'
+          - os: windows-latest
             ruby: '4.1'
     steps:
       - uses: actions/checkout@v7
@@ -67,6 +69,7 @@ jobs:
       - name: Verify packaged files and install
         env:
           GEM_FILENAME: ${{ needs.build.outputs.filename }}
+          MAKEFLAGS: '-j2'
         run: ruby script/check_gem.rb "pkg/$GEM_FILENAME"
 
   publish:

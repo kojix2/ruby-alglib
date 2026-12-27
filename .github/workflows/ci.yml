@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ["ubuntu-latest", "macos-latest"]
+        os: ["ubuntu-latest", "macos-latest", "windows-latest"]
         ruby: ["3.4", "4.0", "4.1"]
         include:
           - os: ubuntu-22.04
@@ -35,5 +35,7 @@ jobs:
             any::jsonlite
       - run: bundle exec rake ext:alglib
       - run: bundle exec rake compile
+        env:
+          MAKEFLAGS: '-j2'
       - run: bundle exec rake test
       - run: bundle exec rake api:check
