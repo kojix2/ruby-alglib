@@ -14,6 +14,9 @@ Gem::Specification.new do |spec|
   spec.summary       = 'ALGLIB for Ruby'
   spec.description   = 'ALGLIB wrapper for Ruby'
   spec.homepage      = 'https://github.com/kojix2/ruby-alglib'
+  
+  # The ruby-alglib source is MIT licensed. 
+  # The alglib4 gem bundles ALGLIB Free Edition and is distributed under GPL 2+.
   spec.license       = 'GPL-2.0-or-later'
 
   spec.files         = Dir['ext/alglib/bindings/**/*.{cpp,hpp,inc}', 'lib/**/*.rb', 'docs/**/*.md'] +
