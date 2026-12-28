@@ -1,5 +1,11 @@
 # frozen_string_literal: true
 
+require 'mkmf'
+
+# Rice relies on transitive includes that libc++ 23 removed. Include these
+# headers before mkmf-rice checks whether rice/rice.hpp compiles.
+# https://github.com/ruby-rice/rice/issues/408
+$CXXFLAGS += ' -include algorithm -include exception'
 require 'mkmf-rice'
 require 'fileutils'
 require 'pathname'
