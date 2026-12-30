@@ -45,6 +45,7 @@ Use `Alglib::Raw` for individual native operations, manual iteration, explicit a
 - [Ruby API reference](https://kojix2.github.io/ruby-alglib/Alglib.html) and [native bindings reference](https://kojix2.github.io/ruby-alglib/Alglib/Raw.html) on GitHub Pages
 - [Ruby API](docs/ruby-api.md) for workflow examples, arguments, and return values
 - [Raw API](docs/raw-api.md) for lower-level operations, buffers, and callback contracts
+- [High-level API coverage](docs/workflow-coverage.md) for counting rules, classification examples, and the per-function report
 - [Development](docs/development.md) for source builds, testing with R, and binding conventions
 
 ## License

@@ -41,17 +41,7 @@ bundle exec rake api:workflows
 DETAILS=1 bundle exec rake api:workflows > workflow-coverage.tsv
 ```
 
-Each documented public function name contributes once, even if it has multiple overloads, Ruby methods or tests. Types and header-only candidates are outside the count. This is an inventory of workflow support. It does not measure execution coverage or guarantee every native option is exposed.
-
-| Status | Meaning |
-| --- | --- |
-| `mapped` | A high-level entry point is recorded alongside the Raw method in `data/api_bindings.tsv`. |
-| `internal` | A workflow performs the operation internally or provides the equivalent result, sometimes by composing Ruby operations. |
-| `unnecessary` | The high-level interface removes the need for a separate operation, such as managing a reusable buffer. |
-| `excluded` | An interface such as reverse communication or native problem interchange would need a substantially different API. |
-| `uncovered` | No mapping or reviewed classification exists. New Raw-only names start here. |
-
-The numerator is mapped + internal + unnecessary. The denominator is all functions except excluded. The detailed TSV lists the Ruby entry points or rationale for each function. Review classifications in `data/workflow_coverage.tsv` by name. When adding a direct mapping, remove its prior classification. `api:check` rejects stale names, duplicates, conflicts and blank reasons.
+Each documented native function counts once. Read the [high-level API coverage criteria](workflow-coverage.md) before changing the mappings or classifying a Raw-only function. The detailed report lists the Ruby entry points or the review rationale for each name.
 
 ## C++ bindings with Rice
 
