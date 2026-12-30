@@ -37,5 +37,6 @@ jobs:
       - run: bundle exec rake compile
         env:
           MAKEFLAGS: '-j2'
+      - run: bundle exec rake examples
       - run: bundle exec rake test
       - run: bundle exec rake api:check

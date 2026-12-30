@@ -11,6 +11,15 @@ Rake::TestTask.new(:test) do |t|
   t.test_files = FileList['test/**/*_test.rb']
 end
 
+desc 'Run all standalone Ruby examples against the local extension'
+task :examples do
+  scripts = FileList['examples/**/*.rb'].sort
+  abort 'No example scripts found' if scripts.empty?
+
+  scripts.each { |script| ruby '-Ilib', script }
+  puts "Ran #{scripts.size} examples"
+end
+
 task build: :compile
 
 extension = Rake::ExtensionTask.new('native') do |ext|

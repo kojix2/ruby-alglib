@@ -21,7 +21,7 @@ Transforms, spline evaluation, prediction, spatial search, and t-tests raise `Fl
 
 Most solvers with reports return `[result, report]`. When no usable result is available, they return `[nil, report]`. Malformed inputs raise Ruby exceptions. Reports retain solver-specific diagnostics.
 
-Numerical overflow is reported with `terminationtype == -8` where the solver exposes a termination code. SVD and the fitted model reports for linear regression, random forests, neural networks, and scattered interpolation expose `success?`. PCA raises `FloatDomainError` if its variances or basis contain a nonfinite value.
+Numerical overflow is reported with `terminationtype == -8` where the solver exposes a termination code. SVD and the fitted model reports for linear regression, random forests, neural networks, and inverse-distance weighting expose `success?`. For radial basis functions, check the returned model and read `report.terminationtype` for the solver status. PCA raises `FloatDomainError` if its variances or basis contain a nonfinite value.
 
 Use [Alglib::Raw](raw-api.md) to choose individual ALGLIB operations, work with explicit array prefixes, or manage solver state and buffers. You can pass the sparse matrix from `Alglib.sparse_matrix` or the interpolant from `Alglib.spline` directly to matching `Raw` operations.
 
