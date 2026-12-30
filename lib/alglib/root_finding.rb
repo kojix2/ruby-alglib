@@ -13,7 +13,8 @@ module Alglib
 
   # The block returns the residual vector. The Jacobian has one row per
   # residual and one column per unknown.
-  def self.solve_nonlinear(initial, jacobian:, equations: nil, tolerance: 1e-8, max_iterations: 0, &residuals)
+  def self.solve_nonlinear(initial, jacobian:, equations: nil, tolerance: 1e-8, max_iterations: 0,
+                           max_step: nil, progress: nil, &residuals)
     raise ArgumentError, 'a residual block is required' unless residuals
     raise ArgumentError, 'jacobian must be callable' unless jacobian.respond_to?(:call)
 
@@ -27,7 +28,8 @@ module Alglib
 
     state = Raw.nleqcreatelm(equations, initial)
     Raw.nleqsetcond(state, tolerance, max_iterations)
-    Raw.nleqsolve(state, evaluate, derivatives)
+    Raw.nleqsetstpmax(state, Arguments.nonnegative!(max_step, 'max_step')) unless max_step.nil?
+    Raw.nleqsolve(state, evaluate, derivatives, progress_callback(:nleq, state, progress))
     point, report = Raw.nleqresults(state)
     [report.terminationtype == 1 ? point : nil, report]
   end

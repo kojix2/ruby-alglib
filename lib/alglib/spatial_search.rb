@@ -19,6 +19,16 @@ module Alglib
       @tree = Raw.kdtreebuildtagged(points, indices, @dimension, 0, norm)
     end
 
+    def to_h
+      { data: Raw.kdtreeserialize(@tree), dimension: @dimension, tags: @tags.dup }
+    end
+
+    def self.from_h(attributes)
+      tree = allocate
+      tree.send(:restore, attributes)
+      tree
+    end
+
     def nearest(point, count: 1, epsilon: 0.0, self_match: true)
       Arguments.integer!(count, 'count', min: 1)
       epsilon = Arguments.nonnegative!(epsilon, 'epsilon')
@@ -51,6 +61,14 @@ module Alglib
     end
 
     private
+
+    def restore(attributes)
+      @dimension = Arguments.integer!(attributes.fetch(:dimension), 'dimension', min: 1)
+      @tags = attributes.fetch(:tags).dup
+      raise ArgumentError, 'expected tags' unless @tags.is_a?(Array)
+
+      @tree = Raw.kdtreeunserialize(attributes.fetch(:data))
+    end
 
     def query(point, operation, *limits)
       point = Arguments.vector!(point, 'query point', size: @dimension)

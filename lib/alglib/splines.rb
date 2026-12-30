@@ -121,13 +121,25 @@ module Alglib
     result.each_slice(width).each_slice(height).to_a
   end
 
-  def self.fit_spline_2d(points, values, grid:, penalty: 0.0, method: :block, layers: 1)
+  def self.fit_spline_2d(points, values, grid:, penalty: 0.0, method: :block, layers: 1, area: nil, trend: nil)
     samples, inputs, outputs, = scattered_samples(points, values)
     raise ArgumentError, 'expected 2D points and [nx, ny]' unless inputs == 2 && grid.is_a?(Array) && grid.size == 2
 
     grid.each { |n| Arguments.integer!(n, 'grid size', min: 2) }
     penalty = Arguments.nonnegative!(penalty, 'penalty')
     builder = Raw.spline2dbuildercreate(outputs)
+    if area == :auto
+      Raw.spline2dbuildersetareaauto(builder)
+    elsif !area.nil?
+      Raw.spline2dbuildersetarea(builder, *Arguments.vector!(area, 'area', size: 4))
+    end
+    case trend
+    when nil then nil
+    when :zero then Raw.spline2dbuildersetzeroterm(builder)
+    when :linear then Raw.spline2dbuildersetlinterm(builder)
+    when :constant then Raw.spline2dbuildersetconstterm(builder)
+    else Raw.spline2dbuildersetuserterm(builder, Arguments.number!(trend, 'trend'))
+    end
     Raw.spline2dbuildersetgrid(builder, *grid)
     Raw.spline2dbuildersetpoints(builder, samples)
     case method

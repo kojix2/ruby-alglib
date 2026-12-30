@@ -50,6 +50,13 @@ namespace :api do
     ApiCoverage.new(AlglibSource.archive).write($stdout)
   end
 
+  desc 'Summarize high-level coverage by native function (DETAILS=1 for TSV)'
+  task :workflows do
+    require_relative 'script/api_coverage'
+    report = WorkflowCoverage.new(ApiCoverage.read_bindings)
+    ENV['DETAILS'] == '1' ? report.write($stdout) : puts(report.summary)
+  end
+
   desc 'Check that recorded API bindings exist in the pinned upstream release and loaded extension'
   task :check do
     require_relative 'script/api_coverage'

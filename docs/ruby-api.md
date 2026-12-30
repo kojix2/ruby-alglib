@@ -53,6 +53,18 @@ reconstructed = Alglib.multiply(qr.q, qr.r)
 
 `eigen(a)` returns `[result, report]`. Read `result.values` and the columns of `result.vectors`. General real matrices can have complex eigenpairs. For symmetric or Hermitian input, select sorted indices with `indices: [first, last]` (inclusive, zero-based) or eigenvalues in `(lo, hi]` with `interval: [lo, hi]`. For a real symmetric generalized problem A x = λ B x use `metric: b` with B positive definite. `tridiagonal_eigen(diagonal, off_diagonal)` accepts the same subset options. Use `vectors: false` for values only.
 
+For a positive definite matrix, use `positive_definite: true` with `inverse` or `determinant`. `lu.solve(b, original: a)` enables iterative refinement. Both the LU factor and the module expose `reciprocal_condition_number`. The module also accepts `kind: :triangular`, `:positive_definite` or `:cholesky`. Specify `upper: true` for upper factors and `unit: true` for an implicit unit diagonal in a triangular matrix.
+
+| Method | Result |
+| --- | --- |
+| `gram_matrix(a)` | Row inner products, conjugating the second row for complex data. |
+| `symmetric_matrix(a, upper: true)` | A fresh symmetric matrix from one real triangle. |
+| `symmetric_multiply(a, x)`, `quadratic_form(a, x)` | A x and xᵀ A x. Read the upper triangle of a real dense or sparse matrix by default. |
+| `triangular_inverse(a, upper: true)` | Inverse and report. |
+| `cholesky_determinant(factor)` | Determinant of the original real matrix. |
+| `fix_cholesky(factor, [i])` | Updated real factor with row and column i of the original matrix replaced by the corresponding identity row and column. |
+| `bidiagonal_svd(d, e, upper: true)` | SVD and report from the diagonal and off-diagonal. Use `vectors: false` to skip singular vectors. |
+
 ### Sparse matrices
 
 ```ruby
@@ -65,6 +77,10 @@ y, report = factor.solve([4, 2]) if factor.success?
 Entries are zero-based triples. Repeated entries add. Use `sparse_entries(a)`, `dense_matrix(a)`, `sparse_transpose(a)` or `scale_sparse(a, rows: r, columns: c)` to inspect or transform the matrix. Either set of scale factors may be omitted. `multiply` accepts a sparse left operand.
 
 `solve_sparse` takes one real right-hand side and supports `:lu`, `:cholesky`, `:gmres`, `:symmetric_gmres` and `:cg`. Use `tolerance:` and `max_iterations:` with iterative solvers. Cholesky and CG require positive definite systems. Symmetric sparse methods read the upper triangle. `factor_sparse` supports LU and Cholesky. `sparse_least_squares(a, b, regularization: 0.0)` runs LSQR. `spectral_norm(a, seed: 42)` estimates the largest singular value. `leading_eigen(a, count: k)` returns leading eigenpairs and a report for a real symmetric dense or sparse matrix.
+
+Use `sparse_format(a)` and `convert_sparse(a, format: :skyline)` to inspect and copy between `:crs`, `:hash` and `:skyline`. Read a row as a hash with `sparse_row(a, i)`, a value with `sparse_fetch(a, i, j, default)` or the full diagonal with `sparse_diagonal(a)`. The default for absent entries is zero. `equilibrate_sparse(a)` returns a scaled copy and two vectors that reconstruct the original via `scale_sparse`.
+
+GMRES and CG accept `initial:`. CG also takes `preconditioner: :unit` or `:diagonal` and a `residual_update:` frequency. Use `method: :skyline` for skyline Cholesky. `sparse_least_squares` supports diagonal preconditioning or `method: :direct` with positive regularization. `pivoted_cholesky(a)` returns a sparse factor and pivots. `sparse_triangular_multiply(a, x, upper: true)` supports `unit:` and `transpose:`. For related symmetric matrices of equal order, `leading_eigen_series(matrices, count: k)` reuses the last subspace and returns one pair of eigenpairs and report per matrix.
 
 ## Optimization
 
@@ -81,6 +97,17 @@ end
 `linear_program(cost, ...)` and `quadratic_program(q, linear: ..., ...)` accept box bounds through `lower:` and `upper:`. Pass `constraints: { matrix: a, lower: ..., upper: ... }` to bound `a * x`. Use `nil` for an open bound. The quadratic objective is `0.5 * xᵀ q x + linearᵀ x`.
 
 Both programs accept sparse constraint matrices. Linear programs offer `method: :simplex` or `:interior_point`. Quadratic programs accept dense or sparse Q, `initial:`, `method: :dense` or `:sparse`, and `quadratic_constraints:` as an array of hashes with `matrix:`, optional `linear:`, and `lower:` and/or `upper:`. Each constraint bounds an expression with the same half-quadratic convention as the objective.
+
+Programs accept variable scales via `scale:`. For quadratic programs, `scale: :auto` uses diagonal scaling and `origin:` shifts the objective. Other method choices include `:hybrid`, `:dense_ipm`, `:sparse_ipm`, `:quick`, `:sparse_equality` and `:augmented_lagrangian`. Use the default or a general interior point solver for cones.
+
+```ruby
+# Require |x[0]| <= x[1].
+point, report = Alglib.quadratic_program(
+  [[2, 0], [0, 2]], linear: [-4, 2], cones: [{ indices: [0, 1] }]
+)
+```
+
+Each cone takes coordinates in `indices:` order with optional `multipliers:` and `offsets:`. The Euclidean norm of all but the last coordinate, including an optional constant `theta:`, must be at most the last coordinate. For a power cone, supply `powers:`. The final coordinates raised to those powers form a product on the right. For example, `indices: [0, 1, 2], powers: [0.5, 0.5]` requires |x₀| ≤ √(x₁ x₂) with nonnegative x₁ and x₂.
 
 ### Choosing an optimizer
 
@@ -114,6 +141,22 @@ end
 | `minimize_mixed_integer(initial, integers: [0], lower: ..., upper: ...)` | Zero-based integer variable indices. Return `[values, jacobian]`. |
 | `minimize_multiobjective(initial, objectives: 2, front_size: 20)` | Return all objectives before constraint values. Use `diff_step: nil` for analytic derivatives. The result is an array of Pareto solutions with `point` and `objectives`. |
 
+### Diagnostics and search controls
+
+```ruby
+point, report, checks = Alglib.minimize_lbfgs(
+  [3], scale: [2], preconditioner: [2], check_gradient: 1e-4, check_smoothness: true
+) { |(x)| [(x - 1)**2, [2 * (x - 1)]] }
+checks.report.badgradsuspected # => false
+```
+
+L-BFGS, CG, BC, BLEIC and nonlinear constrained minimization accept `scale:`, `max_step:` and these OptGuard checks. Gradient checks require analytic derivatives. Enabling either check adds a third result with a `report` and, for smoothness, `test0` and `test1` details. A `progress:` callable receiving the point and value can return `:stop` to request termination. The first four solvers also accept `preconditioner: :default`, `:scale` or a positive diagonal. L-BFGS also accepts an upper Cholesky factor. Select `:dai_yuan` or `:hybrid` through CG's `method:` or the active-set solver's `cg_method:`.
+
+- Levenberg–Marquardt accepts `acceleration:`, `nonmonotonic_steps:` and analytic Jacobian checks via `check_gradient:`. For numerical derivatives, choose `difference_formula: :forward` or `:central`. These formulas are also available in `fit_nonlinear_least_squares` and `minimize_nonlinear`. The latter adds `:five_point`.
+- Nonlinear methods include `:sqp_bfgs`, `:sl1qp`, `:sl1qp_bfgs`, `:gipm`, `:augmented_lagrangian` and derivative-free `:orbit` with `radius:` and `max_evaluations:`. Mark zero-based `linear_variables:` and `hard_constraints:` where applicable.
+- Differential evolution accepts `profile: :quick` or `:robust`. A fixed `strategy:` (`:rand_1`, `:best_2`, `:current_to_best_1`) requires `crossover:` and `weight:`. Set L1 and L2 penalties with `penalty: [rho1, rho2]`.
+- For mixed integer branch and bound, choose `subsolver: :sqp` or `:interior_point`, `tree: :small` or `:large`, `gap:`, `timeout:` in seconds and `multistarts:`. For a value-only block, use `method: :mivns, budget: 200`. Optional `objective_variables:` and `constraint_variables:` specify an index list for the objective and one list per nonlinear constraint.
+
 ## Root finding
 
 `polynomial_roots(coefficients)` takes coefficients in ascending degree order. For example, `polynomial_roots([-6, 2])` finds the root of `2x - 6`.
@@ -145,6 +188,10 @@ coefficients = Alglib.polynomial_coefficients(model) # approximately [1, 2, 1]
 - `simplify_curve(points, sections: n)` returns retained points, original indices and section count. `simplify_graph(x, y, tolerance: t)` returns simplified x and y arrays and section count. Both support limits by sections or tolerance.
 - `fit_sphere(points)` returns center and radius. Choose `:least_squares`, `:circumscribed`, `:inscribed` or `:minimum_zone` (center, inner radius and outer radius).
 
+For weighted penalized splines, use `method: :penalized` with a base-10 logarithmic `penalty:`. Logistic fits accept `penalty:`, `step_tolerance:` and `restarts:`. Sphere fits accept `tolerance:` and `max_iterations:`.
+
+`spline_grid_derivatives(x, y, second: true)` returns both derivative arrays at the knots. Inspect piecewise coefficients with `spline_coefficients(model)`. Transform a spline or barycentric interpolant in place with `transform_interpolant!(model, x: [a, b], output: [c, d])` to obtain c f(a x + b) + d. Supply `y:` and `z:` for additional axes.
+
 ### Surfaces, volumes and scattered data
 
 ```ruby
@@ -167,6 +214,10 @@ Scattered fits take one point and one scalar or vector observation per row and r
 - `fit_rbf(points, values)` accepts `:thin_plate`, `:biharmonic`, `:multiquadric`, `:qnn`, `:hierarchical` or `:multilayer`. The last two require `radius:`. Use `trend: :linear`, `:constant` or `:zero`. For supported kernels, `model.derivatives(point, second: true)` returns values, Jacobian and Hessians in ALGLIB's flat component-first layout.
 - Both models support `model.grid(x, y)`. A 3D RBF model accepts a third axis.
 - `fit_spline_2d(points, values, grid: [nx, ny])` returns a surface callable as `surface.call(x, y)`. Choose `method: :block`, `:naive` or `:fast` and optional `penalty:`.
+
+Use a flat boolean `mask:` in `grid`, with x changing fastest. Skipped nodes return nil. Hierarchical RBF fits accept `basis: :compact` or `:gaussian`, a `support:` coefficient and `max_iterations:`. RBF models expose `parameters`, `version` and `fast_call(point)`. Surface fitting accepts `area: [xmin, xmax, ymin, ymax]` or `:auto` and `trend:`. IDW fits also accept a constant, `:constant` or `:zero` trend.
+
+`Alglib.load_interpolant(Alglib.dump_interpolant(model))` copies 1D and 2D splines, barycentric, IDW and RBF models. For a search index use `Alglib::KDTree.from_h(tree.to_h)`. Only load trusted snapshots with the original symbol keys and metadata.
 
 ## Spatial search
 
@@ -243,6 +294,19 @@ Random forests support `subsample:`, `variables:` per split and `importance:` (`
 
 `fisher_discriminant(features, labels)` returns a direction or a basis with `full: true`. `decision_split(values, labels)` returns the threshold, classes, side probabilities and entropy for binary labels, or nil when no split exists.
 
+Use `model.with_neighbors(3, epsilon: 0.01)` to change KNN settings on a copy. Forests accept a variable count or fraction and `split: :random`, `:midpoint` or `:best`. A forest's `compress!` mutates it and returns the compression ratio. `decision_split_errors(values, labels)` returns the threshold, RMS and cross-validation RMS plus sorted observations and labels.
+
+Neural regression accepts `output_bounds: [lower, upper]` with one optionally open end. Training methods include `:lm`, `:lbfgs` and `:early_stopping`. For a single early-stopped model, supply `validation: [features, targets]`. Bagging with LM or L-BFGS returns a third out-of-bag report. The default trainer accepts sparse features. Single networks support sparse evaluation of `errors`, squared `loss` and its gradient.
+
+```ruby
+model, report = Alglib.fit_neural_network([[0], [1], [2]], [1, 3, 5], hidden: [])
+model.layers # => [1, 1]
+snapshot = model.parameters
+copy = model.with_parameters(**snapshot)
+```
+
+Networks expose `classifier?`, `weight_count` and `cross_validate(..., method: :lbfgs)`. `Alglib::NeuralNetwork.activation(0.5, kind: :tanh)` returns the value and two derivatives. Ensembles expose `classifier?` and `dimensions`.
+
 ### Time series
 
 `moving_average(values, window: n)` supports `:simple` and `:linear`. `exponential_moving_average(values, alpha: a)` takes a smoothing factor. Both preserve the input.
@@ -255,6 +319,8 @@ series.append(2.0)
 ```
 
 The singular spectrum model also exposes `basis` and `recurrence`. Use `realtime: true` for incremental basis updates. `fit_markov_chain(tracks)` returns a transition matrix and a report. A track contains one state distribution per time step. Transition probabilities are indexed by destination row and source column. Optional `fixed:` and `bounds:` hashes use `[row, column]` keys.
+
+`ssa` accepts a fixed basis matrix in `components:` with one row per window element, plus `memory_limit:` and `power_up:`. Use `last_window` for the most recent trend and noise. Markov fits accept linear `constraints:` over the transition matrix in row-major order.
 
 ## Random sampling
 
@@ -272,6 +338,8 @@ sample.points.size # => 800
 ```
 
 The block computes a log density. Supply an initial point or a population. `sample.log_densities` corresponds to the rows of `sample.points`. Options include `thinning:`, a temperature ladder via `temperatures:`, and proposal methods `:gaussian` (optional `covariance:`), `:stretch`, `:walk`, `:goodman_weare`, `:differential_evolution` and `:snooker`.
+
+For adaptive tempering, use `temperatures: { count: 3, maximum: 4, adaptation: [0.05, 1000] }` with the initial rate and decay time. `mcmc_batches` takes the same arguments as `mcmc` and returns an enumerator. Call `take(n)` to run n successive batches with one burn-in. Returning `:stop` from `progress:` ends the stream after the current batch.
 
 ## Statistics
 

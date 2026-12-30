@@ -34,6 +34,25 @@ Release the GVL only around native computation with private data or synchronized
 
 After fetching ALGLIB, run `bundle exec rake api:coverage` to print the reference anchors, public declarations, Ruby entry points, and associated tests as TSV. The 1,510 entries that appear in both upstream sources have recorded Ruby bindings. The 62 entries labeled `scope-review` are header-only declarations such as C++ array wrappers and runtime utilities. Run `bundle exec rake api:check` after compiling to check for missing documented APIs and verify the recorded entry points against the loaded extension.
 
+### High-level coverage by native function
+
+```sh
+bundle exec rake api:workflows
+DETAILS=1 bundle exec rake api:workflows > workflow-coverage.tsv
+```
+
+Each documented public function name contributes once, even if it has multiple overloads, Ruby methods or tests. Types and header-only candidates are outside the count. This is an inventory of workflow support. It does not measure execution coverage or guarantee every native option is exposed.
+
+| Status | Meaning |
+| --- | --- |
+| `mapped` | A high-level entry point is recorded alongside the Raw method in `data/api_bindings.tsv`. |
+| `internal` | A workflow performs the operation internally or provides the equivalent result, sometimes by composing Ruby operations. |
+| `unnecessary` | The high-level interface removes the need for a separate operation, such as managing a reusable buffer. |
+| `excluded` | An interface such as reverse communication or native problem interchange would need a substantially different API. |
+| `uncovered` | No mapping or reviewed classification exists. New Raw-only names start here. |
+
+The numerator is mapped + internal + unnecessary. The denominator is all functions except excluded. The detailed TSV lists the Ruby entry points or rationale for each function. Review classifications in `data/workflow_coverage.tsv` by name. When adding a direct mapping, remove its prior classification. `api:check` rejects stale names, duplicates, conflicts and blank reasons.
+
 ## C++ bindings with Rice
 
 The extension uses [Rice](https://github.com/ruby-rice/rice).

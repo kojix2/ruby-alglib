@@ -59,6 +59,21 @@ module Alglib
   end
 
   def self.fit_spline(x, y, basis:, method: :smooth, penalty: 0.0, weights: nil, constraints: [])
+    if method == :penalized
+      raise ArgumentError, 'penalized fits do not take constraints' unless constraints == []
+
+      x = Arguments.vector!(x, 'x')
+      y = Arguments.vector!(y, 'y', size: x.size)
+      Arguments.integer!(basis, 'basis', min: 4)
+      rho = Arguments.number!(penalty, 'log10 penalty')
+      if weights.nil?
+        status, model, report = Raw.spline1dfitpenalized(x, y, basis, rho)
+      else
+        w = Arguments.vector!(weights, 'weights', size: x.size)
+        status, model, report = Raw.spline1dfitpenalizedw(x, y, w, basis, rho)
+      end
+      return [status.positive? ? model : nil, report]
+    end
     if method == :smooth
       raise ArgumentError, 'smooth fits do not take weights or constraints' unless weights.nil? && constraints == []
 
@@ -115,23 +130,41 @@ module Alglib
     end
   end
 
-  def self.fit_logistic_curve(x, y, parameters: 4, left: nil, right: nil)
+  def self.fit_logistic_curve(x, y, parameters: 4, left: nil, right: nil,
+                              penalty: 0.0, step_tolerance: 0.0, restarts: 0)
     x = Arguments.vector!(x, 'x')
     y = Arguments.vector!(y, 'y', size: x.size)
     raise ArgumentError, 'parameters must be 4 or 5' unless [4, 5].include?(parameters) && parameters.is_a?(Integer)
 
-    if left.nil? && right.nil?
+    left = Arguments.number!(left, 'left') unless left.nil?
+    right = Arguments.number!(right, 'right') unless right.nil?
+    penalty = Arguments.nonnegative!(penalty, 'penalty')
+    tolerance = Arguments.nonnegative!(step_tolerance, 'step_tolerance')
+    Arguments.integer!(restarts, 'restarts', min: 0)
+    if penalty.positive? || tolerance.positive? || restarts.positive?
+      coefficients, report = Raw.logisticfit45x(x, y, left, right, parameters == 4, penalty, tolerance, restarts)
+      coefficients = coefficients.take(parameters) if coefficients
+    elsif left.nil? && right.nil?
       coefficients, report = Raw.public_send("logisticfit#{parameters}", x, y)
     else
-      left = Arguments.number!(left, 'left') unless left.nil?
-      right = Arguments.number!(right, 'right') unless right.nil?
       coefficients, report = Raw.public_send("logisticfit#{parameters}ec", x, y, left, right)
     end
     [coefficients && LogisticCurve.new(coefficients.freeze), report]
   end
 
-  def self.fit_sphere(points, method: :least_squares)
+  def self.fit_sphere(points, method: :least_squares, tolerance: 0.0, max_iterations: 0)
     points = Arguments.matrix!(points, 'points')
+    tolerance = Arguments.nonnegative!(tolerance, 'tolerance')
+    Arguments.integer!(max_iterations, 'max_iterations', min: 0)
+    if tolerance.positive? || max_iterations.positive?
+      type = %i[least_squares circumscribed inscribed minimum_zone].index(method)
+      raise ArgumentError, 'unknown sphere fit' unless type
+
+      center, inner, outer = Raw.fitspherex(points, type, tolerance, max_iterations)
+      return [center, inner, outer] if type == 3
+
+      return [center, type == 1 ? outer : inner]
+    end
     case method
     when :least_squares then Raw.fitspherels(points)
     when :circumscribed then Raw.fitspheremc(points)

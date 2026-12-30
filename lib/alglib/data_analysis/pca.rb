@@ -7,7 +7,7 @@ module Alglib
   def self.pca(observations, components: nil)
     if observations.is_a?(Raw::SparseMatrix)
       Arguments.integer!(components, 'components', min: 1)
-      basis = Raw.pcatruncatedsubspacesparse(observations, components)
+      basis = Raw.pcatruncatedsubspacesparse(Arguments.crs!(observations), components)
     else
       observations = Arguments.matrix!(observations, 'observations')
       if components.nil?

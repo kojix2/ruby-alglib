@@ -31,11 +31,22 @@ module Alglib
       [report.terminationtype.positive? ? copy : nil, report]
     end
 
-    def solve(rhs)
+    def reciprocal_condition_number(norm: 1)
+      suffix = { 1 => '1', infinity: 'inf' }.fetch(norm) { raise ArgumentError, 'norm must be 1 or :infinity' }
+      Raw.public_send("#{@kind}lurcond#{suffix}", factors)
+    end
+
+    def solve(rhs, original: nil)
       rhs = Arguments.rhs!(rhs, factors.size)
       multiple = rhs.first.is_a?(Array)
       kind = Arguments.complex_values?(rhs) ? 'cmatrix' : @kind
-      solution, report = Raw.public_send("#{kind}lusolve#{'m' if multiple}", factors, pivots, rhs)
+      if original.nil?
+        solution, report = Raw.public_send("#{kind}lusolve#{'m' if multiple}", factors, pivots, rhs)
+      else
+        a = Arguments.matrix!(original, 'original', rows: factors.size, columns: factors.size, complex: true)
+        kind = 'cmatrix' if Arguments.complex_values?(a)
+        solution, report = Raw.public_send("#{kind}mixedsolve#{'m' if multiple}", a, factors, pivots, rhs)
+      end
       [report.terminationtype.positive? ? solution : nil, report]
     end
   end
@@ -44,14 +55,23 @@ module Alglib
     LU.new(matrix)
   end
 
-  def self.determinant(matrix)
-    matrix = Arguments.square!(matrix)
+  def self.determinant(matrix, positive_definite: false)
+    Arguments.boolean!(positive_definite, 'positive_definite')
+    matrix = Arguments.square!(matrix, hermitian: positive_definite)
+    return Raw.spdmatrixdet(matrix, true) if positive_definite && !Arguments.complex_values?(matrix)
+
     Arguments.complex_values?(matrix) ? Raw.cmatrixdet(matrix) : Raw.rmatrixdet(matrix)
   end
 
   # Return [inverse, report], with nil for a singular matrix.
-  def self.inverse(matrix)
-    matrix = Arguments.square!(matrix)
+  def self.inverse(matrix, positive_definite: false)
+    Arguments.boolean!(positive_definite, 'positive_definite')
+    matrix = Arguments.square!(matrix, hermitian: positive_definite)
+    if positive_definite
+      operation = Arguments.complex_values?(matrix) ? :hpdmatrixinverse : :spdmatrixinverse
+      return symmetric_inverse(matrix, true, operation)
+    end
+
     report = Arguments.complex_values?(matrix) ? Raw.cmatrixinverse(matrix) : Raw.rmatrixinverse(matrix)
     solver_result(matrix, report)
   end
@@ -91,6 +111,10 @@ module Alglib
     Arguments.boolean!(upper, 'upper')
     a = Arguments.square!(factor)
     operation = Arguments.complex_values?(a) ? :hpdmatrixcholeskyinverse : :spdmatrixcholeskyinverse
+    symmetric_inverse(a, upper, operation)
+  end
+
+  def self.symmetric_inverse(a, upper, operation)
     report = Raw.public_send(operation, a, upper)
     return [nil, report] unless report.terminationtype.positive?
 
@@ -106,7 +130,47 @@ module Alglib
     [a, report]
   end
 
-  def self.reciprocal_condition_number(matrix, norm: 1)
+  private_class_method :symmetric_inverse
+
+  def self.cholesky_determinant(factor)
+    Raw.spdmatrixcholeskydet(Arguments.square!(factor, complex: false))
+  end
+
+  def self.triangular_inverse(matrix, upper:, unit: false)
+    a = Arguments.square!(matrix)
+    Arguments.boolean!(upper, 'upper')
+    Arguments.boolean!(unit, 'unit')
+    operation = Arguments.complex_values?(a) ? :cmatrixtrinverse : :rmatrixtrinverse
+    report = Raw.public_send(operation, a, upper, unit)
+    a.each_with_index do |row, i|
+      row[i] = 1.0 if unit
+      row.each_index { |j| row[j] = 0.0 if upper ? j < i : j > i }
+    end
+    solver_result(a, report)
+  end
+
+  def self.reciprocal_condition_number(matrix, norm: 1, kind: :general, upper: false, unit: false)
+    unless kind == :general
+      Arguments.boolean!(upper, 'upper')
+      Arguments.boolean!(unit, 'unit')
+      a = Arguments.square!(matrix, hermitian: kind == :positive_definite)
+      complex = Arguments.complex_values?(a)
+      suffix = { 1 => '1', 2 => '2', infinity: 'inf' }.fetch(norm) { raise ArgumentError, 'unknown norm' }
+      raise ArgumentError, 'unsupported 2-norm' if norm == 2 && (complex || kind == :cholesky)
+
+      case kind
+      when :triangular
+        return Raw.public_send("#{complex ? 'c' : 'r'}matrixtrrcond#{suffix}", a, upper, unit)
+      when :cholesky
+        return complex ? Raw.hpdmatrixcholeskyrcond(a, upper) : Raw.spdmatrixcholeskyrcond(a, upper)
+      when :positive_definite
+        return Raw.spdmatrixrcond2(a, upper) if norm == 2
+
+        return complex ? Raw.hpdmatrixrcond(a, upper) : Raw.spdmatrixrcond(a, upper)
+      else raise ArgumentError, 'unknown matrix kind'
+      end
+    end
+
     if norm == 2
       matrix = Arguments.matrix!(matrix, 'matrix')
       return matrix.size == matrix.first.size ? Raw.rmatrixrcond2(matrix) : Raw.rmatrixrcond2rect(matrix)
@@ -118,8 +182,8 @@ module Alglib
     Raw.public_send("#{kind}matrixrcond#{suffix}", matrix)
   end
 
-  def self.condition_number(matrix, norm: 1)
-    1.0 / reciprocal_condition_number(matrix, norm: norm)
+  def self.condition_number(matrix, **options)
+    1.0 / reciprocal_condition_number(matrix, **options)
   end
 
   def self.qr(matrix, economy: true)
@@ -241,7 +305,7 @@ module Alglib
   def self.multiply(matrix, rhs, transpose: false)
     Arguments.boolean!(transpose, 'transpose')
     sparse = matrix.is_a?(Raw::SparseMatrix)
-    matrix = Arguments.matrix!(matrix, 'matrix', complex: true) unless sparse
+    matrix = sparse ? Arguments.crs!(matrix) : Arguments.matrix!(matrix, 'matrix', complex: true)
     m, k = sparse ? [matrix.rows, matrix.columns] : [matrix.size, matrix.first.size]
     m, k = k, m if transpose
     op = transpose ? 1 : 0

@@ -2,6 +2,7 @@
 
 require 'strscan'
 require 'zip'
+require_relative 'workflow_coverage'
 
 class ApiCoverage
   BINDINGS = File.expand_path('../data/api_bindings.tsv', __dir__)
@@ -10,9 +11,20 @@ class ApiCoverage
   def initialize(archive)
     @manual = {}
     @headers = Hash.new { |entries, key| entries[key] = [] }
-    @bindings = {}
     read_archive(archive)
-    read_bindings
+    @bindings = self.class.read_bindings
+  end
+
+  def self.read_bindings
+    bindings = {}
+    File.readlines(BINDINGS, chomp: true).drop(1).each do |row|
+      kind, name, paths, test = row.split("\t", 4)
+      raise "invalid API mapping: #{row}" unless %w[function type].include?(kind) && name && paths && test
+      raise "duplicate API mapping: #{name}" if bindings.key?([kind, name])
+
+      bindings[[kind, name]] = [paths, test]
+    end
+    bindings
   end
 
   def write(output)
@@ -65,6 +77,7 @@ class ApiCoverage
     missing = Alglib.singleton_methods(false).map { |name| "Alglib.#{name}" } - workflows
     raise "Missing Ruby workflow mappings: #{missing.sort.join(', ')}" unless missing.empty?
 
+    puts WorkflowCoverage.new(@bindings).summary
     puts "Checked #{workflows.size} public Alglib methods"
     puts "Checked #{@bindings.size} API mappings against the ALGLIB archive and loaded extension"
   end
@@ -110,16 +123,6 @@ class ApiCoverage
       result << source.byteslice(start...scanner.pos)
     end
     result
-  end
-
-  def read_bindings
-    File.readlines(BINDINGS, chomp: true).drop(1).each do |row|
-      kind, name, paths, test = row.split("\t", 4)
-      raise "invalid API mapping: #{row}" unless %w[function type].include?(kind) && name && paths && test
-      raise "duplicate API mapping: #{name}" if @bindings.key?([kind, name])
-
-      @bindings[[kind, name]] = [paths, test]
-    end
   end
 
   def constant(path)

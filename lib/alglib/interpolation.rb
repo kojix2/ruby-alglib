@@ -19,22 +19,38 @@ module Alglib
       @scalar ? values.first : values
     end
 
+    def to_h
+      if @model.is_a?(Raw::RBFModel)
+        { type: :rbf, data: Raw.rbfserialize(@model), scalar: @scalar, dimensions: @dimensions }
+      else
+        { type: :idw, data: Raw.idwserialize(@model), scalar: @scalar, dimensions: @dimensions }
+      end
+    end
+
     # Return nodes indexed by [y][x] or [z][y][x], matching the spline builders.
-    def grid(x, y, z = nil)
+    def grid(x, y, z = nil, mask: nil)
       axes = [x, y]
       axes << z unless z.nil?
       raise ArgumentError, 'wrong number of axes' unless axes.size == @dimensions
 
       axes.map! { |axis| Arguments.vector!(axis, 'axis') }
+      total = axes.map(&:size).inject(:*)
+      unless mask.nil?
+        unless mask.is_a?(Array) && mask.size == total
+          raise ArgumentError, 'expected one boolean per grid node, x varying fastest'
+        end
+        mask.each { |flag| Arguments.boolean!(flag, 'mask') }
+      end
       if @model.is_a?(Raw::RBFModel)
-        flat = z.nil? ? Raw.rbfgridcalc2v(@model, *axes) : Raw.rbfgridcalc3v(@model, *axes)
+        kernel = z.nil? ? 'rbfgridcalc2v' : 'rbfgridcalc3v'
       else
         raise ArgumentError, 'IDW grids require two dimensions' unless z.nil?
 
-        flat = Raw.idwgridcalc2v(@model, *axes)
+        kernel = 'idwgridcalc2v'
       end
-      width = flat.size / axes.map(&:size).inject(:*)
-      nodes = @scalar ? flat : flat.each_slice(width)
+      flat = mask ? Raw.public_send("#{kernel}subset", @model, *axes, mask) : Raw.public_send(kernel, @model, *axes)
+      nodes = @scalar ? flat : flat.each_slice(flat.size / total).to_a
+      nodes.each_index { |i| nodes[i] = nil unless mask[i] } if mask
       rows = nodes.each_slice(x.size)
       z.nil? ? rows.to_a : rows.each_slice(y.size).to_a
     end
@@ -71,7 +87,7 @@ module Alglib
   end
 
   # Scattered values can be scalars or equal-length output vectors.
-  def self.interpolate_scattered(points, values, method: :shepard, power: 2.0, radius: nil, layers: nil)
+  def self.interpolate_scattered(points, values, method: :shepard, power: 2.0, radius: nil, layers: nil, trend: nil)
     samples, inputs, outputs, scalar = scattered_samples(points, values)
     builder = Raw.idwbuildercreate(inputs, outputs)
     case method
@@ -84,12 +100,32 @@ module Alglib
       Raw.idwbuildersetnlayers(builder, Arguments.integer!(layers, 'layers', min: 1)) unless layers.nil?
     else raise ArgumentError, 'unknown inverse-distance method'
     end
+    case trend
+    when nil then nil
+    when :zero then Raw.idwbuildersetzeroterm(builder)
+    when :constant then Raw.idwbuildersetconstterm(builder)
+    else Raw.idwbuildersetuserterm(builder, Arguments.number!(trend, 'trend'))
+    end
     Raw.idwbuildersetpoints(builder, samples)
     model, report = Raw.idwfit(builder)
     [model && ScatteredInterpolant.new(model, inputs, scalar: scalar), report]
   end
 
   class RadialBasisFunction < ScatteredInterpolant
+    def version = Raw.rbfgetmodelversion(@model)
+
+    def parameters
+      inputs, outputs, weights, centers, polynomial, version = Raw.rbfunpack(@model)
+      { inputs: inputs, outputs: outputs, weights: weights, centers: centers, polynomial: polynomial, version: version }
+    end
+
+    def fast_call(point)
+      values = Raw.rbffastcalc(@model, Arguments.vector!(point, 'point', size: @dimensions))
+      raise FloatDomainError, 'interpolation produced a nonfinite value' unless values.all?(&:finite?)
+
+      @scalar ? values.first : values
+    end
+
     # Return values and the Jacobian, optionally followed by the Hessians.
     def derivatives(point, second: false)
       point = Arguments.vector!(point, 'point', size: @dimensions)
@@ -99,7 +135,8 @@ module Alglib
   end
 
   def self.fit_rbf(points, values, method: :thin_plate, penalty: 0.0, radius: nil, layers: 4,
-                   scales: nil, trend: :linear)
+                   scales: nil, trend: :linear, fast_tolerance: nil, tolerance: nil, max_iterations: nil,
+                   basis: nil, support: nil)
     samples, inputs, outputs, scalar = scattered_samples(points, values)
     model = Raw.rbfcreate(inputs, outputs)
     penalty = Arguments.nonnegative!(penalty, 'penalty')
@@ -129,6 +166,28 @@ module Alglib
       Raw.rbfsetpoints(model, samples)
     else
       Raw.rbfsetpointsandscales(model, samples, Arguments.vector!(scales, 'scales', size: inputs))
+    end
+    unless fast_tolerance.nil?
+      Raw.rbfsetfastevaltol(model, Arguments.positive!(fast_tolerance, 'fast_tolerance'))
+    end
+    unless tolerance.nil?
+      raise ArgumentError, 'tolerance requires a version 3 kernel' unless %i[thin_plate biharmonic multiquadric].include?(method)
+
+      Raw.rbfsetv3tol(model, Arguments.positive!(tolerance, 'tolerance'))
+    end
+    if !basis.nil? || !support.nil?
+      raise ArgumentError, 'basis and support require :hierarchical' unless method == :hierarchical
+
+      unless basis.nil?
+        code = { gaussian: 0, compact: 1 }.fetch(basis) { raise ArgumentError, 'unknown RBF basis' }
+        Raw.rbfsetv2bf(model, code)
+      end
+      Raw.rbfsetv2supportr(model, Arguments.nonnegative!(support, 'support')) unless support.nil?
+    end
+    unless max_iterations.nil?
+      raise ArgumentError, 'max_iterations requires :hierarchical' unless method == :hierarchical
+
+      Raw.rbfsetv2its(model, Arguments.integer!(max_iterations, 'max_iterations', min: 1))
     end
     report = Raw.rbfbuildmodel(model)
     solver_result(RadialBasisFunction.new(model, inputs, scalar: scalar), report)

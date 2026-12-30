@@ -5,6 +5,8 @@ module Alglib
   # callable returns the derivatives of the model with respect to the parameters.
   def self.fit_nonlinear_least_squares(features, targets, initial:, diff_step: nil, gradient: nil,
                                        weights: nil, lower: nil, upper: nil, constraints: nil,
+                                       scale: nil, max_step: nil, progress: nil, check_gradient: nil,
+                                       nonmonotonic_steps: nil, difference_formula: nil,
                                        step_tolerance: 1e-8, max_iterations: 0, &model)
     raise ArgumentError, 'a model block is required' unless model
     raise ArgumentError, 'gradient must be callable' unless gradient.nil? || gradient.respond_to?(:call)
@@ -31,7 +33,22 @@ module Alglib
     Raw.lsfitsetbc(state, *OptimizationBounds.normalize(lower, upper, initial.size)) unless lower.nil? && upper.nil?
     apply_linear_constraints(:lsfit, state, constraints, initial.size)
     Raw.lsfitsetcond(state, step_tolerance, max_iterations)
-    Raw.lsfitfit(state, model, evaluate_gradient)
+    set_scale(:lsfit, state, scale, initial.size)
+    Raw.lsfitsetstpmax(state, Arguments.nonnegative!(max_step, 'max_step')) unless max_step.nil?
+    unless check_gradient.nil?
+      raise ArgumentError, 'check_gradient requires gradient' unless gradient
+
+      Raw.lsfitsetgradientcheck(state, Arguments.positive!(check_gradient, 'check_gradient'))
+    end
+    unless difference_formula.nil?
+      raise ArgumentError, 'difference_formula requires finite differences' if gradient
+
+      Raw.lsfitsetnumdiff(state, difference_formula_code(difference_formula))
+    end
+    unless nonmonotonic_steps.nil?
+      Raw.lsfitsetnonmonotonicsteps(state, Arguments.integer!(nonmonotonic_steps, 'nonmonotonic_steps', min: 0))
+    end
+    Raw.lsfitfit(state, model, evaluate_gradient, progress_callback(:lsfit, state, progress))
     solver_result(*Raw.lsfitresults(state))
   end
 end

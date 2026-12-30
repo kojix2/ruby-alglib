@@ -5,6 +5,8 @@ module Alglib
   # Otherwise the block returns [value, gradient].
   def self.minimize_lbfgs(initial, memory: nil, diff_step: nil,
                           gradient_tolerance: 1e-6, function_tolerance: 0.0, step_tolerance: 0.0,
+                          scale: nil, preconditioner: nil, max_step: nil,
+                          check_gradient: nil, check_smoothness: false,
                           max_iterations: 0, progress: nil, &objective)
     initial, diff_step, *stopping_conditions = minimization_arguments(
       initial, diff_step, gradient_tolerance, function_tolerance, step_tolerance, max_iterations, progress, objective
@@ -14,15 +16,16 @@ module Alglib
     raise ArgumentError, 'memory cannot exceed the number of variables' if memory > initial.size
 
     state = diff_step.nil? ? Raw.minlbfgscreate(memory, initial) : Raw.minlbfgscreatef(memory, initial, diff_step)
-    Raw.minlbfgssetcond(state, *stopping_conditions)
-    Raw.minlbfgssetxrep(state, true) if progress
-    Raw.minlbfgsoptimize(state, objective, progress)
-    solver_result(*Raw.minlbfgsresults(state))
+    run_scalar_solver(:minlbfgs, state, initial, stopping_conditions, objective, progress, diff_step,
+                      scale: scale, preconditioner: preconditioner, max_step: max_step,
+                      check_gradient: check_gradient, check_smoothness: check_smoothness)
   end
 
   # Minimize an objective subject to coordinate bounds. A nil bound is open.
-  def self.minimize_bounded(initial, lower: nil, upper: nil, diff_step: nil, method: :bc,
+  def self.minimize_bounded(initial, lower: nil, upper: nil, diff_step: nil, method: :bc, cg_method: :auto,
                             gradient_tolerance: 1e-6, function_tolerance: 0.0, step_tolerance: 0.0,
+                            scale: nil, preconditioner: nil, max_step: nil,
+                            check_gradient: nil, check_smoothness: false,
                             max_iterations: 0, progress: nil, &objective)
     initial, diff_step, *stopping_conditions = minimization_arguments(
       initial, diff_step, gradient_tolerance, function_tolerance, step_tolerance, max_iterations, progress, objective
@@ -31,20 +34,25 @@ module Alglib
     if method == :active_set
       raise ArgumentError, 'active set requires analytic gradients' unless diff_step.nil?
 
+      unless scale.nil? && preconditioner.nil? && check_gradient.nil? && check_smoothness == false
+        raise ArgumentError, 'active set does not support scaling, preconditioning or OptGuard'
+      end
       state = Raw.minasacreate(initial, *bounds)
+      Raw.minasasetalgorithm(state, cg_method_code(cg_method)) unless cg_method == :auto
+      Raw.minasasetstpmax(state, Arguments.nonnegative!(max_step, 'max_step')) unless max_step.nil?
       Raw.minasasetcond(state, *stopping_conditions)
       Raw.minasasetxrep(state, true) if progress
       Raw.minasaoptimize(state, objective, progress)
       return solver_result(*Raw.minasaresults(state))
     end
+    raise ArgumentError, 'cg_method requires :active_set' unless cg_method == :auto
     raise ArgumentError, 'method must be :bc or :active_set' unless method == :bc
 
     state = diff_step.nil? ? Raw.minbccreate(initial) : Raw.minbccreatef(initial, diff_step)
     Raw.minbcsetbc(state, *bounds)
-    Raw.minbcsetcond(state, *stopping_conditions)
-    Raw.minbcsetxrep(state, true) if progress
-    Raw.minbcoptimize(state, objective, progress)
-    solver_result(*Raw.minbcresults(state))
+    run_scalar_solver(:minbc, state, initial, stopping_conditions, objective, progress, diff_step,
+                      scale: scale, preconditioner: preconditioner, max_step: max_step,
+                      check_gradient: check_gradient, check_smoothness: check_smoothness)
   end
 
   def self.minimization_arguments(initial, diff_step, gradient_tolerance, function_tolerance, step_tolerance,

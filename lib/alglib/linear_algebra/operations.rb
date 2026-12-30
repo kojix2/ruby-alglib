@@ -1,6 +1,75 @@
 # frozen_string_literal: true
 
 module Alglib
+  # Inner products of the rows of a real or complex matrix.
+  def self.gram_matrix(matrix)
+    a = Arguments.matrix!(matrix, 'matrix', complex: true)
+    n = a.size
+    result = Array.new(n) { Array.new(n, 0.0) }
+    kernel = Arguments.complex_values?(a) ? :cmatrixherk : :rmatrixsyrk
+    Raw.public_send(kernel, n, a.first.size, 1, a, 0, 0, 0, 0, result, 0, 0, true)
+    n.times { |i| i.times { |j| result[i][j] = result[j][i].conj } }
+    result
+  end
+
+  # Only the specified triangle contributes to the real symmetric product.
+  def self.symmetric_multiply(matrix, rhs, upper: true)
+    Arguments.boolean!(upper, 'upper')
+    if matrix.is_a?(Raw::SparseMatrix)
+      matrix = Arguments.crs!(matrix, square: true)
+      if rhs.is_a?(Array) && rhs.first.is_a?(Array)
+        return Raw.sparsesmm(matrix, upper, Arguments.matrix!(rhs, 'rhs', rows: matrix.rows))
+      end
+      return Raw.sparsesmv(matrix, upper, Arguments.vector!(rhs, 'rhs', size: matrix.rows))
+    end
+
+    a = Arguments.square!(matrix, complex: false)
+    if rhs.is_a?(Array) && rhs.first.is_a?(Array)
+      b = Arguments.matrix!(rhs, 'rhs', rows: a.size)
+      return b.transpose.map { |column| symmetric_product(a, upper, column) }.transpose
+    end
+    symmetric_product(a, upper, Arguments.vector!(rhs, 'rhs', size: a.size))
+  end
+
+  def self.symmetric_product(a, upper, x)
+    Raw.rmatrixsymv(a.size, 1, a, 0, 0, upper, x, 0, 0, Array.new(a.size, 0.0), 0)
+  end
+  private_class_method :symmetric_product
+
+  def self.quadratic_form(matrix, vector, upper: true)
+    Arguments.boolean!(upper, 'upper')
+    if matrix.is_a?(Raw::SparseMatrix)
+      matrix = Arguments.crs!(matrix, square: true)
+      return Raw.sparsevsmv(matrix, upper, Arguments.vector!(vector, 'vector', size: matrix.rows))
+    end
+
+    a = Arguments.square!(matrix, complex: false)
+    Raw.rmatrixsyvmv(a.size, a, 0, 0, upper, Arguments.vector!(vector, 'vector', size: a.size), 0)
+  end
+
+  def self.symmetric_matrix(matrix, upper: true)
+    a = Arguments.square!(matrix, complex: false)
+    Raw.rmatrixenforcesymmetricity(a, Arguments.boolean!(upper, 'upper'))
+  end
+
+  def self.fix_cholesky(factor, indices, upper: false)
+    a = Arguments.square!(factor, complex: false)
+    mask = Array.new(a.size, false)
+    Arguments.indices!(indices, a.size).each { |i| mask[i] = true }
+    Raw.spdmatrixcholeskyupdatefix(a, Arguments.boolean!(upper, 'upper'), mask)
+  end
+
+  def self.bidiagonal_svd(diagonal, off_diagonal, upper: true, vectors: true)
+    d = Arguments.vector!(diagonal, 'diagonal')
+    e = Arguments.vector!(off_diagonal, 'off_diagonal', size: d.size - 1, empty: true)
+    Arguments.boolean!(upper, 'upper')
+    if Arguments.boolean!(vectors, 'vectors')
+      identity = Array.new(d.size) { |i| Array.new(d.size) { |j| i == j ? 1 : 0 } }
+    end
+    success, values, u, _, vt = Raw.rmatrixbdsvd(d, e, upper, true, identity, nil, identity)
+    [success ? SVD.new(u, values, vt) : nil, SVDReport.new(success)]
+  end
+
   def self.random_orthogonal(order, complex: false)
     Arguments.integer!(order, 'order', min: 1)
     Arguments.boolean!(complex, 'complex')
@@ -24,6 +93,7 @@ module Alglib
     Arguments.boolean!(unit, 'unit')
     op = Arguments.boolean!(transpose, 'transpose') ? 1 : 0
     if matrix.is_a?(Raw::SparseMatrix)
+      matrix = Arguments.crs!(matrix, square: true)
       rhs = Arguments.vector!(rhs, 'rhs', size: matrix.rows)
       return Raw.sparsetrsv(matrix, upper, unit, op, rhs)
     end

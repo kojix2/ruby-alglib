@@ -18,7 +18,7 @@ module Alglib
 
       rhs = Arguments.vector!(rhs, 'right-hand side', size: matrix.rows)
       # The default augmented solver may return a regularized solution for a singular system.
-      return solver_result(*Raw.sparsesolve(matrix, rhs, SPARSE_PIVOTED_LU))
+      return solver_result(*Raw.sparsesolve(Arguments.crs!(matrix), rhs, SPARSE_PIVOTED_LU))
     end
 
     matrix = Arguments.square!(matrix)

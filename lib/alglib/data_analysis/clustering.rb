@@ -13,10 +13,14 @@ module Alglib
     Raw.clusterizergetdistances(Arguments.matrix!(points, 'points'), metric)
   end
 
-  def self.k_means(points, clusters:, seed: nil, restarts: 1, max_iterations: 0)
+  def self.k_means(points, clusters:, seed: nil, restarts: 1, max_iterations: 0, initialization: :auto)
     Arguments.integer!(restarts, 'restarts', min: 1)
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
     state = clusterizer(points, clusters)
+    init = { auto: 0, random: 1, kmeans_plus_plus: 2, fast_greedy: 3 }.fetch(initialization) do
+      raise ArgumentError, 'unknown k-means initialization'
+    end
+    Raw.clusterizersetkmeansinit(state, init) unless initialization == :auto
     Raw.clusterizersetseed(state, Seeds.native(seed))
     Raw.clusterizersetkmeanslimits(state, restarts, max_iterations)
     report = Raw.clusterizerrunkmeans(state, clusters)

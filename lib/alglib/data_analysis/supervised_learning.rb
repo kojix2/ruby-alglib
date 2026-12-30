@@ -5,6 +5,33 @@ module Alglib
 
   PredictionErrors = Struct.new(:rms, :mean_absolute, :mean_relative, :classification, :cross_entropy)
 
+  module Samples
+    def self.build(features, targets, width, classes, sparse: false)
+      if sparse && features.is_a?(Raw::SparseMatrix)
+        raise ArgumentError, 'wrong feature count' unless features.columns == width
+
+        count = features.rows
+      else
+        rows = Arguments.matrix!(features, 'features', columns: width)
+        count = rows.size
+      end
+      if classes
+        raise ArgumentError, 'expected one label per row' unless targets.is_a?(Array) && targets.size == count
+
+        indices = classes.each_with_index.to_h
+        targets = targets.map { |label| indices.fetch(label) { raise ArgumentError, 'unknown class' } }
+      else
+        targets = Arguments.vector!(targets, 'targets', size: count)
+      end
+      return rows.zip(targets).map { |row, y| [*row, y] } if rows
+
+      entries = Alglib.sparse_entries(features)
+      targets.each_with_index { |y, i| entries << [i, width, y] unless y.zero? }
+      Alglib.sparse_from_entries(count, width + 1, entries)
+    end
+  end
+  private_constant :Samples
+
   class Predictor
     MODEL_TYPES = { Raw::LinearModel => :lr, Raw::LogitModel => :mnl, Raw::KNNModel => :knn,
                     Raw::DecisionForest => :df, Raw::MultilayerPerceptron => :mlp, Raw::MLPEnsemble => :mlpe }.freeze
@@ -31,17 +58,7 @@ module Alglib
     end
 
     def evaluation_samples(features, targets)
-      rows = Arguments.matrix!(features, 'features', columns: @features)
-      if classes
-        unless targets.is_a?(Array) && targets.size == rows.size
-          raise ArgumentError, 'expected one label per row'
-        end
-        indices = classes.each_with_index.to_h
-        targets = targets.map { |label| indices.fetch(label) { raise ArgumentError, 'unknown class' } }
-      else
-        targets = Arguments.vector!(targets, 'targets', size: rows.size)
-      end
-      rows.zip(targets).map { |row, y| [*row, y] }
+      Samples.build(features, targets, @features, classes)
     end
     private :evaluation_samples
 
@@ -76,7 +93,7 @@ module Alglib
       when :lr then Alglib.linear_model(data)
       when :mnl then Alglib.logistic_model(data, classes: labels)
       else
-        predictor = type == :mlp ? NeuralNetwork : Predictor
+        predictor = { mlp: NeuralNetwork, knn: NearestNeighbors, df: RandomForest, mlpe: NeuralEnsemble }.fetch(type)
         predictor.new(Raw.public_send("#{type}unserialize", data), features, classes: labels)
       end
     end
@@ -93,30 +110,27 @@ module Alglib
     end
   end
 
-  class NeuralNetwork < Predictor
-    # Derivatives of total loss with respect to all trainable parameters.
-    def loss_derivatives(features, targets, hessian: false, loss: :squared)
-      samples = evaluation_samples(features, targets)
-      Arguments.boolean!(hessian, 'hessian')
-      case loss
-      when :squared
-        hessian ? Raw.mlphessianbatch(@model, samples) : Raw.mlpgradbatch(@model, samples)
-      when :natural
-        hessian ? Raw.mlphessiannbatch(@model, samples) : Raw.mlpgradnbatch(@model, samples)
-      else raise ArgumentError, 'unknown loss'
-      end
+  class NearestNeighbors < Predictor
+    # Return a new predictor. Other users of the original index keep their settings.
+    def with_neighbors(count, epsilon: 0.0)
+      Arguments.integer!(count, 'neighbors', min: 1)
+      epsilon = Arguments.nonnegative!(epsilon, 'epsilon')
+      copy = Raw.knnunserialize(Raw.knnserialize(@model))
+      Raw.knnrewritekeps(copy, count, epsilon)
+      NearestNeighbors.new(copy, @features, classes: classes)
     end
 
-    # Refit each fold using the same network architecture. Preserve this model.
-    def cross_validate(features, targets, folds: 5, decay: 0.001, restarts: 1)
-      samples = evaluation_samples(features, targets)
-      Arguments.integer!(folds, 'folds', min: 2)
-      raise ArgumentError, 'folds exceeds sample count' if folds > samples.size
+    def errors(features, targets)
+      report = Raw.knnallerrors(@model, evaluation_samples(features, targets))
+      PredictionErrors.new(report.rmserror, report.avgerror, report.avgrelerror,
+                           classes && report.relclserror, classes && report.avgce)
+    end
+  end
 
-      decay = Arguments.nonnegative!(decay, 'decay')
-      Arguments.integer!(restarts, 'restarts', min: 1)
-      status, training, validation = Raw.mlpkfoldcvlm(@model, samples, folds, decay, restarts)
-      [status.positive? ? validation : nil, training]
+  class RandomForest < Predictor
+    # Compress this forest in place and return the compression ratio.
+    def compress!
+      Raw.dfbinarycompression(@model)
     end
   end
 
@@ -168,7 +182,7 @@ module Alglib
   end
 
   def self.fit_random_forest(features, targets, task: :regression, trees: 100, seed: nil,
-                             importance: nil, subsample: nil, variables: nil)
+                             importance: nil, subsample: nil, variables: nil, split: :best)
     samples, classes = training_samples(features, targets, task)
     Arguments.integer!(trees, 'trees', min: 1)
     builder = Raw.dfbuildercreate
@@ -184,45 +198,20 @@ module Alglib
       fraction = Arguments.in_range!(subsample, 0..1, 'subsample')
       Raw.dfbuildersetsubsampleratio(builder, Arguments.positive!(fraction, 'subsample'))
     end
-    unless variables.nil?
+    strength = { random: 0, midpoint: 1, best: 2 }.fetch(split) { raise ArgumentError, 'unknown forest split' }
+    Raw.dfbuildersetrdfsplitstrength(builder, strength)
+    case variables
+    when nil, :auto then Raw.dfbuildersetrndvarsauto(builder)
+    when Float, Rational
+      ratio = Arguments.in_range!(variables, 0..1, 'variables')
+      Raw.dfbuildersetrndvarsratio(builder, Arguments.positive!(ratio, 'variables'))
+    else
       Raw.dfbuildersetrndvars(builder, Arguments.integer!(variables, 'variables', min: 1))
     end
     Raw.dfbuildersetseed(builder, Seeds.native(seed))
     Raw.dfbuildersetdataset(builder, samples, classes ? classes.size : 1)
     model, report = Raw.dfbuilderbuildrandomforest(builder, trees)
-    [model && Predictor.new(model, samples.first.size - 1, classes: classes), report]
-  end
-
-  # Supports one regression output or a classification target, with up
-  # to two hidden layers. Use [] for a network with no hidden layers.
-  def self.fit_neural_network(features, targets, task: :regression, hidden: [4], restarts: 1,
-                              step_tolerance: 1e-8, max_iterations: 200, ensemble: nil, decay: nil)
-    samples, classes = training_samples(features, targets, task)
-    unless hidden.is_a?(Array) && hidden.size <= 2
-      raise ArgumentError, 'hidden must contain at most two layer sizes'
-    end
-
-    hidden.each { |size| Arguments.integer!(size, 'hidden layer size', min: 1) }
-    Arguments.integer!(restarts, 'restarts', min: 0)
-    step_tolerance = Arguments.nonnegative!(step_tolerance, 'step_tolerance')
-    Arguments.integer!(max_iterations, 'max_iterations', min: 0)
-    inputs = samples.first.size - 1
-    outputs = classes ? classes.size : 1
-    trainer = classes ? Raw.mlpcreatetrainercls(inputs, outputs) : Raw.mlpcreatetrainer(inputs, outputs)
-    create = classes ? "mlpcreatec#{hidden.size}" : "mlpcreate#{hidden.size}"
-    network = Raw.public_send(create, inputs, *hidden, outputs)
-    Raw.mlpsetdataset(trainer, samples)
-    Raw.mlpsetcond(trainer, step_tolerance, max_iterations)
-    Raw.mlpsetdecay(trainer, Arguments.nonnegative!(decay, 'decay')) unless decay.nil?
-    if ensemble.nil?
-      report = Raw.mlptrainnetwork(trainer, network, restarts)
-    else
-      Arguments.integer!(ensemble, 'ensemble', min: 1)
-      network = Raw.mlpecreatefromnetwork(network, ensemble)
-      report = Raw.mlptrainensemblees(trainer, network, restarts)
-    end
-    predictor = ensemble.nil? ? NeuralNetwork : Predictor
-    [report.success? ? predictor.new(network, inputs, classes: classes) : nil, report]
+    [model && RandomForest.new(model, samples.first.size - 1, classes: classes), report]
   end
 
   def self.fit_knn(features, targets, neighbors: 5, task: :regression, distance: :euclidean, epsilon: 0.0)
@@ -240,7 +229,7 @@ module Alglib
       Raw.knnbuildersetdatasetreg(builder, samples)
     end
     model, report = Raw.knnbuilderbuildknnmodel(builder, neighbors, epsilon)
-    [model && Predictor.new(model, samples.first.size - 1, classes: classes), report]
+    [model && NearestNeighbors.new(model, samples.first.size - 1, classes: classes), report]
   end
 
   def self.fisher_discriminant(features, labels, full: false)
@@ -250,6 +239,15 @@ module Alglib
   end
 
   DecisionSplit = Struct.new(:threshold, :classes, :left_probabilities, :right_probabilities, :entropy)
+
+  SplitErrors = Struct.new(:threshold, :rms, :cv_rms, :values, :labels)
+
+  def self.decision_split_errors(values, labels)
+    values = Arguments.vector!(values, 'values')
+    samples, classes = classification_samples(values.map { |v| [v] }, labels)
+    code, threshold, rms, cv, sorted, indices = Raw.dsoptimalsplit2fast(values, samples.map(&:last), classes.size)
+    SplitErrors.new(threshold, rms, cv, sorted, indices.map { |i| classes.fetch(i) }) if code.positive?
+  end
 
   def self.decision_split(values, labels)
     values = Arguments.vector!(values, 'values')

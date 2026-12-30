@@ -89,6 +89,20 @@ module Alglib
       matrix
     end
 
+    # Some sparse kernels accept only compressed rows. Preserve the caller's storage.
+    def crs!(matrix, square: false)
+      sparse!(matrix, square: square)
+      Raw.sparseiscrs(matrix) ? matrix : Raw.sparsecopytocrs(matrix)
+    end
+
+    def indices!(indices, size)
+      unless indices.is_a?(Array) && indices.all? { |i| i.is_a?(Integer) && i.between?(0, size - 1) }
+        raise ArgumentError, 'invalid index list'
+      end
+
+      indices.uniq
+    end
+
     def boolean!(value, name)
       raise ArgumentError, "#{name} must be true or false" unless value.equal?(true) || value.equal?(false)
 

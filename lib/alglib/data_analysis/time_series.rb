@@ -16,9 +16,13 @@ module Alglib
   end
 
   class SingularSpectrum
-    def initialize(values, window:, components:, realtime:, seed:)
+    def initialize(values, window:, components:, realtime:, seed:, memory_limit: nil, power_up: nil)
       values = Arguments.vector!(values, 'values')
       Arguments.integer!(window, 'window', min: 2)
+      if components.is_a?(Array)
+        basis = Arguments.matrix!(components, 'basis', rows: window)
+        components = basis.first.size
+      end
       Arguments.integer!(components, 'components', min: 1)
       Arguments.boolean!(realtime, 'realtime')
       raise ArgumentError, 'expected components < window <= sample size' unless components < window && window <= values.size
@@ -26,7 +30,21 @@ module Alglib
       @model = Raw.ssacreate
       Raw.ssasetwindow(@model, window)
       Raw.ssasetseed(@model, Seeds.native(seed)) unless seed.nil?
-      realtime ? Raw.ssasetalgotopkrealtime(@model, components) : Raw.ssasetalgotopkdirect(@model, components)
+      if basis
+        raise ArgumentError, 'a supplied basis is fixed' if realtime
+
+        Raw.ssasetalgoprecomputed(@model, basis, window, components)
+      elsif realtime
+        Raw.ssasetalgotopkrealtime(@model, components)
+      else
+        Raw.ssasetalgotopkdirect(@model, components)
+      end
+      unless memory_limit.nil?
+        Raw.ssasetmemorylimit(@model, Arguments.integer!(memory_limit, 'memory_limit', min: 1))
+      end
+      unless power_up.nil?
+        Raw.ssasetpoweruplength(@model, Arguments.integer!(power_up, 'power_up', min: 1))
+      end
       Raw.ssaaddsequence(@model, values)
       @length = values.size
     end
@@ -61,17 +79,19 @@ module Alglib
       self
     end
 
+    def last_window = Raw.ssaanalyzelastwindow(@model).take(2)
     def basis = Raw.ssagetbasis(@model).take(2)
     def recurrence = Raw.ssagetlrr(@model).first
   end
 
-  def self.ssa(values, window:, components:, realtime: false, seed: nil)
-    SingularSpectrum.new(values, window: window, components: components, realtime: realtime, seed: seed)
+  def self.ssa(values, window:, components:, realtime: false, seed: nil, memory_limit: nil, power_up: nil)
+    SingularSpectrum.new(values, window: window, components: components, realtime: realtime, seed: seed,
+                         memory_limit: memory_limit, power_up: power_up)
   end
 
   # Estimate a column-stochastic transition matrix from one or more tracks.
   def self.fit_markov_chain(tracks, entry: nil, exit: nil, prior: nil, regularization: nil, weights: nil,
-                            fixed: {}, bounds: {})
+                            fixed: {}, bounds: {}, constraints: nil)
     raise ArgumentError, 'expected a track or list of tracks' unless tracks.is_a?(Array) && tracks.first.is_a?(Array)
 
     tracks = [tracks] unless tracks.first.first.is_a?(Array)
@@ -99,6 +119,7 @@ module Alglib
     bounds.each do |(i, j), limits|
       Raw.mcpdaddbc(state, i, j, *Arguments.vector!(limits, 'bounds', size: 2))
     end
+    apply_linear_constraints(:mcpd, state, constraints, size * size)
     Raw.mcpdsolve(state)
     solver_result(*Raw.mcpdresults(state))
   end
