@@ -17,7 +17,8 @@ end
 upstream = Alglib::UPSTREAM_VERSION
 manifest = File.join(__dir__, "../data/alglib-#{upstream}-files.txt")
 vendor_files = File.readlines(manifest, chomp: true).map { |path| "vendor/alglib/#{upstream}/#{path}" }
-missing = (vendor_files + %w[LICENSE]) - package.contents
+examples = Dir['examples/**/*.rb', 'examples/README.md', base: File.expand_path('..', __dir__)]
+missing = (vendor_files + examples + %w[LICENSE]) - package.contents
 abort "Missing gem files:\n#{missing.join("\n")}" unless missing.empty?
 
 Dir.mktmpdir('alglib gem check-') do |directory|

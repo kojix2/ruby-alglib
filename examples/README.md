@@ -3,6 +3,10 @@
 Each script runs independently and checks a numerical result. Run one with an installed `alglib4` gem or use the extension from a [source build](../docs/development.md#installation).
 
 ```sh
+# From the installed gem
+ruby "$(gem contents alglib4 --show-install-dir)/examples/linear_algebra/repeated_solves.rb"
+
+# From a checkout
 ruby examples/linear_algebra/repeated_solves.rb
 bundle exec ruby -Ilib examples/linear_algebra/repeated_solves.rb
 ```

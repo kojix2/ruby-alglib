@@ -19,7 +19,8 @@ Gem::Specification.new do |spec|
   # The alglib4 gem bundles ALGLIB Free Edition and is distributed under GPL 2+.
   spec.license       = 'GPL-2.0-or-later'
 
-  spec.files         = Dir['ext/alglib/bindings/**/*.{cpp,hpp,inc}', 'lib/**/*.rb', 'docs/**/*.md'] +
+  spec.files         = Dir['ext/alglib/bindings/**/*.{cpp,hpp,inc}', 'lib/**/*.rb', 'docs/**/*.md',
+                           'examples/**/*.rb', 'examples/README.md'] +
                        %w[ext/alglib/extconf.rb ext/alglib/upstream_fixes.rb LICENSE README.md] +
                        vendor_files.map { |file| "vendor/alglib/#{upstream}/#{file}" }
   spec.require_paths = ['lib']
