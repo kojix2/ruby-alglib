@@ -2,25 +2,28 @@
 
 module Alglib
   # Return a smoothed copy using a trailing window and a simple mean or local linear fit.
-  def self.moving_average(values, window:, method: :simple)
+  def self.moving_average(values, window:, method: :simple, output: :array)
     data = Arguments.vector!(values, 'values')
     Arguments.integer!(window, 'window', min: 1)
-    case method
-    when :simple then Raw.filtersma(data, window)
-    when :linear then Raw.filterlrma(data, window)
-    else raise ArgumentError, 'unknown moving average'
-    end
+    result = case method
+             when :simple then Raw.filtersma(data, window)
+             when :linear then Raw.filterlrma(data, window)
+             else raise ArgumentError, 'unknown moving average'
+             end
+    ArrayInput.output(result, output)
   end
 
   # Return an exponentially smoothed copy with the given weight on new observations.
-  def self.exponential_moving_average(values, alpha:)
-    Raw.filterema(Arguments.vector!(values, 'values'), Arguments.in_range!(alpha, 0..1, 'alpha'))
+  def self.exponential_moving_average(values, alpha:, output: :array)
+    result = Raw.filterema(Arguments.vector!(values, 'values'), Arguments.in_range!(alpha, 0..1, 'alpha'))
+    ArrayInput.output(result, output)
   end
 
   class SingularSpectrum
     def initialize(values, window:, components:, realtime:, seed:, memory_limit: nil, power_up: nil)
       values = Arguments.vector!(values, 'values')
       Arguments.integer!(window, 'window', min: 2)
+      components = ArrayInput.array(components)
       if components.is_a?(Array)
         basis = Arguments.matrix!(components, 'basis', rows: window)
         components = basis.first.size
@@ -74,6 +77,7 @@ module Alglib
     # Add one observation or a sequence, update the model and return it.
     def append(values, update: 1.0)
       update = Arguments.nonnegative!(update, 'update')
+      values = ArrayInput.array(values)
       if values.is_a?(Array)
         Raw.ssaappendsequenceandupdate(@model, Arguments.vector!(values, 'values'), update)
         @length += values.size
@@ -103,6 +107,7 @@ module Alglib
   # Estimate a column-stochastic transition matrix from one or more tracks.
   def self.fit_markov_chain(tracks, entry: nil, exit: nil, prior: nil, regularization: nil, weights: nil,
                             fixed: {}, bounds: {}, constraints: nil)
+    tracks = ArrayInput.array(tracks)
     raise ArgumentError, 'expected a track or list of tracks' unless tracks.is_a?(Array) && tracks.first.is_a?(Array)
 
     tracks = [tracks] unless tracks.first.first.is_a?(Array)

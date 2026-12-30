@@ -206,6 +206,7 @@ module Alglib
 
   def self.scattered_samples(points, values)
     points = Arguments.matrix!(points, 'points')
+    values = ArrayInput.array(values)
     scalar = !(values.is_a?(Array) && values.first.is_a?(Array))
     values = if scalar
                Arguments.vector!(values, 'values', size: points.size).map { |v| [v] }

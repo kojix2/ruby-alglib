@@ -49,7 +49,16 @@ The extension uses [Rice](https://github.com/ruby-rice/rice).
 
 ## Testing
 
-Run `bundle exec rake examples test api:check` after compiling. The `examples` task runs each script under `examples/` in a separate Ruby process with the local `lib/` on the load path. Add a standalone script under its subject directory and link it from `examples/README.md`. Include a check that raises on an unexpected result. Use tolerances for floating-point comparisons.
+Run `bundle exec rake examples test api:check` after compiling. The `examples` task runs each dependency-free example under `examples/` in a separate Ruby process with the local `lib/` on the load path. Add a standalone script under its subject directory and link it from `examples/README.md`. Include a check that raises on an unexpected result. Use tolerances for floating-point comparisons.
+
+The optional [Numo and MemoryView](numo.md) tests run separately on Linux. From a compiled checkout, run these outside the default bundle so that Ruby can load the optional gems. The second suite repeats the first checks with the bridge loaded.
+
+```sh
+gem install test-unit numo-narray-alt ndav-numo-narray
+ruby -Ilib test/optional/numo.rb
+ruby -Ilib test/optional/memory_view.rb
+for script in examples/numo/*.rb; do ruby -Ilib "$script"; done
+```
 
 The tests are grouped by API family. Install R with `Rscript` on the path and install the R packages `jsonlite` and `e1071` to run the suite.
 

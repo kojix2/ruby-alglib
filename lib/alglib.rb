@@ -2,6 +2,7 @@
 
 require_relative 'alglib/version'
 require 'alglib/native'
+require_relative 'alglib/array_input'
 require_relative 'alglib/arguments'
 require_relative 'alglib/solver_result'
 require_relative 'alglib/raw_aliases'

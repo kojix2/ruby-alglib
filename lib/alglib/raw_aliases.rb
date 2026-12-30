@@ -174,28 +174,40 @@ module Alglib
   def self.spearman_corr2(...) = Raw.spearmancorr2(...)
 
   # Return the sample covariance matrix of the columns.
-  # @overload cov_matrix(values, rows = nil, columns = nil)
-  def self.cov_matrix(...) = Raw.covm(...)
+  # @overload cov_matrix(values, rows = nil, columns = nil, output: :array)
+  def self.cov_matrix(*args, output: :array, **kwargs)
+    ArrayInput.output(Raw.covm(*args, **kwargs), output)
+  end
 
   # Return Pearson correlations between columns.
-  # @overload pearson_corr_matrix(values, rows = nil, columns = nil)
-  def self.pearson_corr_matrix(...) = Raw.pearsoncorrm(...)
+  # @overload pearson_corr_matrix(values, rows = nil, columns = nil, output: :array)
+  def self.pearson_corr_matrix(*args, output: :array, **kwargs)
+    ArrayInput.output(Raw.pearsoncorrm(*args, **kwargs), output)
+  end
 
   # Return Spearman rank correlations between columns.
-  # @overload spearman_corr_matrix(values, rows = nil, columns = nil)
-  def self.spearman_corr_matrix(...) = Raw.spearmancorrm(...)
+  # @overload spearman_corr_matrix(values, rows = nil, columns = nil, output: :array)
+  def self.spearman_corr_matrix(*args, output: :array, **kwargs)
+    ArrayInput.output(Raw.spearmancorrm(*args, **kwargs), output)
+  end
 
   # Return covariances between each column of x and each column of y.
-  # @overload cov_matrix2(x, y, rows = nil, x_columns = nil, y_columns = nil)
-  def self.cov_matrix2(...) = Raw.covm2(...)
+  # @overload cov_matrix2(x, y, rows = nil, x_columns = nil, y_columns = nil, output: :array)
+  def self.cov_matrix2(*args, output: :array, **kwargs)
+    ArrayInput.output(Raw.covm2(*args, **kwargs), output)
+  end
 
   # Return Pearson correlations between columns of two matrices.
-  # @overload pearson_corr_matrix2(x, y, rows = nil, x_columns = nil, y_columns = nil)
-  def self.pearson_corr_matrix2(...) = Raw.pearsoncorrm2(...)
+  # @overload pearson_corr_matrix2(x, y, rows = nil, x_columns = nil, y_columns = nil, output: :array)
+  def self.pearson_corr_matrix2(*args, output: :array, **kwargs)
+    ArrayInput.output(Raw.pearsoncorrm2(*args, **kwargs), output)
+  end
 
   # Return rank correlations between columns of two matrices.
-  # @overload spearman_corr_matrix2(x, y, rows = nil, x_columns = nil, y_columns = nil)
-  def self.spearman_corr_matrix2(...) = Raw.spearmancorrm2(...)
+  # @overload spearman_corr_matrix2(x, y, rows = nil, x_columns = nil, y_columns = nil, output: :array)
+  def self.spearman_corr_matrix2(*args, output: :array, **kwargs)
+    ArrayInput.output(Raw.spearmancorrm2(*args, **kwargs), output)
+  end
 
   # Return two-sided and one-sided p-values for a Pearson correlation from n observations.
   # @overload pearson_correlation_significance(r, n)

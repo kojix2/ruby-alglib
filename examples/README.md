@@ -11,7 +11,7 @@ ruby examples/linear_algebra/repeated_solves.rb
 bundle exec ruby -Ilib examples/linear_algebra/repeated_solves.rb
 ```
 
-Run the whole collection from a compiled checkout with `bundle exec rake examples`. See the [Ruby API guide](../docs/ruby-api.md) for argument conventions and additional methods.
+Run the examples that need only alglib4 from a compiled checkout with `bundle exec rake examples`. See the [Ruby API guide](../docs/ruby-api.md) for argument conventions and additional methods.
 
 | Subject | Examples |
 | --- | --- |
@@ -29,3 +29,16 @@ Run the whole collection from a compiled checkout with `bundle exec rake example
 | Random | [Estimate uncertainty by resampling](random/resampling.rb) · [Continue sampling after burn-in](random/markov_chain.rb) |
 | Statistics | [Summarize observations and rank association](statistics/sample_summary.rb) · [Compare two independent samples](statistics/welch.rb) |
 | Special functions | [Compute a normal cutoff and tail probability](special_functions/normal_tail.rb) · [Convert a Chebyshev series to powers](special_functions/polynomial_basis.rb) |
+
+## Optional Numo examples
+
+With `numo-narray-alt`, [solve multiple systems](numo/solve.rb) or [transform a signal](numo/spectrum.rb). Install `ndav-numo-narray` as well to [analyze a transposed MemoryView](numo/memory_view.rb).
+
+```sh
+gem install numo-narray-alt ndav-numo-narray
+ruby -Ilib examples/numo/solve.rb
+ruby -Ilib examples/numo/spectrum.rb
+ruby -Ilib examples/numo/memory_view.rb
+```
+
+See [Numo and MemoryView](../docs/numo.md) for supported inputs, output types and copying behavior.

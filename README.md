@@ -41,6 +41,8 @@ model.predict([3.8]) # => :b
 
 The [Ruby API](docs/ruby-api.md) covers dense and sparse linear algebra, optimization,
 interpolation, fitting, transforms, integration, simulation, statistics and machine learning.
+[Numo and MemoryView](docs/numo.md) are optional. Pass Numo vectors and matrices directly and use `output: :numo` on supported methods to obtain Numo results.
+
 Use `Alglib::Raw` for individual native operations, manual iteration, explicit array prefixes and reusable buffers.
 
 ## Documentation

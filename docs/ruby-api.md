@@ -13,6 +13,8 @@ New to the gem? [Getting started](getting-started.md) shows how to choose a meth
 
 Load the library with `require 'alglib'`. Call the methods below on `Alglib` unless the example shows a model or generator as the receiver. Pass vectors as arrays and dense matrices as rectangular arrays of rows. Methods that take a complete vector or matrix validate its dimensions.
 
+For [Numo and MemoryView](numo.md) inputs, ordinary array results remain the default. Selected solvers, decompositions and transforms also support `output: :numo`.
+
 Real-valued inputs accept `Integer`, `Float`, `Rational`, and `BigDecimal`. Load the `bigdecimal` gem to construct `BigDecimal` values. A custom real `Numeric` value can provide `to_f`. Dense linear solves, FFTs, convolution, and correlation also accept `Complex` with supported real components. Integer parameters such as dimensions, iteration counts, and seeds require `Integer`.
 
 ALGLIB computes in native double precision. Real floating-point results are `Float`, and complex results have `Float` components. Nonfinite values generally raise `ArgumentError`. Methods with open bounds can take explicit infinities. `normal_quantile` and `student_t_quantile` return infinities at probabilities `0` and `1` and raise `FloatDomainError` if a positive tail probability rounds to zero.

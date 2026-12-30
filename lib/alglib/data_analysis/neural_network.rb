@@ -131,6 +131,7 @@ module Alglib
 
       inputs = features.columns
       if task == :classification
+        targets = ArrayInput.array(targets)
         unless targets.is_a?(Array) && targets.none?(&:nil?) && targets.uniq.size >= 2
           raise ArgumentError, 'classification requires at least two classes'
         end

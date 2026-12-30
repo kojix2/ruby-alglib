@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "support/array_input.hpp"
 #include "fast_transforms/transform_support.hpp"
 #include "fasttransforms.h"
 
@@ -40,10 +41,14 @@ ae_int_t inverse_real_length(const Array &spectrum, Length length)
     return size;
 }
 
-Array fft_real(Array values, Length length)
+Array fft_real(Object values, Length length)
 {
-    const ae_int_t size = input_length(values, length);
-    const auto input = read_vector<RealVector>(values, size);
+    const auto input = input_vector(values, length);
+    const auto size = input.length();
+    if (size <= 0)
+    {
+        throw std::invalid_argument("transform length must be between 1 and the input array size");
+    }
     ComplexVector result;
     alglib::fftr1d(input, result);
     check_transform_result(result, size);

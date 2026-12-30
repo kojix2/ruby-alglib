@@ -19,6 +19,7 @@ module Alglib
     Arguments.integer!(walkers, 'walkers', min: 1)
     Arguments.integer!(burn_in, 'burn_in', min: 0)
     Arguments.integer!(thinning, 'thinning', min: 1)
+    initial = ArrayInput.array(initial)
     if initial.is_a?(Array) && initial.first.is_a?(Array)
       population = Arguments.matrix!(initial, 'initial population')
       size = population.first.size

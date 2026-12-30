@@ -15,6 +15,7 @@ module Alglib
   # Only the specified triangle contributes to the real symmetric product.
   def self.symmetric_multiply(matrix, rhs, upper: true)
     Arguments.boolean!(upper, 'upper')
+    rhs = ArrayInput.array(rhs)
     if matrix.is_a?(Raw::SparseMatrix)
       matrix = Arguments.crs!(matrix, square: true)
       if rhs.is_a?(Array) && rhs.first.is_a?(Array)
@@ -107,6 +108,7 @@ module Alglib
       return Raw.sparsetrsv(matrix, upper, unit, op, rhs)
     end
     matrix = Arguments.square!(matrix)
+    rhs = ArrayInput.array(rhs)
     multiple = rhs.is_a?(Array) && rhs.first.is_a?(Array)
     rhs = if multiple
             Arguments.matrix!(rhs, 'rhs', rows: matrix.size, complex: true)

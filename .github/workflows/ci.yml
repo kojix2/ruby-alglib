@@ -37,3 +37,10 @@ jobs:
       - run: bundle exec rake examples
       - run: bundle exec rake test
       - run: bundle exec rake api:check
+      - name: Test optional Numo and MemoryView support
+        if: matrix.os == 'ubuntu-latest' && matrix.ruby == '4.1'
+        run: |
+          gem install --no-document test-unit numo-narray-alt ndav-numo-narray
+          ruby -Ilib test/optional/numo.rb
+          ruby -Ilib test/optional/memory_view.rb
+          for script in examples/numo/*.rb; do ruby -Ilib "$script"; done

@@ -331,7 +331,11 @@ module Alglib
 
   # Dense matrix times a vector or another matrix. Sparse left operands
   # use the corresponding sparse kernels.
-  def self.multiply(matrix, rhs, transpose: false)
+  def self.multiply(matrix, rhs, transpose: false, output: :array)
+    ArrayInput.output(matrix_product(matrix, ArrayInput.array(rhs), transpose), output)
+  end
+
+  def self.matrix_product(matrix, rhs, transpose)
     Arguments.boolean!(transpose, 'transpose')
     sparse = matrix.is_a?(Raw::SparseMatrix)
     matrix = sparse ? Arguments.crs!(matrix) : Arguments.matrix!(matrix, 'matrix', complex: true)
@@ -355,4 +359,5 @@ module Alglib
       Raw.public_send(kernel, m, k, matrix, 0, 0, op, rhs, 0, Array.new(m, 0.0), 0)
     end
   end
+  private_class_method :matrix_product
 end

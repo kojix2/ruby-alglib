@@ -1,4 +1,5 @@
 #include "bindings.hpp"
+#include "support/array_input.hpp"
 #include "support/numerical_results.hpp"
 #include "dataanalysis.h"
 #include <cmath>
@@ -44,9 +45,9 @@ Hash basis_result(const real_1d_array &variances, const real_2d_array &basis)
     return result;
 }
 
-Hash build_basis(Array observations, Length rows, Length columns)
+Hash build_basis(Object observations, Length rows, Length columns)
 {
-    const auto data = real_matrix(observations);
+    const auto data = input_matrix(observations);
     const auto [n, m] = dense_dimensions(data, rows, columns);
     real_1d_array variances;
     real_2d_array basis;
@@ -94,10 +95,10 @@ Hash truncated_basis(const Matrix &data, ae_int_t rows, ae_int_t columns, ae_int
     return basis_result(variances, basis);
 }
 
-Hash dense_truncated(Array observations, ae_int_t components, double eps, ae_int_t max_iterations,
+Hash dense_truncated(Object observations, ae_int_t components, double eps, ae_int_t max_iterations,
                      Length rows, Length columns)
 {
-    const auto data = real_matrix(observations);
+    const auto data = input_matrix(observations);
     const auto [n, m] = dense_dimensions(data, rows, columns);
     return truncated_basis(data, n, m, components, eps, max_iterations);
 }

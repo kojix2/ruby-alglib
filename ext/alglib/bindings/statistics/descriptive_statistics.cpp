@@ -1,5 +1,5 @@
 #include "bindings.hpp"
-#include "support/arrays.hpp"
+#include "support/array_input.hpp"
 #include "statistics.h"
 #include <algorithm>
 #include <optional>
@@ -15,50 +15,44 @@ using alglib::real_1d_array;
 using alglib::real_2d_array;
 using Length = std::optional<ae_int_t>;
 
-ae_int_t length(const Array &input, Length n)
-{
-    return n.value_or(input.size());
-}
-
 using SampleScalar = double (*)(const real_1d_array &, ae_int_t, alglib::xparams);
 using SampleOutput = void (*)(const real_1d_array &, ae_int_t, double &, alglib::xparams);
 using PairScalar = double (*)(const real_1d_array &, const real_1d_array &, ae_int_t, alglib::xparams);
 
 template <SampleScalar function>
-double sample_scalar(Array values, Length n)
+double sample_scalar(Object values, Length n)
 {
-    const ae_int_t size = length(values, n);
-    const auto input = real_vector(values, size);
+    const auto input = input_vector(values, n);
+    const ae_int_t size = input.length();
     return function(input, size, alglib::xdefault);
 }
 
 template <SampleOutput function>
-double sample_output(Array values, Length n)
+double sample_output(Object values, Length n)
 {
-    const ae_int_t size = length(values, n);
-    const auto input = real_vector(values, size);
+    const auto input = input_vector(values, n);
+    const ae_int_t size = input.length();
     double result = 0;
     function(input, size, result, alglib::xdefault);
     return result;
 }
 
 template <PairScalar function>
-double paired_statistic(Array x, Array y, Length n)
+double paired_statistic(Object x, Object y, Length n)
 {
-    if (!n && x.size() != y.size())
+    const auto a = input_vector(x, n);
+    const auto b = input_vector(y, n);
+    if (a.length() != b.length())
     {
         throw std::invalid_argument("x and y must be the same size when n is omitted");
     }
-    const ae_int_t size = length(x, n);
-    const auto a = real_vector(x, size);
-    const auto b = real_vector(y, size);
-    return function(a, b, size, alglib::xdefault);
+    return function(a, b, a.length(), alglib::xdefault);
 }
 
-Hash moments(Array values, Length n)
+Hash moments(Object values, Length n)
 {
-    const ae_int_t size = length(values, n);
-    const auto input = real_vector(values, size);
+    const auto input = input_vector(values, n);
+    const ae_int_t size = input.length();
     double mean, variance, skewness, kurtosis;
     alglib::samplemoments(input, size, mean, variance, skewness, kurtosis, alglib::xdefault);
     Hash result;
@@ -69,10 +63,10 @@ Hash moments(Array values, Length n)
     return result;
 }
 
-double percentile(Array values, double p, Length n)
+double percentile(Object values, double p, Length n)
 {
-    const ae_int_t size = length(values, n);
-    const auto input = real_vector(values, size);
+    const auto input = input_vector(values, n);
+    const ae_int_t size = input.length();
     double result = 0;
     alglib::samplepercentile(input, size, p, result);
     return result;
@@ -94,19 +88,19 @@ ae_int_t dimension(Length size, ae_int_t full)
 }
 
 template <MatrixStat function>
-Array matrix_statistic(Array values, Length n, Length m)
+Array matrix_statistic(Object values, Length n, Length m)
 {
-    const auto matrix = real_matrix(values);
+    const auto matrix = input_matrix(values);
     real_2d_array result;
     function(matrix, dimension(n, matrix.rows()), dimension(m, matrix.cols()), result, alglib::xdefault);
     return to_ruby(result);
 }
 
 template <CrossStat function>
-Array cross_statistic(Array x, Array y, Length n, Length m1, Length m2)
+Array cross_statistic(Object x, Object y, Length n, Length m1, Length m2)
 {
-    const auto a = real_matrix(x);
-    const auto b = real_matrix(y);
+    const auto a = input_matrix(x);
+    const auto b = input_matrix(y);
     if (!n && a.rows() != b.rows())
     {
         throw std::invalid_argument("x and y must have the same number of rows when n is omitted");

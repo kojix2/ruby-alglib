@@ -79,7 +79,7 @@ module Alglib
   end
 
   def self.grid_values(values, shape, allow_missing: false)
-    nodes = [values]
+    nodes = [ArrayInput.array(values)]
     shape.each do |length|
       nodes = nodes.flat_map do |row|
         raise ArgumentError, 'grid dimensions must match the axes' unless row.is_a?(Array) && row.size == length
@@ -115,6 +115,7 @@ module Alglib
   # Resize a real volume by trilinear interpolation. Index output by depth, row and column.
   def self.resample_volume(values, depth:, height:, width:)
     [depth, height, width].each { |n| Arguments.integer!(n, 'dimension', min: 2) }
+    values = ArrayInput.array(values)
     raise ArgumentError, 'expected a volume' unless values.is_a?(Array) && !values.empty?
 
     plane = Arguments.matrix!(values.first, 'plane')

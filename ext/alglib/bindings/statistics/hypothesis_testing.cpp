@@ -1,5 +1,5 @@
 #include "bindings.hpp"
-#include "support/arrays.hpp"
+#include "support/array_input.hpp"
 #include "statistics.h"
 #include <cmath>
 #include <optional>
@@ -12,11 +12,6 @@ namespace
 {
 using alglib::ae_int_t;
 using Length = std::optional<ae_int_t>;
-
-ae_int_t length(const Array &input, Length n)
-{
-    return n.value_or(input.size());
-}
 
 // Helper function to generic statistical tests
 template <typename Func, typename... Args>
@@ -46,27 +41,25 @@ Hash spearman_significance(double r, alglib::ae_int_t n)
 }
 
 template <auto function>
-Hash one_sample_test(Array values, double null_value, Length n)
+Hash one_sample_test(Object values, double null_value, Length n)
 {
-    const ae_int_t size = length(values, n);
-    const auto input = real_vector(values, size);
+    const auto input = input_vector(values, n);
+    const ae_int_t size = input.length();
     return perform_test(function, input, size, null_value);
 }
 
 template <auto function>
-Hash two_sample_test(Array x, Array y, Length n, Length m)
+Hash two_sample_test(Object x, Object y, Length n, Length m)
 {
-    const ae_int_t left = length(x, n);
-    const ae_int_t right = length(y, m);
-    const auto a = real_vector(x, left);
-    const auto b = real_vector(y, right);
-    return perform_test(function, a, left, b, right);
+    const auto a = input_vector(x, n);
+    const auto b = input_vector(y, m);
+    return perform_test(function, a, a.length(), b, b.length());
 }
 
-double jarque_bera(Array values, Length n)
+double jarque_bera(Object values, Length n)
 {
-    const ae_int_t size = length(values, n);
-    const auto input = real_vector(values, size);
+    const auto input = input_vector(values, n);
+    const ae_int_t size = input.length();
     double p = 0;
     alglib::jarqueberatest(input, size, p);
     if (!std::isfinite(p))

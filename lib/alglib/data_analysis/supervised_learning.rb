@@ -16,6 +16,7 @@ module Alglib
         count = rows.size
       end
       if classes
+        targets = ArrayInput.array(targets)
         raise ArgumentError, 'expected one label per row' unless targets.is_a?(Array) && targets.size == count
 
         indices = classes.each_with_index.to_h
@@ -297,6 +298,7 @@ module Alglib
 
   def self.classification_samples(features, labels)
     features = Arguments.matrix!(features, 'features')
+    labels = ArrayInput.array(labels)
     unless labels.is_a?(Array) && labels.size == features.size && labels.none?(&:nil?)
       raise ArgumentError, 'labels must provide one class per feature row'
     end

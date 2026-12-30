@@ -38,6 +38,7 @@ module Alglib
     private_class_method :complex_double
 
     def vector!(values, name, size: nil, complex: false, empty: false, infinite: false)
+      values = ArrayInput.array(values)
       unless values.is_a?(Array) && (empty || !values.empty?) && (size.nil? || values.size == size)
         requirement = size.nil? ? 'an array' : "an array of length #{size}"
         raise ArgumentError, "#{name} must be #{requirement}"
@@ -47,6 +48,7 @@ module Alglib
     end
 
     def matrix!(values, name, rows: nil, columns: nil, complex: false)
+      values = ArrayInput.array(values)
       unless values.is_a?(Array) && !values.empty? && (rows.nil? || values.size == rows) &&
              values.first.is_a?(Array)
         raise ArgumentError, "#{name} must be a nonempty rectangular array#{rows && " with #{rows} rows"}"
@@ -56,6 +58,12 @@ module Alglib
       raise ArgumentError, "#{name} must have at least one column" if width.zero?
 
       values.map { |row| vector!(row, "#{name} rows", size: width, complex: complex) }
+    end
+
+    # Leave dense exporters intact for kernels that validate a private native copy.
+    def matrix_input(values, name)
+      values = ArrayInput.prepare(values)
+      values.is_a?(Array) ? matrix!(values, name) : values
     end
 
     def square!(values, complex: true, hermitian: false)
@@ -75,6 +83,7 @@ module Alglib
     end
 
     def rhs!(rhs, size)
+      rhs = ArrayInput.array(rhs)
       if rhs.is_a?(Array) && rhs.first.is_a?(Array)
         matrix!(rhs, 'right-hand side', rows: size, complex: true)
       else
@@ -96,6 +105,7 @@ module Alglib
     end
 
     def indices!(indices, size)
+      indices = ArrayInput.array(indices)
       unless indices.is_a?(Array) && indices.all? { |i| i.is_a?(Integer) && i.between?(0, size - 1) }
         raise ArgumentError, 'invalid index list'
       end

@@ -11,9 +11,9 @@ Rake::TestTask.new(:test) do |t|
   t.test_files = FileList['test/**/*_test.rb']
 end
 
-desc 'Run all standalone Ruby examples against the local extension'
+desc 'Run standalone examples that need only alglib4'
 task :examples do
-  scripts = FileList['examples/**/*.rb'].sort
+  scripts = FileList['examples/**/*.rb'].exclude('examples/numo/**/*.rb').sort
   abort 'No example scripts found' if scripts.empty?
 
   scripts.each { |script| ruby '-Ilib', script }

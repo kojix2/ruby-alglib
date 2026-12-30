@@ -17,6 +17,7 @@ module Alglib
 
     def vector(values, size, default, name)
       return Array.new(size, default) if values.nil?
+      values = ArrayInput.array(values)
       raise ArgumentError, "#{name} must be an array of length #{size}" unless values.is_a?(Array)
 
       bounds = values.map { |value| value.nil? ? default : value }

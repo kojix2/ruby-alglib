@@ -3,6 +3,7 @@
 
 namespace ruby_alglib
 {
+void bind_array_input(Rice::Module alglib_module);
 void bind_xdebug(Rice::Module raw);
 
 void bind_sparse_matrix(Rice::Module raw);
@@ -123,6 +124,7 @@ extern "C" void Init_native()
 
     const Rice::Module ruby_module = Rice::define_module("Alglib");
     const Rice::Module raw = Rice::define_module_under(ruby_module, "Raw");
+    bind_array_input(ruby_module);
     bind_xdebug(raw);
 
     bind_sparse_matrix(raw);
