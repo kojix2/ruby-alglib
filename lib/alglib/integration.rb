@@ -2,6 +2,10 @@
 
 module Alglib
   # Return [integral, report] for a function on a finite interval.
+  #
+  # @example Integrate over half a period
+  #   area, report = Alglib.integrate(0, Math::PI) { |x| Math.sin(x) }
+  #   area.round(6) # => 2.0
   def self.integrate(left, right, max_width: nil, singularities: nil, distances: false, &integrand)
     raise ArgumentError, 'an integrand block is required' unless integrand
 
@@ -26,6 +30,7 @@ module Alglib
   end
 
   QuadratureRule = Struct.new(:nodes, :weights, :gauss_weights, :status) do
+    # Evaluate the block at each node and return the weighted sum.
     def integrate
       raise ArgumentError, 'an integrand block is required' unless block_given?
 
@@ -56,6 +61,7 @@ module Alglib
     quadrature_rule(*result)
   end
 
+  # Build a quadrature rule from three-term recurrence coefficients and the total mass of the measure.
   def self.quadrature_from_recurrence(order, alpha:, beta:, mass:, method: :gauss, endpoints: [])
     Arguments.integer!(order, 'order', min: 1)
     alpha = Arguments.vector!(alpha, 'alpha')

@@ -8,11 +8,13 @@ module Alglib
                 cosine: 12, absolute_cosine: 13, spearman: 20, absolute_spearman: 21 }.freeze
   private_constant :DISTANCES
 
+  # Compute the symmetric matrix of pairwise distances between input rows.
   def self.distance_matrix(points, distance: :euclidean)
     metric = DISTANCES.fetch(distance) { raise ArgumentError, 'unknown distance metric' }
     Raw.clusterizergetdistances(Arguments.matrix!(points, 'points'), metric)
   end
 
+  # Return cluster centers and one zero-based assignment per row, together with the clustering report.
   def self.k_means(points, clusters:, seed: nil, restarts: 1, max_iterations: 0, initialization: :auto)
     Arguments.integer!(restarts, 'restarts', min: 1)
     Arguments.integer!(max_iterations, 'max_iterations', min: 0)
@@ -28,6 +30,8 @@ module Alglib
     [result, report]
   end
 
+  # Cut a hierarchy by cluster count, distance or correlation. Return the assignments and node indices
+  # with a report.
   def self.hierarchical_clustering(points, clusters: nil, linkage: :complete, distance: :euclidean,
                                    threshold: nil, correlation: nil)
     algorithm = { complete: 0, single: 1, average: 2, weighted: 3, ward: 4 }.fetch(linkage) do

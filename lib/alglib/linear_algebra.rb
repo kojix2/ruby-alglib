@@ -10,6 +10,10 @@ module Alglib
 
   # Return [solution, report] for A*x = b. A dense right-hand side may
   # contain several columns. Sparse systems use pivoted LU and take one real right-hand side.
+  #
+  # @example Solve two right-hand sides at once
+  #   x, report = Alglib.solve_linear([[2, 0], [0, 4]], [[4, 6], [8, 4]])
+  #   x # => [[2.0, 3.0], [2.0, 1.0]]
   def self.solve_linear(matrix, rhs)
     if matrix.is_a?(Raw::SparseMatrix)
       unless matrix.rows.positive? && matrix.rows == matrix.columns
@@ -57,6 +61,7 @@ module Alglib
     [decomposition, SVDReport.new(success)]
   end
 
+  # Convert a rectangular array of real rows to compressed row storage.
   def self.sparse_matrix(matrix)
     matrix = Arguments.matrix!(matrix, 'matrix')
     Raw.sparsecreatecrsfromdense(matrix)

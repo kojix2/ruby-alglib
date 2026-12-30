@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Alglib
+  # Build a callable polynomial through all samples. For a regular grid, pass the two endpoints as x.
   def self.interpolate_polynomial(x, y, grid: nil)
     x = Arguments.vector!(x, 'x')
     y = Arguments.vector!(y, 'y', size: grid.nil? ? x.size : nil)
@@ -16,6 +17,7 @@ module Alglib
     end
   end
 
+  # Build a Floater–Hormann interpolant of the given order or supply one barycentric weight per knot.
   def self.interpolate_rational(x, y, order: nil, weights: nil)
     x = Arguments.vector!(x, 'x')
     y = Arguments.vector!(y, 'y', size: x.size)
@@ -39,25 +41,30 @@ module Alglib
     Raw.polynomialcheb2bar(coefficients, *Arguments.vector!(interval, 'interval', size: 2))
   end
 
+  # Return coefficients in ascending power order, or Chebyshev coefficients on the given interval.
   def self.polynomial_coefficients(model, interval: nil)
     return Raw.polynomialbar2pow(model) if interval.nil?
 
     Raw.polynomialbar2cheb(model, *Arguments.vector!(interval, 'interval', size: 2))
   end
 
+  # Return the value and first two derivatives of a polynomial or rational interpolant at x.
   def self.barycentric_derivatives(model, x)
     Raw.barycentricdiff2(model, Arguments.number!(x, 'x'))
   end
 
+  # Fit a polynomial by least squares and return the callable model and fit report.
   def self.fit_polynomial(x, y, degree:, weights: nil, constraints: [])
     Arguments.integer!(degree, 'degree', min: 0)
     fit_basis(:polynomialfit, x, y, degree + 1, weights, constraints)
   end
 
+  # Fit a rational curve with the requested number of basis nodes. Return the interpolant and report.
   def self.fit_rational(x, y, basis:, weights: nil, constraints: [])
     fit_basis(:barycentricfitfloaterhormann, x, y, basis, weights, constraints)
   end
 
+  # Fit a smoothing spline or choose a cubic, Hermite or penalized fit. Return the spline and fit report.
   def self.fit_spline(x, y, basis:, method: :smooth, penalty: 0.0, weights: nil, constraints: [])
     if method == :penalized
       raise ArgumentError, 'penalized fits do not take constraints' unless constraints == []
@@ -124,12 +131,15 @@ module Alglib
   end
 
   LogisticCurve = Struct.new(:coefficients) do
+    # Evaluate the fitted four- or five-parameter curve at a nonnegative input.
     def call(x)
       x = Arguments.nonnegative!(x, 'x')
       coefficients.size == 4 ? Raw.logisticcalc4(x, *coefficients) : Raw.logisticcalc5(x, *coefficients)
     end
   end
 
+  # Fit a four- or five-parameter logistic curve with optional fixed asymptotes. Return the model and
+  # report.
   def self.fit_logistic_curve(x, y, parameters: 4, left: nil, right: nil,
                               penalty: 0.0, step_tolerance: 0.0, restarts: 0)
     x = Arguments.vector!(x, 'x')
@@ -152,6 +162,7 @@ module Alglib
     [coefficients && LogisticCurve.new(coefficients.freeze), report]
   end
 
+  # Fit a sphere to point rows. Return center and radius, or center and both radii for a minimum zone.
   def self.fit_sphere(points, method: :least_squares, tolerance: 0.0, max_iterations: 0)
     points = Arguments.matrix!(points, 'points')
     tolerance = Arguments.nonnegative!(tolerance, 'tolerance')

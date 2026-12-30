@@ -19,16 +19,20 @@ module Alglib
       @tree = Raw.kdtreebuildtagged(points, indices, @dimension, 0, norm)
     end
 
+    # Save the index, dimension and Ruby tags for restoration with KDTree.from_h.
     def to_h
       { data: Raw.kdtreeserialize(@tree), dimension: @dimension, tags: @tags.dup }
     end
 
+    # Restore a spatial index from a trusted snapshot produced by #to_h.
     def self.from_h(attributes)
       tree = allocate
       tree.send(:restore, attributes)
       tree
     end
 
+    # Return up to count neighbors in increasing distance order. Positive epsilon permits approximate
+    # search.
     def nearest(point, count: 1, epsilon: 0.0, self_match: true)
       Arguments.integer!(count, 'count', min: 1)
       epsilon = Arguments.nonnegative!(epsilon, 'epsilon')
@@ -38,6 +42,7 @@ module Alglib
       query(point, :kdtreetsqueryaknn, count, epsilon, self_match)
     end
 
+    # Find points within a positive radius. Set sorted to false to skip sorting by distance.
     def within_radius(point, radius:, sorted: true, self_match: true)
       radius = Arguments.positive!(radius, 'radius')
       Arguments.boolean!(sorted, 'sorted')
@@ -84,6 +89,11 @@ module Alglib
     end
   end
 
+  # Index point rows for repeated nearest-neighbor, radius and box queries. Tags default to row indices.
+  #
+  # @example Look up the closest tagged point
+  #   tree = Alglib.kd_tree([[0, 0], [3, 4]], tags: [:west, :east])
+  #   tree.nearest([2, 4]).first.tag # => :east
   def self.kd_tree(points, tags: nil, distance: :euclidean)
     KDTree.new(points, tags: tags, distance: distance)
   end

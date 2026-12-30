@@ -82,6 +82,7 @@ module Alglib
       { type: type, features: @features, classes: classes, data: data }
     end
 
+    # Restore a predictor and its class labels from a trusted snapshot produced by #to_h.
     def self.from_h(attributes)
       type = attributes.fetch(:type)
       raise ArgumentError, 'unknown predictor type' unless MODEL_TYPES.value?(type)
@@ -98,10 +99,12 @@ module Alglib
       end
     end
 
+    # Return one predicted label or scalar per input row, preserving row order.
     def predict_many(rows)
       Arguments.matrix!(rows, 'features', columns: @features).map { |row| predict(row) }
     end
 
+    # Return the most likely original label for a classifier or a scalar for a regressor.
     def predict(features)
       result = call(features)
       return result if classes.nil?
@@ -120,6 +123,7 @@ module Alglib
       NearestNeighbors.new(copy, @features, classes: classes)
     end
 
+    # Compute all prediction errors in a single pass over the evaluation data.
     def errors(features, targets)
       report = Raw.knnallerrors(@model, evaluation_samples(features, targets))
       PredictionErrors.new(report.rmserror, report.avgerror, report.avgrelerror,
@@ -143,6 +147,7 @@ module Alglib
     end
   end
 
+  # Build a predictor from a vector of slopes followed by the intercept.
   def self.linear_model(coefficients)
     coefficients = Arguments.vector!(coefficients, 'coefficients')
     raise ArgumentError, 'expected slopes followed by an intercept' if coefficients.size < 2
@@ -160,6 +165,10 @@ module Alglib
   end
 
   # Coefficients are stored in feature order, followed by the intercept.
+  #
+  # @example Predict from a single feature
+  #   model, report = Alglib.fit_linear_regression([[0], [1], [2], [3]], [1, 3, 5, 7])
+  #   model.predict([4]).round # => 9
   def self.fit_linear_regression(features, targets, intercept: true, deviations: nil)
     Arguments.boolean!(intercept, 'intercept')
     samples = regression_samples(features, targets)
@@ -174,6 +183,7 @@ module Alglib
     [model && LinearRegression.new(model, samples.first.size - 1), report]
   end
 
+  # Fit a multinomial classifier using one Ruby label per row. Return the predictor and report.
   def self.fit_logistic_regression(features, labels)
     samples, classes = classification_samples(features, labels)
     status, model, details = Raw.mnltrainh(samples, classes.size)
@@ -181,6 +191,7 @@ module Alglib
     [model && Predictor.new(model, samples.first.size - 1, classes: classes), report]
   end
 
+  # Train a forest for regression or classification. Return the predictor and the training report.
   def self.fit_random_forest(features, targets, task: :regression, trees: 100, seed: nil,
                              importance: nil, subsample: nil, variables: nil, split: :best)
     samples, classes = training_samples(features, targets, task)
@@ -214,6 +225,11 @@ module Alglib
     [model && RandomForest.new(model, samples.first.size - 1, classes: classes), report]
   end
 
+  # Build a nearest-neighbor regressor or classifier. Return the predictor and report.
+  #
+  # @example Keep symbol labels
+  #   model, report = Alglib.fit_knn([[0], [2], [4]], [:a, :a, :b], task: :classification, neighbors: 1)
+  #   model.predict([3.8]) # => :b
   def self.fit_knn(features, targets, neighbors: 5, task: :regression, distance: :euclidean, epsilon: 0.0)
     samples, classes = training_samples(features, targets, task)
     Arguments.integer!(neighbors, 'neighbors', min: 1)
@@ -232,6 +248,7 @@ module Alglib
     [model && NearestNeighbors.new(model, samples.first.size - 1, classes: classes), report]
   end
 
+  # Compute the leading discriminant direction or the full basis of directions as columns.
   def self.fisher_discriminant(features, labels, full: false)
     samples, classes = classification_samples(features, labels)
     Arguments.boolean!(full, 'full')
@@ -242,6 +259,8 @@ module Alglib
 
   SplitErrors = Struct.new(:threshold, :rms, :cv_rms, :values, :labels)
 
+  # Return a split threshold, training and cross-validation errors and sorted samples, or nil if no split
+  # exists.
   def self.decision_split_errors(values, labels)
     values = Arguments.vector!(values, 'values')
     samples, classes = classification_samples(values.map { |v| [v] }, labels)
@@ -249,6 +268,8 @@ module Alglib
     SplitErrors.new(threshold, rms, cv, sorted, indices.map { |i| classes.fetch(i) }) if code.positive?
   end
 
+  # Find a binary split and return its threshold, class probabilities and entropy, or nil if no split
+  # exists.
   def self.decision_split(values, labels)
     values = Arguments.vector!(values, 'values')
     samples, classes = classification_samples(values.map { |v| [v] }, labels)

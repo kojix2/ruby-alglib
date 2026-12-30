@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Alglib
+  # Return a smoothed copy using a trailing window and a simple mean or local linear fit.
   def self.moving_average(values, window:, method: :simple)
     data = Arguments.vector!(values, 'values')
     Arguments.integer!(window, 'window', min: 1)
@@ -11,6 +12,7 @@ module Alglib
     end
   end
 
+  # Return an exponentially smoothed copy with the given weight on new observations.
   def self.exponential_moving_average(values, alpha:)
     Raw.filterema(Arguments.vector!(values, 'values'), Arguments.in_range!(alpha, 0..1, 'alpha'))
   end
@@ -56,6 +58,8 @@ module Alglib
       Raw.ssaanalyzesequence(@model, Arguments.vector!(values, 'values'))
     end
 
+    # Predict the next steps from the fitted sequence or a supplied history. Set windows to average several
+    # forecasts.
     def forecast(steps, values: nil, windows: nil)
       Arguments.integer!(steps, 'steps', min: 1)
       Arguments.integer!(windows, 'windows', min: 1) unless windows.nil?
@@ -67,6 +71,7 @@ module Alglib
       end
     end
 
+    # Add one observation or a sequence, update the model and return it.
     def append(values, update: 1.0)
       update = Arguments.nonnegative!(update, 'update')
       if values.is_a?(Array)
@@ -79,11 +84,17 @@ module Alglib
       self
     end
 
+    # Return the trend and noise for the most recent window.
     def last_window = Raw.ssaanalyzelastwindow(@model).take(2)
+
+    # Return the basis matrix and associated singular values.
     def basis = Raw.ssagetbasis(@model).take(2)
+
+    # Return the coefficients of the linear recurrence used for forecasting.
     def recurrence = Raw.ssagetlrr(@model).first
   end
 
+  # Fit a singular spectrum model to a series. Supply the number of components or a fixed basis matrix.
   def self.ssa(values, window:, components:, realtime: false, seed: nil, memory_limit: nil, power_up: nil)
     SingularSpectrum.new(values, window: window, components: components, realtime: realtime, seed: seed,
                          memory_limit: memory_limit, power_up: power_up)

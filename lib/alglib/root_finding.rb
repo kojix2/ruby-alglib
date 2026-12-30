@@ -13,6 +13,11 @@ module Alglib
 
   # The block returns the residual vector. The Jacobian has one row per
   # residual and one column per unknown.
+  #
+  # @example Find the positive square root of two
+  #   jacobian = ->((x)) { [[2 * x]] }
+  #   point, report = Alglib.solve_nonlinear([1], jacobian: jacobian) { |(x)| [x**2 - 2] }
+  #   point.first.round(5) # => 1.41421
   def self.solve_nonlinear(initial, jacobian:, equations: nil, tolerance: 1e-8, max_iterations: 0,
                            max_step: nil, progress: nil, &residuals)
     raise ArgumentError, 'a residual block is required' unless residuals

@@ -2,6 +2,10 @@
 
 module Alglib
   # Forward discrete Fourier transform. The result contains all frequencies.
+  #
+  # @example Recover a real signal
+  #   spectrum = Alglib.fft([1, 2, 3, 4])
+  #   Alglib.inverse_real_fft(spectrum).map(&:round) # => [1, 2, 3, 4]
   def self.fft(values)
     values = Arguments.vector!(values, 'values', complex: true)
     return Raw.fftc1d(values) if Arguments.complex_values?(values)
@@ -20,10 +24,12 @@ module Alglib
     Raw.fftr1dinv(Arguments.vector!(spectrum, 'spectrum', complex: true))
   end
 
+  # Recover a signal from its convolution with a known response. Match the original circular setting.
   def self.deconvolve(signal, response, circular: false)
     binary_transform('conv', signal, response, circular, inverse: true)
   end
 
+  # Convolve real or complex vectors. Linear convolution returns signal.size + response.size - 1 samples.
   def self.convolve(signal, response, circular: false)
     binary_transform('conv', signal, response, circular)
   end
@@ -33,6 +39,7 @@ module Alglib
     binary_transform('corr', signal, pattern, circular)
   end
 
+  # Return a real discrete Hartley transform. Set inverse to recover the original samples.
   def self.hartley_transform(values, inverse: false)
     values = Arguments.vector!(values, 'values')
     Arguments.boolean!(inverse, 'inverse')

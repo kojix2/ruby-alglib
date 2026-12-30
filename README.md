@@ -20,6 +20,9 @@ See [Development](docs/development.md#installation) to build from source.
 
 ## Ruby API
 
+[Getting started](docs/getting-started.md) walks through solving a system, checking the residual,
+fitting measurements and minimizing a function under a bound.
+
 ```ruby
 require 'alglib'
 

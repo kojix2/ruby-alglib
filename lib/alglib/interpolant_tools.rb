@@ -12,6 +12,7 @@ module Alglib
     end
   end
 
+  # Restore a callable interpolant from a trusted snapshot returned by Alglib.dump_interpolant.
   def self.load_interpolant(attributes)
     data = attributes.fetch(:data)
     case attributes.fetch(:type)
@@ -60,6 +61,7 @@ module Alglib
     model
   end
 
+  # Return polynomial coefficients and knot bounds for each spline interval or grid cell.
   def self.spline_coefficients(model)
     case model
     when Raw::Spline1DInterpolant then Raw.spline1dunpack(model)
@@ -69,6 +71,7 @@ module Alglib
     end
   end
 
+  # Compute natural cubic slopes at the input knots. With second enabled, return both derivative arrays.
   def self.spline_grid_derivatives(x, y, second: false)
     x = Arguments.vector!(x, 'x')
     y = Arguments.vector!(y, 'y', size: x.size)

@@ -11,6 +11,7 @@ module Alglib
       @dimensions = dimensions
     end
 
+    # Evaluate at one coordinate vector and return a scalar or vector matching the training outputs.
     def call(point)
       point = Arguments.vector!(point, 'point', size: @dimensions)
       values = @model.call(point)
@@ -19,6 +20,7 @@ module Alglib
       @scalar ? values.first : values
     end
 
+    # Store model data, input dimension and output shape for Alglib.load_interpolant.
     def to_h
       if @model.is_a?(Raw::RBFModel)
         { type: :rbf, data: Raw.rbfserialize(@model), scalar: @scalar, dimensions: @dimensions }
@@ -57,6 +59,10 @@ module Alglib
   end
 
   # A callable interpolant. Cubic splines use natural boundary conditions.
+  #
+  # @example Interpolate a measurement halfway between knots
+  #   curve = Alglib.spline([0, 1, 2], [1, 3, 5])
+  #   curve.call(1.5) # => 4.0
   def self.spline(x, y, method: :cubic, derivatives: nil)
     x = Arguments.vector!(x, 'x coordinates')
     raise ArgumentError, 'a spline requires at least two points' if x.size < 2
@@ -112,13 +118,16 @@ module Alglib
   end
 
   class RadialBasisFunction < ScatteredInterpolant
+    # Return the native RBF model format version.
     def version = Raw.rbfgetmodelversion(@model)
 
+    # Return dimensions, weights, centers, polynomial terms and model version in a hash.
     def parameters
       inputs, outputs, weights, centers, polynomial, version = Raw.rbfunpack(@model)
       { inputs: inputs, outputs: outputs, weights: weights, centers: centers, polynomial: polynomial, version: version }
     end
 
+    # Use the accelerated RBF evaluator for one point with the tolerance configured during fitting.
     def fast_call(point)
       values = Raw.rbffastcalc(@model, Arguments.vector!(point, 'point', size: @dimensions))
       raise FloatDomainError, 'interpolation produced a nonfinite value' unless values.all?(&:finite?)
@@ -134,6 +143,8 @@ module Alglib
     end
   end
 
+  # Fit a radial basis function to point rows and scalar or vector observations. Return the model and
+  # report.
   def self.fit_rbf(points, values, method: :thin_plate, penalty: 0.0, radius: nil, layers: 4,
                    scales: nil, trend: :linear, fast_tolerance: nil, tolerance: nil, max_iterations: nil,
                    basis: nil, support: nil)

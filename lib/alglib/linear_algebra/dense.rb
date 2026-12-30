@@ -21,21 +21,26 @@ module Alglib
       @factors.each(&:freeze).freeze
     end
 
+    # Compute the determinant from the stored factors and pivots.
     def determinant
       Raw.public_send("#{@kind}ludet", factors, pivots)
     end
 
+    # Return the inverse and report without altering the stored factors.
     def inverse
       copy = factors.map(&:dup)
       report = Raw.public_send("#{@kind}luinverse", copy, pivots)
       [report.terminationtype.positive? ? copy : nil, report]
     end
 
+    # Estimate the reciprocal condition number in the 1-norm or infinity norm.
     def reciprocal_condition_number(norm: 1)
       suffix = { 1 => '1', infinity: 'inf' }.fetch(norm) { raise ArgumentError, 'norm must be 1 or :infinity' }
       Raw.public_send("#{@kind}lurcond#{suffix}", factors)
     end
 
+    # Solve for a vector or columns of right-hand sides. Supply the original matrix for iterative
+    # refinement.
     def solve(rhs, original: nil)
       rhs = Arguments.rhs!(rhs, factors.size)
       multiple = rhs.first.is_a?(Array)
@@ -51,10 +56,17 @@ module Alglib
     end
   end
 
+  # Factor a square real or complex matrix once for repeated solves.
+  #
+  # @example Reuse a factorization
+  #   factor = Alglib.lu([[4, 2], [2, 5]])
+  #   x, report = factor.solve([8, 12])
+  #   x.map(&:round) # => [1, 2]
   def self.lu(matrix)
     LU.new(matrix)
   end
 
+  # Compute the determinant of a square matrix. Set positive_definite for a real positive definite input.
   def self.determinant(matrix, positive_definite: false)
     Arguments.boolean!(positive_definite, 'positive_definite')
     matrix = Arguments.square!(matrix, hermitian: positive_definite)
@@ -88,11 +100,14 @@ module Alglib
     end
   end
 
+  # Solve a symmetric or Hermitian positive definite system by Cholesky factorization. Return the
+  # solution and report.
   def self.solve_positive_definite(matrix, rhs)
     matrix = Arguments.square!(matrix, hermitian: true)
     positive_definite_solution(matrix, rhs, true, false)
   end
 
+  # Solve a positive definite system from its triangular Cholesky factor. Return the solution and report.
   def self.solve_cholesky(factor, rhs, upper: false)
     Arguments.boolean!(upper, 'upper')
     positive_definite_solution(Arguments.square!(factor), rhs, upper, true)
@@ -107,6 +122,7 @@ module Alglib
   end
   private_class_method :positive_definite_solution
 
+  # Recover the inverse of the original matrix from its Cholesky factor, with a report.
   def self.inverse_cholesky(factor, upper: false)
     Arguments.boolean!(upper, 'upper')
     a = Arguments.square!(factor)
@@ -132,10 +148,13 @@ module Alglib
 
   private_class_method :symmetric_inverse
 
+  # Compute the determinant of the original real matrix from its Cholesky factor.
   def self.cholesky_determinant(factor)
     Raw.spdmatrixcholeskydet(Arguments.square!(factor, complex: false))
   end
 
+  # Invert the selected triangle and return the inverse and report. Set unit for an implicit unit
+  # diagonal.
   def self.triangular_inverse(matrix, upper:, unit: false)
     a = Arguments.square!(matrix)
     Arguments.boolean!(upper, 'upper')
@@ -149,6 +168,8 @@ module Alglib
     solver_result(a, report)
   end
 
+  # Estimate the reciprocal condition number. Use kind to specify a triangular matrix, positive definite
+  # matrix or Cholesky factor.
   def self.reciprocal_condition_number(matrix, norm: 1, kind: :general, upper: false, unit: false)
     unless kind == :general
       Arguments.boolean!(upper, 'upper')
@@ -182,10 +203,13 @@ module Alglib
     Raw.public_send("#{kind}matrixrcond#{suffix}", matrix)
   end
 
+  # Return the reciprocal of the estimate from Alglib.reciprocal_condition_number, including infinity for
+  # a zero estimate.
   def self.condition_number(matrix, **options)
     1.0 / reciprocal_condition_number(matrix, **options)
   end
 
+  # Factor a rectangular matrix as Q times R. Set economy to false for a square Q.
   def self.qr(matrix, economy: true)
     Arguments.boolean!(economy, 'economy')
     a = Arguments.matrix!(matrix, 'matrix', complex: true)
@@ -195,6 +219,7 @@ module Alglib
     QR.new(Raw.public_send("#{prefix}unpackq", a, tau, size), Raw.public_send("#{prefix}unpackr", a).take(size))
   end
 
+  # Factor a rectangular matrix as L times Q. Set economy to false for a square Q.
   def self.lq(matrix, economy: true)
     Arguments.boolean!(economy, 'economy')
     a = Arguments.matrix!(matrix, 'matrix', complex: true)
@@ -205,6 +230,8 @@ module Alglib
     LQ.new(l, Raw.public_send("#{prefix}unpackq", a, tau, size))
   end
 
+  # Reduce a real matrix to bidiagonal form and return Q, the two diagonals, orientation and transposed
+  # P.
   def self.bidiagonal(matrix)
     a = Arguments.matrix!(matrix, 'matrix')
     tau_q, tau_p = Raw.rmatrixbd(a)
@@ -270,6 +297,8 @@ module Alglib
     Tridiagonal.new(Raw.public_send("#{prefix}unpackq", a, true, tau), diagonal, off_diagonal)
   end
 
+  # Solve a real symmetric eigenproblem given the diagonal and one off-diagonal. Return eigenpairs and a
+  # report.
   def self.tridiagonal_eigen(diagonal, off_diagonal, vectors: true, indices: nil, interval: nil)
     d = Arguments.vector!(diagonal, 'diagonal')
     e = Arguments.vector!(off_diagonal, 'off_diagonal', size: d.size - 1, empty: true)

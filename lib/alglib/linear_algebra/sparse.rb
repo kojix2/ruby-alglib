@@ -3,6 +3,10 @@
 module Alglib
   # Construct CRS directly from zero-based [row, column, value] triples.
   # Repeated entries are added.
+  #
+  # @example Accumulate contributions to a cell
+  #   a = Alglib.sparse_from_entries(2, 2, [[0, 1, 2], [0, 1, 3]])
+  #   Alglib.sparse_row(a, 0) # => {1 => 5.0}
   def self.sparse_from_entries(rows, columns, entries)
     Arguments.integer!(rows, 'rows', min: 1)
     Arguments.integer!(columns, 'columns', min: 1)
@@ -23,16 +27,19 @@ module Alglib
     matrix
   end
 
+  # Enumerate stored entries as zero-based row, column and value triples.
   def self.sparse_entries(matrix)
     Arguments.sparse!(matrix)
     Raw.sparseenumerate(matrix)
   end
 
+  # Expand a sparse matrix into an array of dense rows.
   def self.dense_matrix(matrix)
     matrix = Arguments.crs!(matrix)
     Array.new(matrix.rows) { |i| Raw.sparsegetrow(matrix, i) }
   end
 
+  # Return a transposed copy in compressed row storage.
   def self.sparse_transpose(matrix)
     matrix = Arguments.crs!(matrix)
     Raw.sparsecopytransposecrs(matrix)
@@ -73,6 +80,7 @@ module Alglib
     Raw.sparseexists(matrix, row, column) ? Raw.sparseget(matrix, row, column) : default
   end
 
+  # Return a sparse Cholesky factor and pivot indices, or two nils if factorization fails.
   def self.pivoted_cholesky(matrix, upper: true)
     Arguments.sparse!(matrix, square: true)
     factor = convert_sparse(matrix)
@@ -80,6 +88,7 @@ module Alglib
     [success ? factor : nil, pivots]
   end
 
+  # Multiply a vector by the selected sparse triangle or its transpose.
   def self.sparse_triangular_multiply(matrix, vector, upper:, unit: false, transpose: false)
     matrix = Arguments.crs!(matrix, square: true)
     Arguments.boolean!(upper, 'upper')
@@ -88,6 +97,7 @@ module Alglib
     Raw.sparsetrmv(matrix, upper, unit, op, Arguments.vector!(vector, 'vector', size: matrix.rows))
   end
 
+  # Identify the storage format as :crs, :hash or :skyline.
   def self.sparse_format(matrix)
     Arguments.sparse!(matrix)
     return :crs if Raw.sparseiscrs(matrix)
@@ -97,6 +107,7 @@ module Alglib
     raise ArgumentError, 'unknown sparse storage'
   end
 
+  # Copy a sparse matrix to the selected storage format without changing the original.
   def self.convert_sparse(matrix, format: :crs)
     Arguments.sparse!(matrix)
     case format
@@ -107,11 +118,13 @@ module Alglib
     end
   end
 
+  # Return the main diagonal of a rectangular sparse matrix as a dense vector.
   def self.sparse_diagonal(matrix)
     Arguments.sparse!(matrix)
     Array.new([matrix.rows, matrix.columns].min) { |i| Raw.sparsegetdiagonal(matrix, i) }
   end
 
+  # Return a hash from zero-based column indices to stored values for one row.
   def self.sparse_row(matrix, index)
     matrix = Arguments.crs!(matrix)
     Arguments.integer!(index, 'index', min: 0)
@@ -121,6 +134,7 @@ module Alglib
     columns.zip(values).to_h
   end
 
+  # Solve a square real sparse system with one right-hand side. CG and GMRES accept an initial point.
   def self.solve_sparse(matrix, rhs, method: :lu, tolerance: 1e-8, max_iterations: 0, restart: 0,
                         initial: nil, preconditioner: nil, residual_update: nil)
     matrix = Arguments.crs!(matrix, square: true)
@@ -175,6 +189,7 @@ module Alglib
     end
   end
 
+  # Minimize the residual norm for a sparse system. The direct method requires positive regularization.
   def self.sparse_least_squares(matrix, rhs, regularization: 0.0, tolerance: 1e-8, max_iterations: 0,
                                 method: :lsqr, preconditioner: :unit)
     matrix = Arguments.crs!(matrix)
@@ -203,6 +218,7 @@ module Alglib
     solver_result(*Raw.linlsqrresults(state))
   end
 
+  # Estimate the largest singular value of a sparse matrix using randomized starts.
   def self.spectral_norm(matrix, seed: nil, starts: 5, iterations: 10)
     matrix = Arguments.crs!(matrix)
     Arguments.integer!(starts, 'starts', min: 1)
@@ -213,6 +229,7 @@ module Alglib
     Raw.normestimatorresults(estimator)
   end
 
+  # Return the requested leading eigenpairs and report for a real symmetric dense or sparse matrix.
   def self.leading_eigen(matrix, count:, tolerance: 1e-8, max_iterations: 0)
     leading_eigen_series([matrix], count: count, tolerance: tolerance, max_iterations: max_iterations).first
   end

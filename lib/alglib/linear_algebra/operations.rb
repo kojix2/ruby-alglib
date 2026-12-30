@@ -36,6 +36,7 @@ module Alglib
   end
   private_class_method :symmetric_product
 
+  # Return the scalar xᵀ A x using one triangle of a real dense or sparse matrix.
   def self.quadratic_form(matrix, vector, upper: true)
     Arguments.boolean!(upper, 'upper')
     if matrix.is_a?(Raw::SparseMatrix)
@@ -47,11 +48,14 @@ module Alglib
     Raw.rmatrixsyvmv(a.size, a, 0, 0, upper, Arguments.vector!(vector, 'vector', size: a.size), 0)
   end
 
+  # Copy one triangle of a real matrix across the diagonal and return the completed matrix.
   def self.symmetric_matrix(matrix, upper: true)
     a = Arguments.square!(matrix, complex: false)
     Raw.rmatrixenforcesymmetricity(a, Arguments.boolean!(upper, 'upper'))
   end
 
+  # Update a real factor after replacing selected rows and columns of the original matrix with identity
+  # rows and columns.
   def self.fix_cholesky(factor, indices, upper: false)
     a = Arguments.square!(factor, complex: false)
     mask = Array.new(a.size, false)
@@ -59,6 +63,7 @@ module Alglib
     Raw.spdmatrixcholeskyupdatefix(a, Arguments.boolean!(upper, 'upper'), mask)
   end
 
+  # Compute the singular value decomposition of a real bidiagonal matrix given its two diagonals.
   def self.bidiagonal_svd(diagonal, off_diagonal, upper: true, vectors: true)
     d = Arguments.vector!(diagonal, 'diagonal')
     e = Arguments.vector!(off_diagonal, 'off_diagonal', size: d.size - 1, empty: true)
@@ -70,12 +75,15 @@ module Alglib
     [success ? SVD.new(u, values, vt) : nil, SVDReport.new(success)]
   end
 
+  # Generate a square orthogonal matrix, or a unitary matrix for complex entries.
   def self.random_orthogonal(order, complex: false)
     Arguments.integer!(order, 'order', min: 1)
     Arguments.boolean!(complex, 'complex')
     complex ? Raw.cmatrixrndorthogonal(order) : Raw.rmatrixrndorthogonal(order)
   end
 
+  # Generate a square matrix with a prescribed condition number and optional symmetry or positive
+  # definiteness.
   def self.random_matrix(order, condition:, kind: :general, complex: false)
     Arguments.integer!(order, 'order', min: 1)
     Arguments.boolean!(complex, 'complex')
@@ -88,6 +96,7 @@ module Alglib
     end
   end
 
+  # Solve a triangular system. Only the specified triangle is used. Sparse inputs take one vector.
   def self.solve_triangular(matrix, rhs, upper:, unit: false, transpose: false)
     Arguments.boolean!(upper, 'upper')
     Arguments.boolean!(unit, 'unit')
@@ -124,6 +133,7 @@ module Alglib
     Raw.rmatrixinvupdateuv(a, Arguments.vector!(u, 'u', size: a.size), Arguments.vector!(v, 'v', size: a.size))
   end
 
+  # Return the updated real Cholesky factor after adding the outer product of u with itself.
   def self.update_cholesky(factor, u, upper: false)
     a = Arguments.square!(factor, complex: false)
     Arguments.boolean!(upper, 'upper')
@@ -144,8 +154,10 @@ module Alglib
       end
     end
 
+    # Return true when factorization succeeded and the factor can be used for solving.
     def success? = @success
 
+    # Solve for a single right-hand side using the stored factors and return the solution and report.
     def solve(rhs)
       raise ArgumentError, 'factorization failed' unless success?
 
@@ -160,6 +172,7 @@ module Alglib
     end
   end
 
+  # Factor a square sparse matrix using LU or Cholesky and retain the factors for repeated solves.
   def self.factor_sparse(matrix, method: :lu)
     SparseFactor.new(matrix, method)
   end

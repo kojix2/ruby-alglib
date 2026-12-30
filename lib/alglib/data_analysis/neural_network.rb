@@ -2,11 +2,15 @@
 
 module Alglib
   class NeuralEnsemble < Predictor
+    # Return the number of input features and output units, in that order.
     def dimensions = Raw.mlpeproperties(@model)
+
+    # Return true for an ensemble with softmax outputs.
     def classifier? = Raw.mlpeissoftmax(@model)
   end
 
   class NeuralNetwork < Predictor
+    # Measure prediction errors on a dense or sparse feature matrix and matching targets.
     def errors(features, targets)
       return super unless features.is_a?(Raw::SparseMatrix)
 
@@ -16,16 +20,21 @@ module Alglib
       PredictionErrors.new(*metrics.map { |name| Raw.public_send("mlp#{name}sparse", @model, samples) })
     end
 
+    # Evaluate a neuron activation and its first two derivatives. Choose :linear, :tanh, :gaussian or :ex.
     def self.activation(value, kind: :tanh)
       code = { linear: 0, tanh: 1, gaussian: 2, ex: 3 }.fetch(kind) { raise ArgumentError, 'unknown activation' }
       Raw.mlpactivationfunction(Arguments.number!(value, 'value'), code)
     end
 
+    # Return layer sizes in order, including the input and output layers.
     def layers
       Array.new(Raw.mlpgetlayerscount(@model)) { |i| Raw.mlpgetlayersize(@model, i) }
     end
 
+    # Return true for a network with softmax outputs.
     def classifier? = Raw.mlpissoftmax(@model)
+
+    # Count trainable weights and thresholds.
     def weight_count = Raw.mlpgetweightscount(@model)
 
     # Return an independent snapshot in layer order, indexed by destination neuron.
@@ -43,6 +52,7 @@ module Alglib
       { layers: connections, input_scaling: inputs, output_scaling: outputs }
     end
 
+    # Return a copy with the supplied neuron weights, thresholds, activation types and scaling pairs.
     def with_parameters(layers:, input_scaling:, output_scaling:)
       copy = Raw.mlpcopy(@model)
       sizes = self.layers
@@ -69,6 +79,7 @@ module Alglib
       NeuralNetwork.new(copy, @features, classes: classes)
     end
 
+    # Return total half squared error, or the network's natural loss when requested.
     def loss(features, targets, natural: false)
       Arguments.boolean!(natural, 'natural')
       samples = Samples.build(features, targets, @features, classes, sparse: !natural)

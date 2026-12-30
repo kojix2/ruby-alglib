@@ -5,6 +5,10 @@ module Alglib
 
   # P-values for a one-sample or independent two-sample t-test. With two
   # samples, mean is the hypothesized difference between their means.
+  #
+  # @example Test a hypothesized mean
+  #   p_values = Alglib.t_test([1, 2, 3, 4], mean: 2.5)
+  #   p_values.two_sided # => 1.0
   def self.t_test(sample, other = nil, mean: 0.0, equal_variance: nil)
     sample = Arguments.vector!(sample, 'sample')
     mean = Arguments.number!(mean, 'mean')
@@ -27,6 +31,7 @@ module Alglib
     TTestPValues.new(*p_values.values_at('bothtails', 'lefttail', 'righttail'))
   end
 
+  # Test sample normality and return the p-value under the string key "p".
   def self.jarque_bera_test(values, ...)
     { 'p' => Raw.jarqueberatest(values, ...) }
   end

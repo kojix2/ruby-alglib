@@ -2,6 +2,9 @@
 
 module Alglib
   # Evaluate a classical orthogonal polynomial of the given degree.
+  #
+  # @example Evaluate the second Legendre polynomial
+  #   Alglib.orthogonal_polynomial(:legendre, 2, 0) # => -0.5
   def self.orthogonal_polynomial(family, degree, x)
     Arguments.integer!(degree, 'degree', min: 0)
     x = Arguments.number!(x, 'x')
@@ -30,6 +33,7 @@ module Alglib
     end
   end
 
+  # Return the coefficients of the degree-n polynomial in ascending powers of x.
   def self.orthogonal_coefficients(family, degree)
     Arguments.integer!(degree, 'degree', min: 0)
     case family
@@ -41,6 +45,7 @@ module Alglib
     end
   end
 
+  # Convert first-kind Chebyshev series coefficients to ascending powers of x.
   def self.chebyshev_to_power(coefficients)
     coefficients = Arguments.vector!(coefficients, 'coefficients')
     Raw.fromchebyshev(coefficients, coefficients.size - 1)

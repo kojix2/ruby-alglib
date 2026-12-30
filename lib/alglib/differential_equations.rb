@@ -5,6 +5,10 @@ module Alglib
 
   # Return [solution, report] or [nil, report]. The block receives
   # (y, x) and returns dy/dx.
+  #
+  # @example Integrate exponential decay
+  #   solution, report = Alglib.solve_ode([1], [0, 0.5, 1]) { |y, _t| [-y.first] }
+  #   solution.values.last.first.round(4) # => 0.3679
   def self.solve_ode(initial, points, tolerance: 1e-8, initial_step: 0.0, &derivative)
     raise ArgumentError, 'a derivative block is required' unless derivative
 

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Alglib
+  # Return the spline value and derivatives through second order. For a surface, supply both coordinates.
   def self.spline_derivatives(model, x, y = nil, component: nil)
     x = Arguments.number!(x, 'x')
     if y.nil?
@@ -14,6 +15,7 @@ module Alglib
     Raw.spline2ddiff2vi(model, x, y, Arguments.integer!(component, 'component', min: 0))
   end
 
+  # Compute the signed integral of a one-dimensional spline between two endpoints.
   def self.integrate_spline(model, left, right)
     Raw.spline1dintegrate(model, Arguments.number!(right, 'right')) -
       Raw.spline1dintegrate(model, Arguments.number!(left, 'left'))
@@ -30,6 +32,7 @@ module Alglib
     Raw.public_send(kernel, x, y, target, nil, nil, 2, 0.0, 2, 0.0)
   end
 
+  # Build a bicubic Hermite surface from value, first derivative and mixed derivative grids.
   def self.hermite_surface(x, y, values, dx:, dy:, dxy:)
     x = Arguments.vector!(x, 'x')
     y = Arguments.vector!(y, 'y')
@@ -99,6 +102,7 @@ module Alglib
   end
   private_class_method :grid_values
 
+  # Resize a real grid to the requested height and width by bicubic or bilinear interpolation.
   def self.resample_grid(values, height:, width:, method: :bicubic)
     values = Arguments.matrix!(values, 'values')
     Arguments.integer!(height, 'height', min: 2)
@@ -108,6 +112,7 @@ module Alglib
     Raw.public_send("spline2dresample#{method}", values, height, width)
   end
 
+  # Resize a real volume by trilinear interpolation. Index output by depth, row and column.
   def self.resample_volume(values, depth:, height:, width:)
     [depth, height, width].each { |n| Arguments.integer!(n, 'dimension', min: 2) }
     raise ArgumentError, 'expected a volume' unless values.is_a?(Array) && !values.empty?
@@ -121,6 +126,7 @@ module Alglib
     result.each_slice(width).each_slice(height).to_a
   end
 
+  # Fit a spline surface to scattered point rows on a grid of the specified dimensions.
   def self.fit_spline_2d(points, values, grid:, penalty: 0.0, method: :block, layers: 1, area: nil, trend: nil)
     samples, inputs, outputs, = scattered_samples(points, values)
     raise ArgumentError, 'expected 2D points and [nx, ny]' unless inputs == 2 && grid.is_a?(Array) && grid.size == 2
@@ -166,26 +172,37 @@ module Alglib
       @model = Raw.public_send("#{@prefix}build#{'periodic' if periodic}", points, type, scheme)
     end
 
+    # Return the coordinates of the curve at parameter t.
     def call(t) = @model.call(Arguments.number!(t, 't'))
+
+    # Return the parameter values assigned to the original points.
     def parameters = Raw.public_send("#{@prefix}parametervalues", @model)
+
+    # Return position, velocity and acceleration vectors at parameter t.
     def derivatives(t) = Raw.public_send("#{@prefix}diff2", @model, Arguments.number!(t, 't'))
+
+    # Return a normalized tangent vector at parameter t.
     def tangent(t) = Raw.public_send("#{@prefix}tangent", @model, Arguments.number!(t, 't'))
 
+    # Integrate the speed between the two parameter values.
     def arc_length(left = 0.0, right = 1.0)
       Raw.public_send("#{@prefix}arclength", @model, Arguments.number!(left, 'left'), Arguments.number!(right, 'right'))
     end
   end
 
+  # Interpolate a sequence of 2D or 3D points as a curve with parameter range zero to one.
   def self.parametric_spline(points, method: :cubic, parameterization: :chord, periodic: false)
     ParametricSpline.new(points, method: method, parameterization: parameterization, periodic: periodic)
   end
 
+  # Reduce a polyline and return retained points, original indices and section count.
   def self.simplify_curve(points, sections: 0, tolerance: 0.0)
     points = Arguments.matrix!(points, 'points')
     Arguments.integer!(sections, 'sections', min: 0)
     Raw.parametricrdpfixed(points, sections, Arguments.nonnegative!(tolerance, 'tolerance'))
   end
 
+  # Approximate a sampled graph by line segments. Specify either a section count or an error tolerance.
   def self.simplify_graph(x, y, sections: nil, tolerance: nil)
     x = Arguments.vector!(x, 'x')
     y = Arguments.vector!(y, 'y', size: x.size)

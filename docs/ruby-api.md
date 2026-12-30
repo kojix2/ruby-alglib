@@ -1,5 +1,16 @@
 # Ruby API
 
+New to the gem? [Getting started](getting-started.md) shows how to choose a method, shape your data and check the result.
+
+- [Linear algebra](ruby-api.md#linear-algebra) and [sparse matrices](ruby-api.md#sparse-matrices)
+- [Optimization](ruby-api.md#optimization) and [root finding](ruby-api.md#root-finding)
+- [Interpolation and curve fitting](ruby-api.md#interpolation-and-curve-fitting) and [spatial search](ruby-api.md#spatial-search)
+- [Fast transforms](ruby-api.md#fast-transforms) and [integration and differential equations](ruby-api.md#integration-and-ordinary-differential-equations)
+- [Data analysis](ruby-api.md#data-analysis) and [time series](ruby-api.md#time-series)
+- [Random sampling](ruby-api.md#random-sampling), [statistics](ruby-api.md#statistics) and [special functions](ruby-api.md#special-functions-and-distributions)
+
+## Inputs and results
+
 Load the library with `require 'alglib'`. Call the methods below on `Alglib` unless the example shows a model or generator as the receiver. Pass vectors as arrays and dense matrices as rectangular arrays of rows. Methods that take a complete vector or matrix validate its dimensions.
 
 Real-valued inputs accept `Integer`, `Float`, `Rational`, and `BigDecimal`. Load the `bigdecimal` gem to construct `BigDecimal` values. A custom real `Numeric` value can provide `to_f`. Dense linear solves, FFTs, convolution, and correlation also accept `Complex` with supported real components. Integer parameters such as dimensions, iteration counts, and seeds require `Integer`.
@@ -8,7 +19,7 @@ ALGLIB computes in native double precision. Real floating-point results are `Flo
 
 Transforms, spline evaluation, prediction, spatial search, and t-tests raise `FloatDomainError` if they produce nonfinite results from finite inputs.
 
-Solvers with reports return `[result, report]`. When no usable result is available, they return `[nil, report]`. Malformed inputs raise Ruby exceptions. Reports retain solver-specific diagnostics.
+Most solvers with reports return `[result, report]`. When no usable result is available, they return `[nil, report]`. Malformed inputs raise Ruby exceptions. Reports retain solver-specific diagnostics.
 
 Numerical overflow is reported with `terminationtype == -8` where the solver exposes a termination code. SVD and the fitted model reports for linear regression, random forests, neural networks, and scattered interpolation expose `success?`. PCA raises `FloatDomainError` if its variances or basis contain a nonfinite value.
 
@@ -163,6 +174,17 @@ L-BFGS, CG, BC, BLEIC and nonlinear constrained minimization accept `scale:`, `m
 
 `solve_nonlinear(initial, jacobian: ...)` takes a block returning one residual per equation. The Jacobian has equations in rows and variables in columns. Use `equations:` when the number of equations differs from the number of variables.
 
+```ruby
+roots, report = Alglib.polynomial_roots([-6, 1, 1]) # x² + x − 6
+roots.map { |z| z.real.round }.sort # => [-3, 2]
+
+jacobian = ->((x, y)) { [[2 * x, 2 * y], [1, -1]] }
+point, report = Alglib.solve_nonlinear([0.5, 0.5], jacobian: jacobian) do |x, y|
+  [x**2 + y**2 - 2, x - y]
+end
+point.map { |v| v.round(5) } # => [1.0, 1.0]
+```
+
 ## Interpolation and curve fitting
 
 `spline(x, y, method: :cubic)` builds a callable natural cubic spline from x coordinates that remain distinct at the solver's working precision. Other methods are `:linear`, `:monotone`, `:akima`, `:modified_akima`, `:catmull_rom` and `:hermite` (supply `derivatives:`). `spline_derivatives(model, x)` returns the value and first two derivatives. `integrate_spline(model, left, right)` returns a definite integral. `resample_spline(x, y, target, derivatives: 0)` evaluates the natural cubic on a new grid. Set `derivatives:` to 1 or 2 to also return derivative arrays.
@@ -225,6 +247,13 @@ Use `kd_tree(points, tags: ...)` to build an index. Call `nearest(point, count: 
 
 Set `self_match: false` to exclude exact matches. `nearest` accepts `epsilon:` for approximate search and `within_radius` accepts `sorted: false`. `within_box(minimum, maximum)` includes both endpoints and returns neighbors with `distance` set to nil.
 
+```ruby
+tree = Alglib.kd_tree([[0, 0], [3, 4], [8, 2]], tags: [:a, :b, :c])
+hit = tree.nearest([3, 3]).first
+[hit.tag, hit.distance] # => [:b, 1.0]
+tree.within_box([2, 2], [4, 4]).map(&:tag) # => [:b]
+```
+
 ## Fast transforms
 
 `fft` and `ifft` work with a full complex spectrum.
@@ -232,6 +261,10 @@ Set `self_match: false` to exclude exact matches. `nearest` accepts `epsilon:` f
 ```ruby
 spectrum = Alglib.fft([1.0, 2.0, 3.0, 4.0])
 signal = Alglib.ifft(spectrum)
+signal.map { |z| z.real.round } # => [1, 2, 3, 4]
+
+# A two-tap moving average with zero padding outside the input.
+Alglib.convolve([2, 4, 6], [0.5, 0.5]).map(&:round) # => [1, 3, 5, 3]
 ```
 
 Use `convolve`, `correlate`, and `hartley_transform` for other one-dimensional operations. Pass `circular: true` for circular convolution or correlation. Correlation lists nonnegative lags before negative lags. Pass `inverse: true` to invert a Hartley transform.
@@ -270,7 +303,19 @@ rule.integrate { |x| x**2 } # approximately 2/3
 
 ## Data analysis
 
-`pca(observations)` returns `variances` and `components`. The components are the columns of the returned basis. Pass `components:` to request a leading subset. With sparse input, `components:` is required.
+`pca(observations)` returns `variances` and `components`. The components are the columns of the returned basis. Pass `components:` to request a leading subset. With sparse input, `components:` is required. The convenience method `pca_build_basis(rows)` exposes the full basis as a hash with keys `"s2"` (variances) and `"v"` (vectors).
+
+```ruby
+rows = [[1, 2], [2, 4], [3, 6]]
+fit = Alglib.pca(rows)
+fit.variances.map { |v| v.round(6) } # => [5.0, 0.0]
+axis = fit.components.transpose.first
+# Center observations before projecting them onto the first component.
+scores = Alglib.multiply([[-1, -2], [0, 0], [1, 2]], axis)
+scores.map { |v| v.abs.round(3) } # => [2.236, 0.0, 2.236]
+```
+
+The sign of each principal axis is arbitrary. Compare explained variances or absolute scores across implementations.
 
 `k_means(points, clusters: 2, seed: 42)` and `hierarchical_clustering(points, clusters: 2)` return one cluster index per point in `assignments`. The hierarchical result's `dendrogram_nodes` maps those flat cluster indices to nodes in the native report.
 
@@ -386,9 +431,26 @@ result = Alglib.pearson_correlation_significance(0.8, 10) # => { "bothtails" => 
 
 `orthogonal_polynomial(family, degree, x)`, `orthogonal_series(family, coefficients, x)` and `orthogonal_coefficients(family, degree)` support `:legendre`, `:laguerre`, `:hermite` and `:chebyshev`. Evaluation also supports `:chebyshev_second`. Use `chebyshev_to_power(coefficients)` for conversion to ascending powers.
 
+### Tails and inverse functions
+
+```ruby
+cutoff = Alglib.normal_quantile(0.975)
+cutoff.round(3) # => 1.96
+Alglib.normal_cdf(-cutoff).round(3) # => 0.025
+
+# Invert the upper tail for a chi-square distribution.
+threshold = Alglib.inv_chi_square_distribution(4, 0.05)
+Alglib.chi_square_c_distribution(4, threshold).round(3) # => 0.05
+
+# The coefficients describe P₂(x) = −0.5 + 1.5 x².
+Alglib.orthogonal_coefficients(:legendre, 2) # => [-0.5, 0.0, 1.5]
+```
+
+`inv_f_distribution` also takes an upper-tail probability. `inv_binomial_distribution(k, n, probability)` solves for the per-trial success probability. `inv_poisson_distribution(k, probability)` solves for the mean. Both hold the event count k fixed.
+
 ## When to use Raw
 
-Use the [Raw API](raw-api.md) for reverse communication, explicit iteration and cancellation, workspace reuse, in-place block operations, storage formats, special preconditioners and solver diagnostics. Some specialized constraints, legacy solver variants, model internals, LP test problems, QPX exchange and debug utilities are available only through Raw. The [binding table](https://github.com/kojix2/ruby-alglib/blob/main/data/api_bindings.tsv) maps native operations to workflows and their tests. Multiple native operations can participate in a single workflow.
+Use the [Raw API](raw-api.md) for manual iteration, matrix-free reverse communication, reusable workspaces, in-place block operations, LP test problems and QPX exchange. For an overview of which operations are handled internally, see [high-level coverage](workflow-coverage.md). The [binding table](https://github.com/kojix2/ruby-alglib/blob/main/data/api_bindings.tsv) maps native operations to workflows and their tests. Multiple native operations can participate in a single workflow.
 
 ## Updating older calls
 

@@ -3,6 +3,12 @@
 module Alglib
   # Return [point, report]. With diff_step, the block returns a value.
   # Otherwise the block returns [value, gradient].
+  #
+  # @example Return a value and its gradient
+  #   point, report = Alglib.minimize_lbfgs([0]) do |(x)|
+  #     [(x - 2)**2, [2 * (x - 2)]]
+  #   end
+  #   point.first.round # => 2
   def self.minimize_lbfgs(initial, memory: nil, diff_step: nil,
                           gradient_tolerance: 1e-6, function_tolerance: 0.0, step_tolerance: 0.0,
                           scale: nil, preconditioner: nil, max_step: nil,
@@ -22,6 +28,10 @@ module Alglib
   end
 
   # Minimize an objective subject to coordinate bounds. A nil bound is open.
+  #
+  # @example Estimate the derivative within bounds
+  #   point, report = Alglib.minimize_bounded([0], upper: [1], diff_step: 1e-5) { |(x)| (x - 2)**2 }
+  #   point.first.round # => 1
   def self.minimize_bounded(initial, lower: nil, upper: nil, diff_step: nil, method: :bc, cg_method: :auto,
                             gradient_tolerance: 1e-6, function_tolerance: 0.0, step_tolerance: 0.0,
                             scale: nil, preconditioner: nil, max_step: nil,

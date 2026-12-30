@@ -203,6 +203,8 @@ module Alglib
     end
   end
 
+  # Minimize a nonsmooth objective. Return the objective, equalities and inequalities in order from the
+  # block.
   def self.minimize_nonsmooth(initial, lower: nil, upper: nil, constraints: nil, equalities: 0, inequalities: 0,
                               radius: 0.1, penalty: 50.0, diff_step: 1e-6, step_tolerance: 1e-6, max_iterations: 1000,
                               scale: nil, progress: nil, &objective)
@@ -224,6 +226,7 @@ module Alglib
 
   ParetoPoint = Struct.new(:point, :objectives)
 
+  # Approximate the Pareto front. Return a list of points with objective values and the solver report.
   def self.minimize_multiobjective(initial, objectives:, front_size: 20, lower: nil, upper: nil,
                                    constraints: nil, nonlinear: nil, diff_step: 1e-6, step_tolerance: 1e-7,
                                    max_iterations: 0, scale: nil, progress: nil, &objective)
