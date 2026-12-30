@@ -29,7 +29,7 @@ class AlglibStatisticsTest < Test::Unit::TestCase
         sample_variance = var(x),
         sample_skewness = e1071::skewness(x, type = 3),
         sample_kurtosis = e1071::kurtosis(x, type = 3),
-        sample_adev = DescTools::MeanAD(x),
+        sample_adev = mean(abs(x - mean(x))),
         sample_median = median(x),
         sample_percentile = unname(quantile(x, 0.25, type = 7))
       ))

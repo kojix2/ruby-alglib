@@ -51,7 +51,7 @@ The extension uses [Rice](https://github.com/ruby-rice/rice).
 
 Run `bundle exec rake examples test api:check` after compiling. The `examples` task runs each script under `examples/` in a separate Ruby process with the local `lib/` on the load path. Add a standalone script under its subject directory and link it from `examples/README.md`. Include a check that raises on an unexpected result. Use tolerances for floating-point comparisons.
 
-The tests are grouped by API family. Install R with `Rscript` on the path and install the R packages `jsonlite`, `e1071`, and `DescTools` to run the suite.
+The tests are grouped by API family. Install R with `Rscript` on the path and install the R packages `jsonlite` and `e1071` to run the suite.
 
 Use `RReference.evaluate(code, **inputs)` to compare results with independent R implementations. Pass Ruby vectors and rectangular matrices as inputs. Return a named R list to check several results in a single process. The test helper preserves matrix rows and columns, complex values, and nonfinite numbers. It maps R's missing values to Ruby `nil` and length-one R vectors to Ruby scalars. Existing checks for expected values, numerical invariants, and Ruby API behavior can accompany the R comparison.
 
