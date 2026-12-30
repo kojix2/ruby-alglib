@@ -3,6 +3,25 @@
 require_relative '../test_helper'
 
 class HypothesisTestsTest < Test::Unit::TestCase
+  def test_ruby_hypothesis_tests
+    x = [1, 3, 4, 7, 9, 10]
+    y = [2, 4, 7, 8, 9, 11]
+    assert_equal RAW.ftest(x, y), Alglib.f_test(x, y)
+    assert_equal RAW.studentttest1(x, 4), Alglib.student_test_1(x, 4)
+    assert_equal RAW.studentttest2(x, y), Alglib.student_test_2(x, y)
+    assert_equal RAW.unequalvariancettest(x, y), Alglib.unequal_variance_t_test(x, y)
+    assert_equal RAW.onesamplevariancetest(x, 4), Alglib.one_sample_variance_test(x, 4)
+    assert_equal RAW.pearsoncorrelationsignificance(0.4, 18), Alglib.pearson_correlation_significance(0.4, 18)
+    assert_equal RAW.spearmanrankcorrelationsignificance(0.9, 30), Alglib.spearman_rank_correlation_significance(0.9, 30)
+    assert_equal RAW.wilcoxonsignedranktest(x, 0), Alglib.wilcoxon_signed_rank_test(x, 0)
+    assert_equal RAW.mannwhitneyutest(x, y), Alglib.mann_whitney_u_test(x, y)
+    assert_equal RAW.jarqueberatest(x), Alglib.jarque_bera_test(x).fetch('p')
+  end
+
+  def test_sign_test
+    assert_equal Alglib::Raw.onesamplesigntest([1, 2, 3], 0), Alglib.one_sample_sign_test([1, 2, 3], 0)
+  end
+
   def test_t_test_signals_nonfinite_results_and_overflow_during_centering
     limit = Float::MAX
     assert_raise(FloatDomainError) { RAW.studentttest1([limit, limit, -limit], 0) }

@@ -3,6 +3,17 @@
 require_relative '../test_helper'
 
 class KDTreeTest < Test::Unit::TestCase
+  def test_ruby_box_and_approximate_search
+    tree = Alglib.kd_tree([[0, 0], [1, 1], [3, 4]], tags: %i[a b c])
+    assert_equal :b, tree.nearest([0, 0], epsilon: 0.1, self_match: false).first.tag
+    assert_equal [:b], tree.within_radius([0, 0], radius: 3, sorted: false, self_match: false).map(&:tag)
+    neighbors = tree.within_box([0, 0], [1, 1])
+    assert_equal %i[a b], neighbors.map(&:tag).sort
+    assert_nil neighbors.first.distance
+    assert_empty tree.within_box([10, 10], [20, 20])
+    assert_raise(ArgumentError) { tree.within_box([2, 1], [1, 1]) }
+  end
+
   def test_ruby_tree_signals_nonfinite_distances
     tree = Alglib.kd_tree([[0, 0], [1, 1]])
     assert_raise(FloatDomainError) { tree.nearest([Float::MAX, Float::MAX]) }

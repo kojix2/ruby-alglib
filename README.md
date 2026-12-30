@@ -28,9 +28,17 @@ solution # => [2.0, 3.0]
 
 spline = Alglib.spline([0, 1, 2], [1, 3, 5])
 spline.call(1.25) # => 3.5
+
+eigen, report = Alglib.eigen([[2, 1], [1, 2]])
+eigen.values # => [1.0, 3.0]
+
+model, report = Alglib.fit_knn([[0], [2], [4]], [:a, :a, :b], task: :classification, neighbors: 1)
+model.predict([3.8]) # => :b
 ```
 
-Use `Alglib` for common numerical workflows and `Alglib::Raw` for individual ALGLIB operations, solver state, and reusable buffers.
+The [Ruby API](docs/ruby-api.md) covers dense and sparse linear algebra, optimization,
+interpolation, fitting, transforms, integration, simulation, statistics and machine learning.
+Use `Alglib::Raw` for individual native operations, manual iteration, explicit array prefixes and reusable buffers.
 
 ## Documentation
 

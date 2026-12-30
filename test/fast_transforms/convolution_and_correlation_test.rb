@@ -3,6 +3,15 @@
 require_relative '../test_helper'
 
 class ConvolutionAndCorrelationTest < Test::Unit::TestCase
+  def test_ruby_deconvolution
+    [[1, 2, 3], [1i, 2, 3]].product([true, false]).each do |signal, circular|
+      convolved = Alglib.convolve(signal, [2, 1], circular: circular)
+      recovered = Alglib.deconvolve(convolved, [2, 1], circular: circular)
+      assert_equal signal.size, recovered.size
+      signal.zip(recovered).each { |a, b| assert_in_delta 0, (a - b).abs, DELTA }
+    end
+  end
+
   def test_binary_transforms_raise_on_overflow
     assert_raise(FloatDomainError) { Alglib.convolve([Float::MAX], [2]) }
     assert_raise(FloatDomainError) { Alglib.correlate([Float::MAX], [2]) }

@@ -77,6 +77,30 @@ class SpecialFunctionsTest < Test::Unit::TestCase
     studenttdistribution: [[5, 0.75], 0.7564878759703454],
   }.freeze
 
+  def test_ruby_scalar_functions
+    CASES.each do |operation, (arguments, expected)|
+      name = Alglib.singleton_methods(false).find { |m| m.to_s.delete('_') == operation.to_s }
+      next if operation.to_s.match?(/chebyshev|hermite|legendre|laguerre/)
+
+      assert_not_nil name, operation.to_s
+      values = Array(Alglib.public_send(name, *arguments))
+      Array(expected).zip(values).each { |a, b| assert_in_delta a, b, 1e-10 }
+    end
+  end
+
+  def test_ruby_orthogonal_polynomials
+    %i[chebyshev hermite legendre laguerre].each do |method|
+      assert_equal CASES.fetch(:"#{method}coefficients").last, Alglib.orthogonal_coefficients(method, 2)
+      assert_in_delta CASES.fetch(:"#{method}calculate").last, Alglib.orthogonal_polynomial(method, 2, 0.75), DELTA
+      value = Alglib.orthogonal_series(method, [1, 2, 3], 0.75)
+      expected = [1, 2, 3].each_with_index.sum { |c, i| c * Alglib.orthogonal_polynomial(method, i, 0.75) }
+      assert_in_delta expected, value, DELTA
+    end
+    assert_equal [-2, 2, 6], Alglib.chebyshev_to_power([1, 2, 3])
+    assert_in_delta 7.75, Alglib.orthogonal_series(:chebyshev_second, [1, 2, 3], 0.75), DELTA
+    assert_in_delta 1.25, Alglib.orthogonal_polynomial(:chebyshev_second, 2, 0.75), DELTA
+  end
+
   def test_special_functions_match_reference_values
     CASES.each { |operation, (arguments, expected)| assert_reference(operation, arguments, expected) }
   end

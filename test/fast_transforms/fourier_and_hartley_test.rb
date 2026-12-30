@@ -5,6 +5,12 @@ require_relative '../test_helper'
 class FourierAndHartleyTest < Test::Unit::TestCase
   RAW = Alglib::Raw
 
+  def test_real_round_trip
+    values = [1, 2, 3, 4, 5]
+    recovered = Alglib.inverse_real_fft(Alglib.fft(values))
+    values.zip(recovered).each { |a, b| assert_in_delta a, b, DELTA }
+  end
+
   def test_real_fft_and_inverse
     input = [1, 2, 3, 4]
     spectrum = Alglib::Raw.fftr1d(input)

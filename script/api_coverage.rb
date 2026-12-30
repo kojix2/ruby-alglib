@@ -51,14 +51,21 @@ class ApiCoverage
       end
 
       paths.split(',').each do |path|
-        receiver, method = path.split('.', 2)
-        if method
+        receiver, separator, method = path.partition(/[.#]/)
+        if separator == '#'
+          raise "missing Ruby instance method #{path} for #{name}" unless constant(receiver).public_method_defined?(method)
+        elsif separator == '.'
           raise "missing Ruby method #{path} for #{name}" unless constant(receiver).respond_to?(method)
         else
           constant(receiver)
         end
       end
     end
+    workflows = @bindings.values.flat_map { |paths, _| paths.split(',') }.grep(/\AAlglib\./).uniq
+    missing = Alglib.singleton_methods(false).map { |name| "Alglib.#{name}" } - workflows
+    raise "Missing Ruby workflow mappings: #{missing.sort.join(', ')}" unless missing.empty?
+
+    puts "Checked #{workflows.size} public Alglib methods"
     puts "Checked #{@bindings.size} API mappings against the ALGLIB archive and loaded extension"
   end
 

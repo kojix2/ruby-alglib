@@ -3,6 +3,13 @@
 require_relative '../test_helper'
 
 class AlglibStatisticsTest < Test::Unit::TestCase
+  def test_ruby_correlation
+    x = [1, 2, 3, 4]
+    assert_in_delta(-1, Alglib.correlation(x, x.reverse), DELTA)
+    assert_in_delta 1, Alglib.correlation(x, x.map { |i| i**2 }, method: :spearman), DELTA
+    assert_raise(ArgumentError) { Alglib.correlation(x, [1]) }
+  end
+
   def test_sample_moments_match_the_corresponding_statistics
     input = [1, 2, 4, 7, 8]
     moments = Alglib.sample_moments(input)

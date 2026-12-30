@@ -58,6 +58,37 @@ module Alglib
       values.map { |row| vector!(row, "#{name} rows", size: width, complex: complex) }
     end
 
+    def square!(values, complex: true, hermitian: false)
+      matrix = matrix!(values, 'matrix', complex: complex)
+      raise ArgumentError, 'matrix must be square' unless matrix.size == matrix.first.size
+      if hermitian && !hermitian?(matrix)
+        raise ArgumentError, 'matrix must be symmetric or Hermitian'
+      end
+
+      matrix
+    end
+
+    def hermitian?(matrix)
+      matrix.each_index.all? do |i|
+        (0..i).all? { |j| matrix[i][j] == matrix[j][i].conj }
+      end
+    end
+
+    def rhs!(rhs, size)
+      if rhs.is_a?(Array) && rhs.first.is_a?(Array)
+        matrix!(rhs, 'right-hand side', rows: size, complex: true)
+      else
+        vector!(rhs, 'right-hand side', size: size, complex: true)
+      end
+    end
+
+    def sparse!(matrix, square: false)
+      raise ArgumentError, 'expected a sparse matrix' unless matrix.is_a?(Raw::SparseMatrix)
+      raise ArgumentError, 'matrix must be square' if square && matrix.rows != matrix.columns
+
+      matrix
+    end
+
     def boolean!(value, name)
       raise ArgumentError, "#{name} must be true or false" unless value.equal?(true) || value.equal?(false)
 

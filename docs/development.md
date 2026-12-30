@@ -28,7 +28,7 @@ Add upstream operations to `Alglib::Raw`. The binding manages conversion between
 
 Ruby workflows live under `lib/alglib/` and compose `Raw` operations. They choose defaults, validate complete inputs, adapt callbacks and labels, and shape results for callers. Keep helpers with the code that owns them. For example, `arguments.rb` handles shared input checks and `optimization/bounds.rb` translates Ruby's open bounds into the representation used by the solvers. Convenience names that directly forward arguments and results live in `raw_aliases.rb`.
 
-Group tests by API family and record their paths in `data/api_bindings.tsv`. Test the Ruby workflow and the underlying binding together when they exercise the same numerical operation.
+Group tests by API family and record their paths in `data/api_bindings.tsv`. Record module methods as `Alglib.method` and instance methods as `Alglib::Class#method` beside the corresponding native entry points. A workflow can use several native functions. `rake api:check` checks the recorded methods and flags any public module methods missing from the table. Test the Ruby workflow and the underlying binding together when they exercise the same numerical operation.
 
 Release the GVL only around native computation with private data or synchronized state. Copy Ruby inputs and construct Ruby outputs with the GVL held. Numeric conversion can invoke Ruby code, so check state ownership and buffer compatibility after conversion. Use the shared `without_gvl` helper to propagate native exceptions back through Rice. See [Threads and Ractors](concurrency.md) and the [CRuby thread C API](https://docs.ruby-lang.org/capi/en/master/d6/dfb/include_2ruby_2thread_8h.html).
 

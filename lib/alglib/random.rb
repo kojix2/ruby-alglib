@@ -32,11 +32,46 @@ module Alglib
       count.zero? ? [] : Raw.hqrndnormalv(@state, count)
     end
 
+    def normal_matrix(rows, columns)
+      Arguments.integer!(rows, 'rows', min: 1)
+      Arguments.integer!(columns, 'columns', min: 1)
+      Raw.hqrndnormalm(@state, rows, columns)
+    end
+
+    def normal_pair = Raw.hqrndnormal2(@state)
+    def unit_circle = Raw.hqrndunit2(@state)
+
+    def integer(limit, count = nil)
+      Arguments.integer!(limit, 'limit', min: 1)
+      draws(count) { Raw.hqrnduniformi(@state, limit) }
+    end
+
+    def exponential(count = nil, rate: 1.0)
+      rate = Arguments.positive!(rate, 'rate')
+      draws(count) { Raw.hqrndexponential(@state, rate) }
+    end
+
+    # Sample the empirical distribution, optionally interpolating between order statistics.
+    def sample(values, count = nil, continuous: false)
+      values = Arguments.vector!(values, 'values')
+      Arguments.boolean!(continuous, 'continuous')
+      return draws(count) { Raw.hqrnddiscrete(@state, values) } unless continuous
+
+      values.sort!
+      draws(count) { Raw.hqrndcontinuous(@state, values) }
+    end
+
     def uniform(count = nil)
-      return Raw.hqrnduniformr(@state) if count.nil?
+      draws(count) { Raw.hqrnduniformr(@state) }
+    end
+
+    private
+
+    def draws(count)
+      return yield if count.nil?
 
       Arguments.integer!(count, 'count', min: 0)
-      Array.new(count) { Raw.hqrnduniformr(@state) }
+      Array.new(count) { yield }
     end
   end
 

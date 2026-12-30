@@ -19,22 +19,43 @@ module Alglib
       @tree = Raw.kdtreebuildtagged(points, indices, @dimension, 0, norm)
     end
 
-    def nearest(point, count: 1)
+    def nearest(point, count: 1, epsilon: 0.0, self_match: true)
       Arguments.integer!(count, 'count', min: 1)
-      query(point, :kdtreetsqueryknn, count)
+      epsilon = Arguments.nonnegative!(epsilon, 'epsilon')
+      Arguments.boolean!(self_match, 'self_match')
+      return query(point, :kdtreetsqueryknn, count, self_match) if epsilon.zero?
+
+      query(point, :kdtreetsqueryaknn, count, epsilon, self_match)
     end
 
-    def within_radius(point, radius:)
+    def within_radius(point, radius:, sorted: true, self_match: true)
       radius = Arguments.positive!(radius, 'radius')
-      query(point, :kdtreetsqueryrnn, radius)
+      Arguments.boolean!(sorted, 'sorted')
+      Arguments.boolean!(self_match, 'self_match')
+      query(point, sorted ? :kdtreetsqueryrnn : :kdtreetsqueryrnnu, radius, self_match)
+    end
+
+    # Inclusive bounds. There is no reference point for a box query.
+    def within_box(minimum, maximum)
+      minimum = Arguments.vector!(minimum, 'minimum', size: @dimension)
+      maximum = Arguments.vector!(maximum, 'maximum', size: @dimension)
+      raise ArgumentError, 'invalid box bounds' if minimum.zip(maximum).any? { |a, b| a > b }
+
+      buffer = Raw.kdtreecreaterequestbuffer(@tree)
+      return [] if Raw.kdtreetsquerybox(@tree, buffer, minimum, maximum).zero?
+
+      indices = Raw.kdtreetsqueryresultstags(@tree, buffer)
+      Raw.kdtreetsqueryresultsx(@tree, buffer).zip(indices).map do |point, index|
+        Neighbor.new(point, nil, @tags.fetch(index))
+      end
     end
 
     private
 
-    def query(point, operation, limit)
+    def query(point, operation, *limits)
       point = Arguments.vector!(point, 'query point', size: @dimension)
       buffer = Raw.kdtreecreaterequestbuffer(@tree)
-      return [] if Raw.public_send(operation, @tree, buffer, point, limit).zero?
+      return [] if Raw.public_send(operation, @tree, buffer, point, *limits).zero?
 
       points = Raw.kdtreetsqueryresultsx(@tree, buffer)
       distances = Raw.kdtreetsqueryresultsdistances(@tree, buffer)

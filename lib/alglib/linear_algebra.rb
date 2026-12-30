@@ -21,17 +21,9 @@ module Alglib
       return solver_result(*Raw.sparsesolve(matrix, rhs, SPARSE_PIVOTED_LU))
     end
 
-    matrix = Arguments.matrix!(matrix, 'matrix', complex: true)
-    order = matrix.size
-    raise ArgumentError, 'matrix must be square' unless matrix.first.size == order
-
-    multiple = rhs.is_a?(Array) && rhs.first.is_a?(Array)
-    if multiple
-      rhs = Arguments.matrix!(rhs, 'right-hand side', rows: order, complex: true)
-    else
-      rhs = Arguments.vector!(rhs, 'right-hand side', size: order, complex: true)
-    end
-
+    matrix = Arguments.square!(matrix)
+    rhs = Arguments.rhs!(rhs, matrix.size)
+    multiple = rhs.first.is_a?(Array)
     complex = Arguments.complex_values?(matrix) || Arguments.complex_values?(rhs)
     operation = if multiple
                   complex ? :cmatrixsolvem : :rmatrixsolvem

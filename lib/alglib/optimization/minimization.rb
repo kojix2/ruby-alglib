@@ -21,13 +21,24 @@ module Alglib
   end
 
   # Minimize an objective subject to coordinate bounds. A nil bound is open.
-  def self.minimize_bounded(initial, lower: nil, upper: nil, diff_step: nil,
+  def self.minimize_bounded(initial, lower: nil, upper: nil, diff_step: nil, method: :bc,
                             gradient_tolerance: 1e-6, function_tolerance: 0.0, step_tolerance: 0.0,
                             max_iterations: 0, progress: nil, &objective)
     initial, diff_step, *stopping_conditions = minimization_arguments(
       initial, diff_step, gradient_tolerance, function_tolerance, step_tolerance, max_iterations, progress, objective
     )
     bounds = OptimizationBounds.normalize(lower, upper, initial.size)
+    if method == :active_set
+      raise ArgumentError, 'active set requires analytic gradients' unless diff_step.nil?
+
+      state = Raw.minasacreate(initial, *bounds)
+      Raw.minasasetcond(state, *stopping_conditions)
+      Raw.minasasetxrep(state, true) if progress
+      Raw.minasaoptimize(state, objective, progress)
+      return solver_result(*Raw.minasaresults(state))
+    end
+    raise ArgumentError, 'method must be :bc or :active_set' unless method == :bc
+
     state = diff_step.nil? ? Raw.minbccreate(initial) : Raw.minbccreatef(initial, diff_step)
     Raw.minbcsetbc(state, *bounds)
     Raw.minbcsetcond(state, *stopping_conditions)
